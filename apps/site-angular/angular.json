@@ -40,6 +40,11 @@
                 "input": "../../packages/wasm/assets",
                 "output": "assets/wasm_masahif"
               },
+              {
+                "glob": "LICENSE",
+                "input": "../../packages/wasm",
+                "output": "assets/wasm_masahif"
+              },
               "src/favicon.png"
             ],
             "styles": [
@@ -110,6 +115,11 @@
               {
                 "glob": "**/*",
                 "input": "../../packages/wasm/assets",
+                "output": "assets/wasm_masahif"
+              },
+              {
+                "glob": "LICENSE",
+                "input": "../../packages/wasm",
                 "output": "assets/wasm_masahif"
               }
             ]

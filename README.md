@@ -11,3 +11,7 @@ The Angular app and the `<dk-text>` demo share the `digitalkhattwasm` bundle in 
 You can follow the project on Twitter at [@DigitalKhatt](https://twitter.com/DigitalKhatt)
 
 This project is sponsored by [@tarteelAI](https://github.com/TarteelAI) [<img src="https://assets-global.website-files.com/6167e862f6dfba5084eb5554/61680717c50ec79defcdb062_logo-group.svg">](https://www.tarteel.ai/)
+
+## License
+
+DigitalKhatt’s application code uses the MIT License. The three font projects in `packages/wasm/assets/fonts/` use the SIL Open Font License 1.1. Third-party code carries its own notices. [Application license](LICENSE) · [WebAssembly engine license](packages/wasm/LICENSE)
