@@ -9,6 +9,7 @@ lineheight := 135;
 penwidth := 135;
 joinvector := ljoinvector := rjoinvector := (20,lineheight); 
 nuqta := 1.4penwidth;
+string fontProfile; fontProfile := "justification";
 noondepth := 200;
 noonexpadepth := 200;
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -58,18 +59,9 @@ secondarydef p leftjoinii q =
   z.lft.top  .. controls z_l3  and z_l4 .. 
  q
 enddef;
-boolean isForCoreText; isForCoreText = true;
-if isForCoreText :
-  def setCursiveAnchor(suffix pname)(expr pvalue)(expr anchortype) =
-    if anchortype = EntryAnchor:
-      defAnchor(pname,pvalue,EntryAnchorRTL);
-    elseif anchortype = ExitAnchor:
-     defAnchor(pname,pvalue,ExitAnchorRTL);
-    else: 
-      defAnchor(pname,pvalue,anchortype); 
-    fi
-  enddef;
-fi
-if not isForCoreText :
 defAxis("scaleX","SCLX",50,100,200,"params100");
-fi
+boolean axes[]justificationOnly;
+axes[number_of_axes-1].justificationOnly := true;
+
+% Internal glyph code; preserve every existing auto-assigned glyph code.
+meemiqlab.withwaqfbase := 9000;

@@ -35,6 +35,11 @@
                   "fonts/hb/indopak.otf"
                 ]
               },
+              {
+                "glob": "**/*",
+                "input": "../../packages/wasm/assets",
+                "output": "assets/wasm_masahif"
+              },
               "src/favicon.png"
             ],
             "styles": [
@@ -101,7 +106,12 @@
             ],
             "scripts": [],
             "assets": [
-              "src/assets"
+              "src/assets",
+              {
+                "glob": "**/*",
+                "input": "../../packages/wasm/assets",
+                "output": "assets/wasm_masahif"
+              }
             ]
           }
         }        

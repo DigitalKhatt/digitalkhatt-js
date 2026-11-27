@@ -1,0 +1,3909 @@
+## 
+ # This file is part of DigitalKhatt Old Madinah Font which is licensed under the SIL Open Font License, Version 1.1.
+ # Go to https://github.com/DigitalKhatt/oldmadinafont/blob/main/LICENSE for full license details.
+##
+
+lookup setdecomp {
+  feature ccmp;
+  @FathaPosition = [fatha fatha.stretched];
+
+  sub alef.maddahabove.isol				by alef.isol maddahabove;
+  sub alef.hamzaabove.isol				by alef.isol hamzaabove;
+  sub waw.hamzaabove.isol					by waw.isol hamzaabove;
+  sub alef.hamzabelow.isol				by alef.isol hamzabelow;
+  sub alefmaksura.hamzaabove.isol 		by alefmaksura.isol hamzaabove;
+  sub behshape.onedotdown.isol			by behshape.isol onedotdown;
+  sub heh.twodotsup.isol					by heh.isol twodotsup;
+  sub behshape.twodotsup.isol				by behshape.isol twodotsup;
+  sub behshape.three_dots.isol			by behshape.isol three_dots;
+  sub hah.onedotdown.isol					by hah.isol onedotdown;
+  sub hah.onedotup.isol					by hah.isol onedotup;
+  sub dal.onedotup.isol					by dal.isol onedotup;
+  sub reh.onedotup.isol					by reh.isol onedotup;
+  sub seen.three_dots.isol				by seen.isol three_dots;
+  sub sad.onedotup.isol					by sad.isol onedotup;
+  sub tah.onedotup.isol					by tah.isol onedotup;
+  sub ain.onedotup.isol					by ain.isol onedotup;
+  sub alef.wasla.isol						by alef.isol wasla;
+  sub noon.onedotup.isol        by noon.isol onedotup;
+  sub feh.onedotup.isol           by feh.isol onedotup;
+  sub qaf.twodotsup.isol        by qaf.isol twodotsup;
+  sub meem.isol                 by meem.isol.ii;
+} setdecomp;
+
+lookup init {
+    feature init;
+
+    sub behshape.isol by behshape.init;
+    sub hah.isol by hah.init;
+    sub seen.isol by seen.init;
+    sub sad.isol by sad.init;
+    sub tah.isol by tah.init;
+    sub ain.isol by ain.init;
+    sub feh.isol by fehshape.init;
+    sub qaf.isol by fehshape.init;
+    sub kaf.isol by kaf.init;
+    sub lam.isol by lam.init;
+    sub meem.isol.ii by meem.init;
+    sub noon.isol by behshape.init;
+    sub heh.isol by heh.init;
+    sub yehshape.isol by behshape.init twodotsdown;
+    sub alefmaksura.isol by behshape.init;
+} init;
+
+lookup medi {
+    feature medi;
+
+    sub behshape.isol by behshape.medi;
+    sub hah.isol by hah.medi;
+    sub seen.isol by seen.medi;
+    sub sad.isol by sad.medi;
+    sub tah.isol by tah.medi;
+    sub ain.isol by ain.medi;
+    sub feh.isol by fehshape.medi;
+    sub qaf.isol by fehshape.medi;
+    sub kaf.isol by kaf.medi;
+    sub lam.isol by lam.medi;
+    sub meem.isol.ii by meem.medi;
+    sub noon.isol by behshape.medi;
+    sub heh.isol by heh.medi;
+    sub yehshape.isol by behshape.medi twodotsdown;
+    sub alefmaksura.isol by behshape.medi;
+
+} medi;
+
+lookup fina {
+  feature fina;
+
+    sub alef.isol by alef.fina;
+    sub behshape.isol by behshape.fina;
+    sub hah.isol by hah.fina;
+    sub dal.isol by dal.fina;
+    sub reh.isol by reh.fina;
+    sub seen.isol by seen.fina;
+    sub sad.isol by sad.fina;
+    sub tah.isol by tah.fina;
+    sub ain.isol by ain.fina;
+    sub feh.isol by feh.fina;
+    sub qaf.isol by qaf.fina;
+    sub kaf.isol by kaf.fina;
+    sub lam.isol by lam.fina;
+    sub meem.isol.ii by meem.fina.ii;
+    sub noon.isol by noon.fina;
+    sub heh.isol by heh.fina;
+    sub waw.isol by waw.fina;
+    sub yehshape.isol by yehshape.fina;
+    sub alefmaksura.isol by yehshape.fina;
+} fina;
+
+lookup smalllalefreplacement {
+    feature rlig;
+
+    lookup smalllalefreplacement.l1 {
+        sub smallalef by smallalef.replacement;       
+    } smalllalefreplacement.l1;   
+
+    sub /waw|yeh|alefmaksura|behshape/ smallalef'lookup smalllalefreplacement.l1 ;
+
+} smalllalefreplacement;
+
+lookup miscellaneoussubst {
+    feature ccmp;
+
+    @joinedmarks = [smallalef smallalef.joined hamzaabove.joined smallhighyeh  smallhighnoon maddahabove smallhighwaw];
+
+    lookup miscellaneoussubst.l1 {
+      sub cgj hamzaabove cgj by hamzaabove;
+      sub cgj maddahabove cgj by maddahabove;
+      sub cgj hamzaabove by hamzaabove;             
+      sub cgj smallhighseen by smallhighseen;
+      sub cgj maddahabove by maddahabove;
+      sub cgj smallhighwaw by smallhighwaw;
+      sub hamzaabove cgj by hamzaabove;
+      sub hamzaabove.joined cgj by hamzaabove.joined;
+      sub maddahabove cgj by maddahabove;
+      sub hamzabelow cgj by hamzabelow;
+      sub tatweel smallalef by smallalef.joined; 
+      sub tatweel hamzaabove cgj by hamzaabove.joined;
+      sub tatweel hamzaabove by hamzaabove.joined;  
+      sub tatweel smallhighyeh by smallhighyeh; 
+      sub tatweel smallhighnoon by smallhighnoon;      
+    } miscellaneoussubst.l1;
+
+    lookup miscellaneoussubst.l2 {
+      sub yehshape.isol by alefmaksura.isol; 
+    } miscellaneoussubst.l2;   
+    
+    sub cgj'lookup miscellaneoussubst.l1 [hamzaabove maddahabove]' cgj';
+
+    sub [smallalef] cgj'lookup miscellaneoussubst.l1 hamzaabove';
+
+    sub [hamzaabove hamzabelow]'lookup miscellaneoussubst.l1 cgj';    
+
+    sub tatweel'lookup miscellaneoussubst.l1 [hamzaabove]' cgj';
+
+    sub tatweel'lookup miscellaneoussubst.l1 [smallalef hamzaabove smallhighyeh smallhighnoon]';
+
+    sub yehshape.isol'lookup miscellaneoussubst.l2  cgj hamzaabove;
+    sub yehshape.isol'lookup miscellaneoussubst.l2 hamzaabove;
+
+    sub cgj'lookup miscellaneoussubst.l1 [maddahabove smallhighseen smallhighwaw]'; 
+    
+
+} miscellaneoussubst;
+
+
+lookup behshapeseen {
+
+  feature rlig;
+
+  lookupflag UseMarkFilteringSet [smallalef smallalef.joined hamzaabove.joined];
+
+  lookup behshapeseen.l1 {
+      sub behshape.init by behshape.init.beforeseen;
+      sub behshape.medi by behshape.medi.beforeseen;
+      sub seen.medi by seen.medi.afterbeh;    
+  } behshapeseen.l1;
+
+  sub [behshape.medi]'lookup behshapeseen.l1   [ /^seen.medi/ /^seen.fina/];
+
+  sub [behshape.init]'lookup behshapeseen.l1   [ /^seen.medi/ /^seen.fina/]'lookup behshapeseen.l1;
+
+
+} behshapeseen;
+
+lookup behbehinit {
+  feature rclt;
+
+  lookupflag UseMarkFilteringSet [smallalef smallalef.joined hamzaabove.joined];
+
+  lookup behbehinit.l1 {
+    sub lam.init by lam.init.beforebeh;
+    sub behshape.init by behshape.init.beforebeh;
+    sub behshape.medi by behshape.medi.afterbeh;      
+  } behbehinit.l1; 
+
+  lookup behbehinit.l2 {    
+    sub behshape.medi by behshape.medi.afterlam;      
+  } behbehinit.l2;  
+
+  sub [behshape.init]'lookup behbehinit.l1   [behshape.medi]'lookup behbehinit.l1;
+  sub [lam.init]'lookup behbehinit.l1   [behshape.medi]'lookup behbehinit.l2;
+
+} behbehinit;
+
+lookup multiplebehshape {
+
+  feature calt;
+
+  lookupflag IgnoreMarks;
+
+  lookup multiplebehshape.l1 {
+      sub behshape.init by behshape.init.beforeseen;
+      sub behshape.medi by behshape.medi.beforeseen;    
+  } multiplebehshape.l1;
+
+  sub  [/^behshape.init/ /^behshape.medi/ /^seen.medi/ /^seen.init/ /^sad.medi/ /^sad.init/]'
+    /^behshape.medi/'lookup multiplebehshape.l1 [ /behshape.medi(?![.]beforeseen|[.]beforenoon|[.]beforereh)/ /^behshape.fina/];
+
+} multiplebehshape;
+
+lookup ainfinjani {
+
+  feature calt;
+
+  lookupflag UseMarkFilteringSet [@joinedmarks];
+
+  lookup ainfinjani.l1 {
+    sub ain.init by ain.init.finjani;			  
+  } ainfinjani.l1;
+
+  sub ain.init'lookup ainfinjani.l1  [ /^lam.medi/ /^dal.fina/ /behshape.medi.beforeseen.*/ /^alef/ ];
+
+} ainfinjani;
+
+lookup kaflamalef {
+
+  feature calt;
+
+  lookupflag UseMarkFilteringSet [@joinedmarks];
+
+  lookup kaflamalef.l1 {
+    sub kaf.init by kaf.init.beforelam;
+    sub kaf.medi by kaf.medi.beforelam;
+    sub alef.fina by alef.fina.afterkaf;
+    sub lam.fina by lam.fina.afterkaf;
+    sub lam.medi.laf by lam.medi.laf.afterkaf;
+    sub lam.medi by lam.medi.afterkaf;	  
+  } kaflamalef.l1;	
+
+  sub  [kaf.init kaf.medi]'lookup  kaflamalef.l1 [alef.fina lam.medi lam.fina lam.medi.laf lam.medi.beforeheh lam.medi.beforeyeh]'lookup kaflamalef.l1;
+
+} kaflamalef;
+
+lookup otherliga {
+
+  feature rlig;
+
+  lookupflag UseMarkFilteringSet [@joinedmarks];
+
+  lookup otherliga.l1 {
+    sub reh.fina by reh.fina.afterseen;
+    sub hah.init by hah.init.beforemeem;
+    sub meem.medi by meem.medi.afterhah;
+    sub seen.init by seen.init.beforereh;
+    sub seen.medi by seen.medi.beforereh;
+    sub sad.init by sad.init.beforereh;
+    sub sad.medi by sad.medi.beforereh;
+  } otherliga.l1;
+
+  sub (hah.init meem.medi)'lookup otherliga.l1;
+  sub ([seen.init sad.init seen.medi sad.medi] reh.fina)'lookup otherliga.l1; 
+
+} otherliga;
+
+lookup requiredligature {
+
+  feature rlig;
+
+  # Keep the substituted hamza in the input sequence for the final alef.
+  lookupflag UseMarkFilteringSet [@joinedmarks hamzaabove.lamalef];
+
+  lookup requiredligature.l1 {
+    sub lam.init by lam.init.allah;
+    sub lam.medi by lam.medi.allah;
+    sub heh.fina by heh.fina.allah;
+  } requiredligature.l1;
+
+  lookup requiredligature.allah.feh {
+    sub fehshape.init by fehshape.init.allah;
+    sub lam.medi by lam.medi.allah.afterfeh;
+  } requiredligature.allah.feh;
+
+  lookup requiredligature.l2 {
+    sub lam.init by lam.init.lamalef;
+    sub alef.fina by alef.fina.lamalef;
+    sub hamzaabove.joined by hamzaabove.lamalef;
+  } requiredligature.l2;
+
+  lookup substyehshapefinaii {
+    sub fehshape.init by fehshape.init.beforeyeh;
+    sub behshape.init by behshape.init.beforeyeh;
+    sub lam.init by lam.init.beforeyeh;
+    sub lam.medi by lam.medi.beforeyeh;
+    sub meem.init by meem.init.beforeyeh;
+    sub meem.medi by meem.medi.beforeyeh;
+    sub hah.init by hah.init.beforeyeh;
+    sub hah.medi by hah.medi.beforeyeh;
+    sub yehshape.fina by yehshape.fina.ii;
+    sub fehshape.medi by fehshape.medi.beforeyeh;
+    sub heh.init by heh.init.beforeyeh;
+    sub heh.medi by heh.medi.beforeyeh;
+    sub ain.init by ain.init.beforeyeh;
+    sub ain.medi by ain.medi.beforeyeh;
+    sub tah.init by tah.init.beforeyeh;
+    sub tah.medi by tah.medi.beforeyeh;
+    sub kaf.medi by kaf.medi.beforeyeh;
+    sub kaf.init by kaf.init.beforeyeh;
+  } substyehshapefinaii;
+
+  lookup substyehshapefinaii.2 {
+    sub behshape.init by behshape.init.beforehah;
+    sub hah.medi by hah.medi.afterbeh.beforeyeh;
+    sub yehshape.fina by yehshape.fina.ii;
+  } substyehshapefinaii.2;
+
+  lookup substyehshapefinaii.3 {		
+    sub lam.init by lam.init.beforehahyeh;
+    sub hah.medi by hah.medi.afterlam.beforeyeh;
+    sub yehshape.fina by yehshape.fina.ii;
+  } substyehshapefinaii.3;
+
+  lookup requiredligature.l4 {
+    sub ain.init by ain.init.finjani;
+    sub lam.medi by lam.medi.beforeyeh;
+    sub yehshape.fina by yehshape.fina.ii;
+  } requiredligature.l4;
+
+  lookup requiredligature.l5 {
+    sub behshape.init by behshape.init.beforehah;
+    sub hah.medi by hah.medi.afterbeh;   
+  } requiredligature.l5;
+
+  lookup requiredligature.lmeemhah {
+    sub meem.init by meem.init.beforehah;
+    sub hah.medi by hah.medi.aftermeem;
+  } requiredligature.lmeemhah;
+
+  lookup requiredligature.l6 {
+    sub lam.medi by lam.medi.laf;
+    sub alef.fina by alef.fina.laf;
+    sub hamzaabove.joined by hamzaabove.lamalef; 
+  } requiredligature.l6;
+
+  lookup requiredligature.l7 {
+    sub lam.init by lam.init.lam_hah;
+    sub hah.medi by hah.medi.lam_hah;
+  } requiredligature.l7;
+
+  lookup requiredligature.l9 {
+    sub behshape.init by behshape.init.beforenoon;
+    sub behshape.medi by behshape.medi.beforenoon;
+    sub noon.fina by noon.fina.afterbeh;
+  } requiredligature.l9;
+
+  lookup requiredligature.l10 {
+    sub lam.init by lam.init.beforedal;
+    sub dal.fina by dal.fina.afterlam;
+    sub lam.medi by lam.medi.beforeheh;
+    sub heh.fina by heh.fina.afterlam;
+    sub kaf.fina by kaf.fina.afterlam;
+  } requiredligature.l10;
+
+  lookup requiredligature.l11 {
+    sub heh.init by heh.init.beforemeem;
+    sub meem.fina by meem.fina.afterheh;
+  } requiredligature.l11;
+
+  lookup requiredligature.l13 {
+    sub behshape.medi by behshape.medi.beforereh;
+    sub reh.fina by reh.fina.afterbehshape;
+  } requiredligature.l13;
+
+  lookup substyehshapefinaafterbeh {
+    sub yehshape.fina by yehshape.fina.afterbeh;
+    sub behshape.medi by behshape.medi.beforeyeh;
+    sub seen.init by seen.init.beforeyeh;
+    sub seen.medi by seen.medi.beforeyeh;
+    sub sad.init by sad.init.beforeyeh;
+    sub sad.medi by sad.medi.beforeyeh;
+  } substyehshapefinaafterbeh;	  
+
+  sub (fehshape.init lam.medi)'lookup requiredligature.allah.feh (lam.medi (smallalef?) heh.fina)'lookup requiredligature.l1;
+  sub (lam.init lam.medi heh.fina)'lookup requiredligature.l1;
+  sub (lam.init alef.fina)'lookup requiredligature.l2;
+  sub (lam.init hamzaabove.joined alef.fina)'lookup requiredligature.l2;
+  sub (behshape.init hah.medi yehshape.fina)'lookup substyehshapefinaii.2;
+  sub (lam.init hah.medi yehshape.fina)'lookup substyehshapefinaii.3;
+  sub  [fehshape.init fehshape.medi behshape.init lam.init
+    lam.medi meem.init meem.medi hah.init hah.medi heh.init
+    heh.medi ain.init ain.medi tah.init tah.medi kaf.init kaf.medi]'lookup substyehshapefinaii yehshape.fina'lookup substyehshapefinaii;
+  sub (ain.init lam.medi yehshape.fina)'lookup requiredligature.l4;
+  sub (behshape.init hah.medi)'lookup requiredligature.l5;
+  sub (meem.init hah.medi)'lookup requiredligature.lmeemhah;
+  sub (lam.medi hamzaabove.joined alef.fina)'lookup requiredligature.l6;
+  sub (lam.medi alef.fina)'lookup requiredligature.l6;
+  sub (lam.init hah.medi)'lookup requiredligature.l7;
+  sub ([behshape.init behshape.medi] noon.fina)'lookup requiredligature.l9;
+  sub ([lam.init lam.medi] [dal.fina heh.fina kaf.fina ])'lookup requiredligature.l10;
+  sub (heh.init meem.fina)'lookup requiredligature.l11;
+  sub (behshape.medi reh.fina)'lookup requiredligature.l13;
+  sub ([behshape.medi seen.init seen.medi sad.init sad.medi] yehshape.fina)'lookup substyehshapefinaafterbeh;
+  
+} requiredligature;
+
+lookup alefadjustmentgsub {
+
+    feature rlig;
+
+    lookupflag UseMarkFilteringSet [hamzabelow];
+    
+
+    lookup alefadjustmentgsub.l1 {
+        sub alef.isol  by alef.isol.ii;			
+    } alefadjustmentgsub.l1;   
+
+    sub [waw.isol] alef.isol'lookup alefadjustmentgsub.l1 hamzabelow;
+
+} alefadjustmentgsub;
+
+lookup leftexpand {
+
+  lookup forsmallhighwawfea {
+
+    feature calt;
+    lookupflag UseMarkFilteringSet [smallhighwaw];
+
+
+    sub @haslefttatweel'lookup forwawfea.l1 smallhighwaw;
+
+  } forsmallhighwawfea;
+
+  lookup forhamzafea {
+
+    feature calt;
+    lookupflag UseMarkFilteringSet [hamzaabove.joined smallhighyeh smallhighnoon roundedfilledhigh meemiqlab]; 
+
+    @without_right = [waw.fina qaf.fina qaf.fina.expa tah.fina heh.medi /^tah.medi/];
+
+    @with_right = [/\.medi|\.fina/];
+
+    lookup forhamzafea.l1 {
+      sub @haslefttatweel add 2.5 0;
+    } forhamzafea.l1;            
+
+    lookup forwawfea.add1.right {
+      sub /\.medi|\.fina/ add 0 1;
+    } forwawfea.add1.right;
+
+    sub behshape.medi'lookup forhamzafea.l1 hamzaabove.joined' meemiqlab' @without_right;
+
+    sub behshape.medi'lookup forwawfea.add1.5 hamzaabove.joined' meemiqlab' @with_right'lookup forwawfea.add1.right;
+
+    sub @haslefttatweel'lookup forwawfea.add2 [hamzaabove.joined smallhighyeh smallhighnoon]' @without_right;
+    
+    sub @haslefttatweel'lookup forwawfea.add1 [hamzaabove.joined smallhighyeh smallhighnoon]' @with_right'lookup forwawfea.add1.right;
+
+    sub @haslefttatweel'lookup forwawfea.add1 roundedfilledhigh;
+    
+
+  } forhamzafea;
+
+  lookup forwawheh {
+
+    feature calt;
+    lookupflag IgnoreMarks;
+
+    lookup forwawfea.l1 {
+      sub @haslefttatweel add 0.5 0;
+    } forwawfea.l1;
+
+    lookup forwawfea.l4 {
+      sub @haslefttatweel add 1 0;
+    } forwawfea.l4;
+    
+
+    lookup forwawfea.add1 {
+      sub @haslefttatweel add 1 0;
+    } forwawfea.add1;
+
+    
+    lookup forwawfea.add1.5 {
+      sub @haslefttatweel add 1.5 0;
+    } forwawfea.add1.5;
+
+    lookup forwawfea.add2 {
+      sub @haslefttatweel add 2 0;
+    } forwawfea.add2;
+
+    if isJustificationProfile {
+      lookup forwawfea.add3 {
+        sub @haslefttatweel add 3.5 0;
+      } forwawfea.add3;
+    }
+
+    sub @haslefttatweel'lookup forwawfea.l1 [waw.fina qaf.fina qaf.fina.expa tah.fina];
+
+    sub @haslefttatweel'lookup forwawfea.add1 [heh.medi];
+
+    #sub @haslefttatweel'lookup forwawfea.add1 [sad.medi sad.medi.beforereh sad.medi.beforeyeh sad.fina];   
+
+    sub @haslefttatweel'lookup forwawfea.add1.5 [/^tah.medi/];
+
+  } forwawheh;
+
+  lookup forsmalllaleffea {   
+
+    feature calt;
+
+    lookupflag UseMarkFilteringSet [smallalef maddahabove smallalef.joined];
+
+    lookup forsmalllaleffea.smallalef {
+      sub smallalef by smallalef.joined;
+    } forsmalllaleffea.smallalef;
+
+    #sub @haslefttatweel'lookup forwawfea.add1 tatweel'lookup forsmalllaleffea_lig lookup forsmalllaleffea.smallalef smallalef';
+
+    sub @haslefttatweel'lookup forwawfea.add2 [smallalef smallalef.joined]'lookup forsmalllaleffea.smallalef maddahabove;
+    sub @haslefttatweel'lookup forwawfea.add1 [smallalef smallalef.joined]'lookup forsmalllaleffea.smallalef;
+    sub @haslefttatweel'lookup forwawfea.add1 maddahabove' [smallalef smallalef.joined]'lookup forsmalllaleffea.smallalef;
+
+  } forsmalllaleffea;
+
+
+} leftexpand;
+
+lookup basmala {
+    feature basm;
+
+    lookupflag IgnoreMarks;
+
+    lookup basmala.l1 {        
+      sub seen.medi.afterbeh add 16 0;
+      sub meem.fina.ii by meem.fina.basmala add 0 6;
+      sub meem.fina by meem.fina.basmala add 0 6;
+      sub behshape.medi by behshape.medi add 9 -0.2;
+      sub hah.init add -0.5 0;
+      sub meem.medi.afterhah  add -0.7 0;  
+    } basmala.l1;   
+
+    lookup basmala.l2 {
+        sub meem.fina.ii by meem.fina.basmala add 0 8;
+        sub meem.fina by meem.fina.basmala add 0 8;
+    } basmala.l2;
+
+    lookup basmala.l3 {
+        sub noon.fina by noon.fina.basmala add 10 0;
+    } basmala.l3 ;
+    
+    sub  behshape.init.beforeseen'lookup basmala.l1 seen.medi.afterbeh'lookup basmala.l1  [meem.fina.ii  meem.fina]'lookup basmala.l1
+         space'  alef.isol' lam.init.allah' lam.medi.allah' heh.fina.allah'
+         space' alef.isol' lam.init'  reh.fina'  hah.init.beforemeem' /^meem.medi.afterhah/'lookup basmala.l1 /^noon.fina/'lookup basmala.l3
+         space' alef.isol' lam.init'  reh.fina'  hah.init'lookup basmala.l1   behshape.medi'lookup basmala.l1  [meem.fina.ii  meem.fina]'lookup basmala.l2;
+
+} basmala;
+
+lookup basmala.kern {
+
+  feature basm;
+
+  lookupflag IgnoreMarks;
+    
+
+  pos [meem.fina.basmala]' space' [alef.isol]'<0 0 -200 0>; 
+
+  pos [noon.fina.basmala]'<-2050 0 -2050 0> space' [alef.isol]'<0 80 0 0> [lam.init]'<0 0 -50 0> [reh.fina]'<-100 80 -100 0> [hah.init]' ;   
+
+  pos reh.fina'  hah.init.beforemeem'<0 0 -50 0>; 
+
+  pos [behshape.medi]' [meem.fina.basmala]'<0 80 0 0>; 
+  
+  pos [lam.init]'<0 0 -50 0>;  
+
+
+} basmala.kern ;
+
+lookup basmalafatiha {
+
+  feature bism;
+
+  lookupflag IgnoreMarks;
+
+  lookup basmalafatiha.l1 {      
+    sub meem.fina.ii by meem.fina.basmala add 0 0;         
+    sub meem.fina by meem.fina.basmala add 0 0;
+    sub meem.medi.afterhah  add -0.7 0; 
+    sub noon.fina by noon.fina.basmala add 9 0;
+    sub lam.init  add -0.5 0; 
+    sub reh.fina  add 0 -0.5;  
+    sub behshape.medi add 2 0;
+  } basmalafatiha.l1;
+
+  lookup basmalafatiha.l2 {      
+    sub meem.fina.ii by meem.fina.basmala add 0 2;           
+    sub meem.fina by meem.fina.basmala add 0 2; 
+  } basmalafatiha.l2;
+
+  sub [behshape.medi] [meem.fina.ii meem.fina]'lookup basmalafatiha.l2;     
+  sub [meem.fina.ii meem.fina meem.medi.afterhah noon.fina lam.init reh.fina behshape.medi seen.medi.afterbeh hah.init]'lookup basmalafatiha.l1; 
+
+} basmalafatiha;
+
+lookup basmalafatiha.kern {
+
+  feature bism;
+
+  lookupflag IgnoreMarks;
+
+  pos [meem.fina.basmala] space [alef.isol]'<0 0 -250 0>;
+
+  pos [noon.fina.basmala]'<-2000 0 -2000 0> space' [alef.isol]'<0 50 0 0> [lam.init]'<0 0 -50 0> [reh.fina]'<-100 50 -100 0> [hah.init]' ;   
+
+  pos [hah.init.beforemeem]'<0 0 -40 0>; 
+
+  pos [lam.init]'<0 0 -50 0>;  
+
+  pos [behshape.medi]' [meem.fina.basmala]'<0 50 0 0>; 
+
+} basmalafatiha.kern ;
+
+lookup marks.addwidth {
+
+  feature calt;	
+
+
+  lookup marks.addwidth.1 {
+    sub fatha add 0.5 0;		
+  } marks.addwidth.1;
+
+  sub lam.medi.allah' shadda' fatha'lookup marks.addwidth.1;
+  
+
+} marks.addwidth;
+
+lookup convertsmallaleftochar {
+  feature calt;
+  sub smallalef by smallalef.isol;
+} convertsmallaleftochar;
+
+lookup kafsubst {
+
+  feature calt;
+
+  lookupflag UseMarkFilteringSet [hamzaabove smallhighroundedzero];	
+
+  lookup kafsubst.l1 {
+    sub kaf.init by kaf.init.ii;	
+    sub kaf.medi by kaf.medi.ii;
+  } kafsubst.l1;
+
+  sub [/^alef[.]isol/ /^alef[.]fina/] [hamzaabove smallhighroundedzero] (space | NULL)  kaf.init'lookup kafsubst.l1 ;
+
+
+} kafsubst;
+
+lookup joinedsmallletters {
+  feature mark;
+  lookupflag UseMarkFilteringSet [hamzaabove.joined smallalef.joined maddahabove smallhighwaw];
+
+  lookup joinedsmallletters.l1 {			
+    pos base  /^seen.medi/  <anchor function joinedsmalllettersbaseanchor>  markClass smallhighwaw <anchor function defaultopmarkanchor> @smallhighwaw ;
+    pos base  /init|medi/ <anchor function joinedsmalllettersbaseanchor> markClass [hamzaabove.joined smallalef.joined] <anchor function defaultopmarkanchor> @jsl;		
+  } joinedsmallletters.l1;
+
+  lookup joinedsmallletters.l1.1 {			    
+    pos base  /init|medi/ <anchor function joinedsmalllettersbaseanchor> markClass [hamzaabove.joined] <anchor function defaultopmarkanchor> @shamzaabove.joined;	
+  } joinedsmallletters.l1.1;
+
+
+  lookup joinedsmallletters.l2 {					
+    pos base  /init|medi/ <anchor function joinedsmalllettersbaseanchor> markClass [smallalef.joined hamzaabove.joined] <anchor function defaultopmarkanchor> @beforeheh;		
+  } joinedsmallletters.l2;
+
+  lookup joinedsmallletters.l3 {					
+    pos base  /init|medi/ 	<anchor function joinedsmalllettersbaseanchor> markClass [smallalef.joined] <anchor function defaultopmarkanchor> @smallalef;
+  } joinedsmallletters.l3;
+
+  lookup joinedsmallletters.l3.1 {					
+    pos base  /init|medi/	<anchor function joinedsmalllettersbaseanchor> markClass [hamzaabove.joined] <anchor function defaultopmarkanchor> @hamzaabove;		
+  } joinedsmallletters.l3.1;
+
+  lookup joinedsmallletters.l4 {					
+    pos base   /init|medi/ <anchor function joinedsmalllettersbaseanchor> markClass [smallalef.joined hamzaabove.joined] <anchor function defaultopmarkanchor> @beforesad;		
+  } joinedsmallletters.l4;
+
+  lookup joinedsmallletters.l4.1 {					
+    pos base   /init|medi/ <anchor function joinedsmalllettersbaseanchor> markClass [smallalef.joined hamzaabove.joined] <anchor function defaultopmarkanchor> @beforesad;		
+  } joinedsmallletters.l4.1;
+
+  lookup joinedsmallletters.l5 {					
+    pos base   /init|medi/ <anchor function joinedsmalllettersbaseanchor> markClass [smallalef.joined hamzaabove.joined] <anchor function defaultopmarkanchor> @beforetah;		
+  } joinedsmallletters.l5;
+
+  pos hamzaabove.joined'lookup joinedsmallletters.l1 smallalef.joined;
+
+  pos [smallalef.joined smallhighwaw]'lookup joinedsmallletters.l1 maddahabove' hamzaabove.joined'lookup joinedsmallletters.l1.1;
+
+  pos [smallalef.joined hamzaabove.joined]'lookup joinedsmallletters.l2 /^heh.medi/;
+  pos [smallalef.joined]'lookup joinedsmallletters.l3 [/^waw.fina/ /^qaf.fina/ /^qaf.fina.expa/];
+  pos [hamzaabove.joined]'lookup joinedsmallletters.l3.1 [/^waw.fina/ /^qaf.fina/ /^qaf.fina.expa/];
+  pos [smallalef.joined hamzaabove.joined]'lookup joinedsmallletters.l4 maddahabove [/^sad.medi/ /^sad.fina/ ];
+  pos [smallalef.joined hamzaabove.joined]'lookup joinedsmallletters.l4.1 maddahabove [/^waw.fina/ ];
+  pos [smallalef.joined hamzaabove.joined]'lookup joinedsmallletters.l4 [/^sad.medi/ /^sad.fina/];
+  pos [smallalef.joined hamzaabove.joined]'lookup joinedsmallletters.l5 [tah.medi /^tah.medi[.]added/ tah.medi.beforeyeh /^tah.fina/];
+  
+} joinedsmallletters;
+
+lookup hahlig {
+
+  feature calt;
+  lookupflag UseMarkFilteringSet [@joinedmarks];
+
+  lookup hahlig.l1 {
+    sub  hah.init by hah.init.ii;
+    sub  hah.medi by hah.medi.ii;
+  } hahlig.l1;
+
+  sub [hah.init hah.medi]'lookup hahlig.l1 [/^lam.medi/ /^lam.fina/ /^dal.fina/ /^alef.fina/ /^heh.fina/ /^behshape.medi.beforenoon/ /^behshape.medi.beforereh/];
+
+} hahlig;
+
+lookup othercalt {
+
+  feature calt;
+
+  lookup othercalt.l1 {
+    sub behshape.init  add -1 0;
+  } othercalt.l1;
+
+  lookup othercalt.l2 {
+    sub alef.isol add -1.4 0;
+      
+  } othercalt.l2;
+
+  lookup othercalt.l3 {
+    sub behshape.init add 1 0;	
+  } othercalt.l3;
+
+  lookup othercalt.l4 {
+    sub hamzaabove by hamzabelow;
+  } othercalt.l4;
+
+
+  sub behshape.init'lookup othercalt.l1 twodotsdown /^reh.fina/;
+
+  sub behshape.init'lookup othercalt.l3 onedotdown kasra alef.fina hamzabelow;
+
+  sub [/^behshape.medi/ /^behshape.init/  /yehshape|alefmaksura/ /waw/] hamzaabove'lookup othercalt.l4 [kasra kasratan kasratanidgham];
+
+  sub alef.isol'lookup othercalt.l2 kaf.init;
+
+  lookup othercalt.l5 {
+    sub kasratan add -0.4 0;	
+  } othercalt.l5;
+
+  sub [meem.isol]' [kasratan]'lookup othercalt.l5; 
+
+  sub [hah.fina hah.isol]' ([onedotdown]?)' (shadda?)' [kasratan]'lookup othercalt.l5; 
+
+  sub [ain.fina ain.isol]' (onedotup?)' (shadda?)' [kasratan]'lookup othercalt.l5;
+
+  lookup othercalt.l6 {
+    sub meem.isol.ii by meem.isol;
+    sub meem.fina.ii by meem.fina;    
+  } othercalt.l6;
+
+  sub [meem.isol.ii meem.fina.ii]'lookup othercalt.l6 [/^kasra/];
+
+} othercalt;
+
+lookup altIgnoreMarks {
+
+  feature calt;
+
+  lookupflag IgnoreMarks;
+
+  lookup altIgnoreMarks.l1 {   
+    sub kaf.init.beforelam by kaf.init.beforelam.ii;
+    sub kaf.init by kaf.init.short;
+  } altIgnoreMarks.l1;
+
+  sub [alef.isol alef.fina alef.fina.lamalef alef.fina.laf]' [kaf.init.beforelam kaf.init]'lookup altIgnoreMarks.l1;
+
+
+} altIgnoreMarks;
+
+lookup adjustverticalpos {
+  feature curs;
+  lookupflag IgnoreMarks;
+  
+  pos [behshape.medi.beforenoon] <0 0 0 0> [noon.fina.afterbeh noon.fina.expa.afterbeh] <function medi_yehshape_fina_ii>;   
+  
+  pos [heh.init.beforemeem] <0 0 0 0>  [meem.fina.afterheh]<0 33 0 0>;
+
+  pos [hah.medi.afterbeh.beforeyeh lam.medi.beforeyeh meem.medi.beforeyeh
+    fehshape.medi.beforeyeh hah.medi.afterlam.beforeyeh hah.medi.beforeyeh
+    heh.medi.beforeyeh ain.medi.beforeyeh tah.medi.beforeyeh kaf.medi.beforeyeh] <0 0 0 0> 
+    [yehshape.fina.ii yehshape.fina.ii.expa] <function medi_yehshape_fina_ii>; 
+
+  pos [meem.init.beforeyeh] <0 0 0 0> [yehshape.fina.ii yehshape.fina.ii.expa] <0 50 0 0>;
+
+  pos [behshape.init.beforeyeh] <0 0 0 0> [yehshape.fina.ii yehshape.fina.ii.expa] <0 100 0 0>;  
+  
+  #pos [behshape.init.beforeyeh lam.init.beforeyeh meem.init.beforeyeh fehshape.init.beforeyeh hah.init.beforeyeh 
+  #heh.init.beforeyeh ain.init.beforeyeh tah.init.beforeyeh kaf.init.beforeyeh] <0 0 0 0> 
+  #[yehshape.fina.ii yehshape.fina.ii.expa] <0 0 0 0>;  
+  
+} adjustverticalpos;
+
+lookup adjustverticalpos.2 {
+  feature curs;
+  lookupflag IgnoreMarks; 
+  
+  pos [reh.isol reh.fina.afterbehshape]' [kaf.init.beforeyeh]' [yehshape.fina.ii yehshape.fina.ii.expa]'<0 50 0 0>;
+
+  pos [waw.isol]' [lam.init.beforeyeh fehshape.init.beforeyeh]' [yehshape.fina.ii yehshape.fina.ii.expa]'<0 80 0 0>;
+  
+} adjustverticalpos.2;
+
+lookup isolkern {
+
+  feature curs;
+
+  lookupflag IgnoreMarks;
+
+  lookup isolkern.o1 {			
+    pos /[.]isol/ <50 0 50 0>;
+    pos /[.]fina/ <50 0 50 0>;
+    pos smallwaw <50 0 50 0>;
+    pos smallyeh <50 0 50 0>;
+    pos /^reh|^waw/ <-100 0 -100 0>;
+    pos meem.fina < -50 0 -50 0>;
+    pos meem.isol.ii < -50 0 -50 0>;
+    pos meem.fina.afterheh < -150 0 -150 0>;
+    pos alef.isol.ii <75 0 75 0>;
+    pos rubelhizb <100 0 100 0>;
+    pos /^endofaya/ <100 0 100 0>;
+  } isolkern.o1;
+
+  lookup isolkern.o2 {			
+    pos /^alef.isol/ <110 0 110 0>;
+    pos /^alef.fina/ <100 0 100 0>;    
+  } isolkern.o2;
+
+  lookup isolkern.o3 {			
+    pos [alef.fina.laf] <100 0 100 0>;
+  } isolkern.o3;    
+
+  pos [meem.isol meem.fina]'<-150 0 -150 0> [@bases /^space/];
+
+  pos [reh.fina.afterbehshape]'<-150 0 -150 0> space' /^endofaya/'; 
+
+  pos /^reh/'<-200 0 -200 0> space' /^endofaya/';
+
+  pos [alef.isol]' [hah.init.beforemeem];
+
+  pos [alef.fina.lamalef]'<-200 0 -200 0> [hah.init hah.init.ii ain.init];
+  pos [alef.fina.lamalef]'<70 0 70 0> [/^lam.init/];
+  pos [alef.fina.lamalef]'<120 0 120 0> [alef.isol];
+  pos [alef.fina.lamalef alef.fina alef.isol ]'<200 0 200 0> /^kaf.init(?![.]ii)/;
+  # Tighten before a following glyph, but keep the line-final alef at the advance endpoint.
+  pos [alef.fina.lamalef]'<-100 0 -100 0> /.*/;
+  #pos [alef.fina.lamalef]' [ain.init]' 
+
+  pos [alef.fina.laf]'<-100 0 -100 0> [hah.init]';
+  pos [alef.fina.laf]'lookup isolkern.o3 [kaf.init.beforelam.ii];
+  pos [alef.fina.laf]'<-50 0 -50 0> space;
+  pos [alef.fina.laf]'<-0 0 -0 0>;
+
+  pos [alef.fina]'<-0 0 -0 0> [hah.init.ii]';
+
+
+
+  pos [alef.isol /^alef.fina/]' [lam.init.lam_hah lam.init.allah]';  
+  
+  pos [/^alef.isol/ /^alef.fina/]'lookup isolkern.o2 [/^lam.init(?![.]beforemeem)/ /^lam.isol/ /^alef.isol/];
+
+  pos [waw.fina]' [dal.isol]' [ain.isol]'<0 -30 0 0>; 
+
+  pos /^waw\.isol/'<-150 0 -150 0> [hamza.isol]; 
+
+  pos /^reh\.isol|^reh\.fina|^waw\.isol/'<-200 0 -200 0> [hamza.isol tah.init sad.isol];  
+
+  pos /^reh/'<-200 0 -200 0> [/^hah.init/];
+
+  pos /^waw/'<-150 0 -150 0> [/^hah.init/];
+
+  pos /^reh|^waw/'<-200 0 -200 0> [space] [/^hah.init/];  
+
+  pos /^reh|^waw/'<-100 0 -100 0> [space];
+
+  pos [reh.fina]'<-150 0 -150 0> [smallalef.isol];
+
+  pos /^endofaya/'lookup isolkern.o1 rubelhizb;
+
+  pos [smallalef.isol]'<-100 0 -100 0>  [hamza.isol];
+
+  pos [/[.]isol/ /[.]fina/ smallwaw smallyeh rubelhizb]'lookup isolkern.o1  [/[.]init/ /[.]isol/ smallwaw smallyeh];  
+
+} isolkern;
+
+lookup kernAdjustIgnoreMarks {
+  feature kern;	
+
+  lookupflag IgnoreMarks;
+
+  lookup kernAdjustIgnoreMarks.l1 {
+    lookupflag UseMarkFilteringSet [@topmarks @topdotmarks];
+    pos [/^behshape.init/]'<0 0 120 0> [@topmarks @topdotmarks];
+    pos [/^seen.init/]';
+    pos [/[.]init/ /[.]isol/]'<0 0 100 0> [@topmarks @topdotmarks];
+  }kernAdjustIgnoreMarks.l1;
+
+  pos [alef.fina.lamalef]' [/[.]init/ /[.]isol/]'lookup kernAdjustIgnoreMarks.l1;  
+
+  pos [dal.fina]' [smallalef.isol]'<100 50 -100 0>; 
+
+  
+ 
+
+} kernAdjustIgnoreMarks;
+
+lookup kernAdjustWithMarks {
+  feature kern;	
+
+  pos /^waw[.]isol/'<220 0 220 0> (@marks{0,3})' /^alef.isol/' /^hamzabelow/';
+
+  lookup kernAdjustWithMarks.dal {
+    pos /^dal.fina/ <100 0 100 0>;
+    pos /^dal.isol/ <150 0 150 0>;
+  } kernAdjustWithMarks.dal;
+
+  pos [/^dal.fina/ /^dal.isol/]'lookup kernAdjustWithMarks.dal [onedotup]' @topmarks' @topmarks' [kaf.init]' ;
+  pos [/^dal.fina/ /^dal.isol/]'lookup kernAdjustWithMarks.dal [onedotup shadda]' @topmarks'  [kaf.init]' ;
+
+  pos [reh.fina.afterbehshape]'<50 0 50 0> [maddahabove fathatanidgham]' [alef.isol]';
+  pos [reh.fina.afterbehshape]'<50 0 50 0> [@FathaPosition damma fathatanidgham]' [alefmaksura.isol kaf.isol]';
+
+  pos [waw.fina]'<80 0 80 0> [maddahabove]' [alef.isol]';
+  pos [waw.fina]'<100 0 100 0> [hamzaabove]' [dammatanidgham]' [alef.isol]';
+  pos [waw.fina]'<80 0 80 0> [maddahabove]' [hamza.isol]' [dammatanidgham damma]' ;
+  pos [waw.fina]'<80 0 80 0> [smallalef.replacement]' [maddahabove]' [alef.isol]' ;
+  pos [waw.fina waw.isol]'<80 0 80 0>  [hamzaabove]' [dammatan damma]' [alef.isol kaf.init]';
+
+  pos [alef.isol]'<40 0 40 0> [hamzaabove]' @topmarks' [heh.isol]' [twodotsup]' @topmarks' ;
+
+  pos [hamza.isol]'<80 0 80 0> [@FathaPosition]' [meemiqlab]' [alef.isol]';
+  pos [waw.fina]'<80 0 80 0> [maddahabove]' [hamza.isol]' [kasra]' [smalllowmeem]';
+  pos [reh.fina.afterbehshape]'<80 0 80 0>  [@FathaPosition]' [meemiqlab]' [alef.isol]';
+  pos [waw.fina]'<150 0 150 0> [sukun]' [meem.isol.ii]' [kasra]' [smalllowmeem]';
+
+  pos [reh.fina.afterbehshape]'<70 0 70 0> [shadda]' [@FathaPosition]' [hamza.isol]' [damma]';
+
+  pos [alef.isol alef.fina]'<50 0 50 0>  [hamzaabove]' [@FathaPosition]' [behshape.init.beforebeh]' [onedotup]' [shadda]' [@FathaPosition]' ;
+
+  pos [alef.fina]'<50 0 50 0> [hamzabelow]' [kasra]' [behshape.init.beforenoon]' [twodotsdown]' ;
+  
+  pos [alef.fina alef.isol]'<40 0 40 0> [wasla]' [behshape.init behshape.init.beforebeh]' [onedotup twodotsup hamzaabove]' [sukun shadda]';
+
+  pos [alef.isol]'<-50 0 -50 0> [hamzaabove]' [@FathaPosition]' [hamza.isol]' [kasra]';
+
+  pos [alef.fina.lamalef]'<-80 0 -80 0> [maddahabove]' [hamza.isol]' [kasra]' ;
+
+  pos [reh.fina]'<-80 0 -80 0> [onedotup]' [shadda]' [@FathaPosition]' [alef.isol]';
+
+  pos [reh.fina.afterseen]'<-100 0 -100 0> [kasra]' [/\.init/]' [damma]';
+
+  pos [reh.fina]'<-150 0 -150 0>  [kasra]' space' [alef.isol]' [wasla]';  
+
+  pos [alef.fina.laf]'<50 0 50 0> [behshape.init behshape.init.beforebeh]' [twodotsup onedotup]' [kasra]' ;
+
+  pos [alef.fina.lamalef]'<-250 0 -250 0> [hamzabelow]' [kasra]' [kaf.init.short]' [sukun]' ;  
+
+} kernAdjustWithMarks;
+
+lookup hamzaabovekern.old {
+  feature kern;	
+
+  lookupflag UseMarkFilteringSet [hamzaabove maddahabove];	
+
+  pos [reh.fina] [alef.isol]'<60 0 60 0> [hamzaabove maddahabove]; 
+
+  pos [alef.isol alef.fina]'<50 0 50 0> [hamzaabove]' [kaf.init.short]';
+
+  pos /^space/ [alef.isol ]'<60 0 60 0> [hamzaabove maddahabove]';
+
+  pos [alef.fina]' [maddahabove hamzaabove]' [hamza.isol]';
+
+  pos [alef.isol ]'<60 0 100 0> [hamzaabove maddahabove]';
+  pos [alef.fina ]'<60 0 60 0> [hamzaabove maddahabove]';
+
+  
+  
+  pos [smallalef.isol ]'<80 0 80 0> [hamzaabove maddahabove]'; 
+  pos [smallwaw ]'<50 0 100 0> [maddahabove]';
+
+} hamzaabovekern.old;
+
+lookup hamzaabovekern {
+  feature kern;	  
+
+  lookup hamzaabovekern.l1 {
+    pos [alef.isol alef.fina smallalef.isol] <60 0 60 0> ; 
+  } hamzaabovekern.l1 ;
+
+  pos [alef.isol]'lookup hamzaabovekern.l1 [hamzaabove]' [@FathaPosition]' [behshape.init.beforeseen]' [onedotdown twodotsdown]' [@FathaPosition damma]';
+
+  pos [alef.fina]'lookup hamzaabovekern.l1 [hamzaabove]' [@FathaPosition]' [behshape.init.beforebeh]' [twodotsdown]' [shadda]' [@FathaPosition]';
+
+  pos [alef.isol]'lookup hamzaabovekern.l1 [hamzaabove]' [@FathaPosition]' [tah.init kaf.init.short lam.init.lamalef lam.init.beforebeh lam.init.beforedal lam.init  ]' ([shadda]?)' [@FathaPosition damma sukun]' ;
+
+  pos [alef.isol]'lookup hamzaabovekern.l1 [hamzaabove]' [@FathaPosition]' [behshape.init]' [onedotdown]' [fathatanidgham]';
+
+  
+  pos [alef.isol alef.fina smallalef.isol ]'lookup hamzaabovekern.l1 [hamzaabove]' [@FathaPosition sukun damma]' [/^behshape\.init/ dal.isol reh.isol fehshape.init heh.isol ]'
+    [twodotsup three_dots onedotup]' ([shadda]?)' [fathatanidgham  @FathaPosition damma sukun meemiqlab dammatanidgham dammatan]';
+  
+  pos [alef.isol]'lookup hamzaabovekern.l1 [hamzaabove]' [@FathaPosition]' [behshape.init.beforebeh]' [twodotsdown]' [shadda]' [damma @FathaPosition]';
+  
+  pos [alef.isol]'lookup hamzaabovekern.l1 [maddahabove]' [behshape.init]' [onedotdown]' [shadda]' [@FathaPosition]' ;
+
+  pos [alef.isol]'lookup hamzaabovekern.l1 [maddahabove]' [waw.isol]' [hamzaabove]' [damma]' ;
+
+  pos [alef.fina]'lookup hamzaabovekern.l1 [maddahabove]' [behshape.init]' [onedotup]' [shadda]' [kasra]'; 
+
+  pos [alef.isol]'lookup hamzaabovekern.l1 [maddahabove]' [hamza.isol]' [dammatan]';
+
+  pos [smallwaw]' [maddahabove]'  [alef.isol]'<0 0 60 0> ;
+  
+  pos [waw.isol]'<50 0 50 0> [damma] [smallwaw] [maddahabove] ;
+
+} hamzaabovekern;
+
+lookup hamzabelowkern {
+  feature kern;	
+
+  lookupflag UseMarkFilteringSet [hamzabelow];	
+
+  pos [/^reh|^waw/] space [alef.isol]'<0 0 50 0> [hamzabelow]';
+
+} hamzabelowkern;
+
+lookup betweenspacekern {
+  feature kern;	  
+
+  pos [alef.isol]' [smallhighroundedzero hamzaabove]' ([waqf.jeem sukun]?)' space' [kaf.init]'<0 0 120 0>;
+  pos [heh.isol]' [twodotsup]' [kasratan]' [waqf.sad]'  space' [alef.isol]'<0 0 80 0> [hamzabelow]' [kasra]';
+  pos [heh.isol]' [twodotsup]' [dammatanidgham]' space' [kaf.init.beforelam]'<0 0 50 0>;
+
+} betweenspacekern;
+
+lookup meemspacealefhamzabelow {
+  feature kern;	
+
+  lookupflag UseMarkFilteringSet [hamzabelow];	
+
+  pos [meem.fina meem.isol]'<100 0 100 0> [space]' [alef.isol]' [hamzabelow]';
+
+} meemspacealefhamzabelow;
+
+lookup defaultmkmkwaqf {
+
+  feature mkmk;
+
+  lookupflag UseMarkFilteringSet [@waqfmarks];	
+
+  @lowbase = [
+    smallwaw smallyeh hamza.isol heh.fina.allah yehshape.fina.ii yehshape.fina.afterbeh /^reh/ /^waw/ meem.fina.ii
+    behshape.fina meem.fina.afterkaf sad.isol 
+  ];
+
+  #lookup defaultmkmkwaqf.mark {    
+  #  pos base @lowbase <anchor function DefaultBaseOfWaqfToBase> markClass [@waqfmarks] <anchor function DefaultMarkOfWaqfToBase> @waqfmarks;
+  #} defaultmkmkwaqf.mark ;
+
+  lookup defaultmkmkwaqf.mkmk {
+    lookupflag UseMarkFilteringSet [@topmarks @waqfmarks];	
+    pos mark @topmarks <anchor function DefaultBaseOfWaqfToMark> markClass [@waqfmarks] <anchor function defaultopmarkanchor> @waqfmarks;
+  } defaultmkmkwaqf.mkmk ;
+
+  #pos @lowbase' @waqfmarks'lookup defaultmkmkwaqf.mark;
+
+  pos @lowbase' @waqfmarks';
+
+  pos [/[.]isol|[.]fina/]' @waqfmarks'lookup defaultmkmkwaqf.mkmk;
+
+  
+
+} defaultmkmkwaqf;
+
+lookup caltmkmk.hamzabelow {
+
+  feature mkmk;
+
+  lookupflag UseMarkFilteringSet [hamzabelow];
+
+  lookup adjustmkmk.hamzabelow.1 {
+    pos /^alef.isol/ <0 0 50 0>;
+  } adjustmkmk.hamzabelow.1;
+
+  pos [/^lam.fina/ /^noon.fina/ /^waw.isol/ /^meem/ /^yehshape/ /^seen.fina/ /^sad/ /^ain/ /^seen/ /^reh/] space /^alef.isol/'lookup adjustmkmk.hamzabelow.1 hamzabelow';
+
+
+} caltmkmk.hamzabelow;
+
+lookup caltmkmk {
+
+  feature mkmk;
+
+  lookup smallhighyehshadda.kasra {			
+    pos mark  shadda <anchor 0 0> markClass kasra <anchor 0 0> @smallhighyehshadda ;		
+  } smallhighyehshadda.kasra;
+
+  lookup hamzaabovebelow.l1 {					
+    pos base  [/^behshape.medi/ /^behshape.init/  /yehshape|alefmaksura/ /waw/] <anchor function defaultbaseanchorforlow> 
+      markClass hamzabelow <anchor function defaullowmarkanchor> @hamzabelow ;
+  } hamzaabovebelow.l1;
+
+  lookup hamzaabovebelow.l2 {					
+    pos mark  hamzabelow <anchor function defaultbaseanchorforlow> 
+      markClass [kasra kasratan kasratanidgham] <anchor function defaullowmarkanchor> @markclass3 ;
+  } hamzaabovebelow.l2;
+  
+  pos (smallhighyeh shadda kasra)'lookup smallhighyehshadda.kasra;	
+
+  pos [/^behshape.medi/ /^behshape.init/  /yehshape|alefmaksura/ /waw/] hamzabelow'lookup hamzaabovebelow.l1 [kasra kasratan kasratanidgham]'lookup hamzaabovebelow.l2;
+
+  lookup caltmkmk.l1 {					
+    pos base  [hah.isol] <anchor function defaultbaseanchorforlow> markClass onedotdown <anchor function defaullowmarkanchor> @onedotdown
+      <anchor function defaultbaseanchorforlow> markClass kasra <anchor function defaullowmarkanchor> @kasra
+      <anchor function defaultbaseanchorforlow> markClass kasratan <anchor function defaullowmarkanchor> @kasratan
+      <anchor function defaultbaseanchorforlow> markClass kasratanidgham <anchor function defaullowmarkanchor> @kasratanidgham;
+  } caltmkmk.l1;  
+
+  pos hah.isol'lookup caltmkmk.l1 onedotdown'lookup caltmkmk.l1 [kasra kasratan kasratanidgham] 'lookup caltmkmk.l1;
+
+  lookup caltmkmk.l2 {					
+    pos base  [dal.isol] <anchor 0 0> markClass @FathaPosition <anchor 0 0> @fatha ;
+  } caltmkmk.l2;
+
+  pos dal.isol @FathaPosition'lookup caltmkmk.l2 kaf.init.beforelam;
+
+  # Keep the earlier iqlab parent rule from being replaced by the general Tah rule.
+  pos /^tah/' onedotup' [@FathaPosition damma]' [meemiqlab];
+  pos /^tah/' onedotup' [@FathaPosition damma sukun fathatan dammatan fathatanidgham  dammatanidgham ]'lookup caltmkmk.l4;
+
+  # hah mkmk
+
+  lookup caltmkmk.hah.1 {					
+    pos base /^hah.fina/
+    <anchor function defaultbaseanchorforlow> markClass [onedotdown] <anchor function defaullowmarkanchor> @onedotdown
+    <anchor function defaultbaseanchorforlow> markClass [kasratan] <anchor function defaullowmarkanchor> @kasratan
+    <anchor function defaultbaseanchorforlow> markClass [kasra] <anchor function defaullowmarkanchor> @kasra
+    <anchor function defaultbaseanchorforlow> markClass [kasratanidgham] <anchor function defaullowmarkanchor> @kasratanidgham;	
+  } caltmkmk.hah.1;
+
+  lookup caltmkmk.hah.2 {					
+    pos base /^hah.fina/
+    <anchor function defaultbaseanchorforlow> markClass [kasra] <anchor function defaullowmarkanchor> @kasra
+    <anchor function defaultbaseanchorforlow> markClass [smalllowmeem] <anchor function smalllowmeem> @smalllowmeem;
+  } caltmkmk.hah.2;
+
+  pos /^hah.fina/'  onedotdown'lookup caltmkmk.hah.1 (shadda?)' [kasra kasratan kasratanidgham]'lookup caltmkmk.hah.1;
+  pos /^hah.fina/'  kasra'lookup caltmkmk.hah.2 [smalllowmeem]'lookup caltmkmk.hah.2;
+
+  # reh followed by heh.isol and smalllowmeem
+
+  lookup caltmkmk.heh.1 {					
+    pos base /^heh.isol/
+    <anchor function defaultbaseanchorforlow> markClass [kasra] <anchor function defaullowmarkanchor> @kasra
+    <anchor function defaultbaseanchorforlow> markClass [smalllowmeem] <anchor function smalllowmeem> @smalllowmeem;
+  } caltmkmk.heh.1;
+
+  pos /^reh.fina/' (shadda?)' @FathaPosition' heh.isol' (twodotsup?)' kasra'lookup caltmkmk.heh.1 smalllowmeem'lookup caltmkmk.heh.1;
+
+} caltmkmk;
+
+lookup lowmarkafterwawandreh {
+
+  feature mkmk;
+
+  lookupflag UseMarkFilteringSet [kasra kasratan onedotdown twodotsdown kasratanidgham hamzabelow smalllowmeem];
+
+  #lookup lowmarkafterwawandreh.wawreh.k1 {					
+  #	pos base /waw[.]|reh[.]/ <anchor function defaultbaseanchorforlow> markClass [kasra] <anchor function defaullowmarkanchor> @kasra;
+  #} lowmarkafterwawandreh.wawreh.k1;
+
+
+  lookup lowmarkafterwawandreh.dots.l1 {					
+    pos base /(behshape|hah)[.](init|isol)/ <anchor function defaultbaseanchorforlow> markClass [onedotdown] <anchor function defaullowmarkanchor> @onedotdown
+    <anchor function defaultbaseanchorforlow> markClass [twodotsdown] <anchor function defaullowmarkanchor> @twodotsdown;
+  } lowmarkafterwawandreh.dots.l1;
+
+  lookup lowmarkafterwawandreh.dots.l1.1 {					
+    pos base /(behshape|hah)[.](init|isol)/ <anchor function defaultbaseanchorforlow> markClass [onedotdown] <anchor function defaullowmarkanchor> @onedotdown
+    <anchor function defaultbaseanchorforlow> markClass [twodotsdown] <anchor function defaullowmarkanchor> @twodotsdown;
+  } lowmarkafterwawandreh.dots.l1.1;
+
+  lookup lowmarkafterwawandreh.dots.l2 {					
+    pos base /(behshape|hah)[.](init|isol)/ <anchor function defaultbaseanchorforlow> markClass [onedotdown] <anchor function defaullowmarkanchor> @onedotdown
+    <anchor function defaultbaseanchorforlow> markClass [twodotsdown] <anchor function defaullowmarkanchor> @twodotsdown;
+  } lowmarkafterwawandreh.dots.l2;
+
+  lookup lowmarkafterwawandreh.dots.l2_2 {					
+    pos base /(behshape|hah)[.](init|isol)/ <anchor function defaultbaseanchorforlow> markClass [onedotdown] <anchor function defaullowmarkanchor> @onedotdown
+    <anchor function defaultbaseanchorforlow> markClass [twodotsdown] <anchor function defaullowmarkanchor> @twodotsdown;
+  } lowmarkafterwawandreh.dots.l2_2;
+
+  lookup lowmarkafterwawandreh.dots.l2_3 {					
+    pos base /(behshape|hah)[.](init|isol)/ <anchor function defaultbaseanchorforlow> markClass [onedotdown] <anchor function defaullowmarkanchor> @onedotdown
+    <anchor function defaultbaseanchorforlow> markClass [twodotsdown] <anchor function defaullowmarkanchor> @twodotsdown;
+  } lowmarkafterwawandreh.dots.l2_3;
+  
+  lookup lowmarkafterwawandreh.lowmarks.l1 {					
+    pos base /[.]init|[.]isol/
+    <anchor function defaultbaseanchorforlow> markClass [kasra] <anchor function defaullowmarkanchor> @kasra
+    <anchor function defaultbaseanchorforlow> markClass [kasratan] <anchor function defaullowmarkanchor> @kasratan
+    <anchor function defaultbaseanchorforlow> markClass [kasratanidgham] <anchor function defaullowmarkanchor> @lkasratanidgham;		
+    
+  } lowmarkafterwawandreh.lowmarks.l1;
+
+  lookup lowmarkafterwawandreh.lowmarks.l2 {					
+    pos base /[.]init|[.]isol/
+      <anchor function defaultbaseanchorforlow> markClass [kasra] <anchor function defaullowmarkanchor> @kasra
+    <anchor function defaultbaseanchorforlow> markClass [kasratan] <anchor function defaullowmarkanchor> @kasratan
+    <anchor function defaultbaseanchorforlow> markClass [kasratanidgham] <anchor function defaullowmarkanchor> @lkasratanidgham;			
+  } lowmarkafterwawandreh.lowmarks.l2;
+
+  lookup lowmarkafterwawandreh.lowmarks.l3 {					
+    pos base /[.]init|[.]isol/
+      <anchor function defaultbaseanchorforlow> markClass [kasra] <anchor function defaullowmarkanchor> @kasra
+    <anchor function defaultbaseanchorforlow> markClass [kasratan] <anchor function defaullowmarkanchor> @kasratan
+    <anchor function defaultbaseanchorforlow> markClass [kasratanidgham] <anchor function defaullowmarkanchor> @lkasratanidgham;		
+  } lowmarkafterwawandreh.lowmarks.l3;
+
+  lookup lowmarkafterwawandreh.lowmarks.l4 {					
+    pos base /[.]init|[.]isol/
+    <anchor function defaultbaseanchorforlow> markClass [kasra] <anchor function defaullowmarkanchor> @kasra
+    <anchor function defaultbaseanchorforlow> markClass [kasratan] <anchor function defaullowmarkanchor> @kasratan
+    <anchor function defaultbaseanchorforlow> markClass [kasratanidgham] <anchor function defaullowmarkanchor> @lkasratanidgham;		
+  } lowmarkafterwawandreh.lowmarks.l4;
+
+  lookup lowmarkafterwawandreh.lowmarks.l5 {					
+    pos base /[.]init|[.]isol/
+    <anchor function defaultbaseanchorforlow> markClass [kasra] <anchor function defaullowmarkanchor> @kasra
+    <anchor function defaultbaseanchorforlow> markClass [kasratan] <anchor function defaullowmarkanchor> @kasratan
+    <anchor function defaultbaseanchorforlow> markClass [kasratanidgham] <anchor function defaullowmarkanchor> @lkasratanidgham;		
+  } lowmarkafterwawandreh.lowmarks.l5;
+
+  lookup lowmarkafterwawandreh.lowmarks.l6 {					
+    pos base /[.]init|[.]isol/
+    <anchor function defaultbaseanchorforlow> markClass [kasra] <anchor function defaullowmarkanchor> @kasra
+    <anchor function defaultbaseanchorforlow> markClass [kasratan] <anchor function defaullowmarkanchor> @kasratan
+    <anchor function defaultbaseanchorforlow> markClass [kasratanidgham] <anchor function defaullowmarkanchor> @lkasratanidgham;		
+  } lowmarkafterwawandreh.lowmarks.l6;
+
+
+  lookup lowmarkafterwawandreh.wawhah.dot {
+    pos onedotdown <0 0 0 0>;
+  } lowmarkafterwawandreh.wawhah.dot;
+
+  lookup lowmarkafterwawandreh.wawhah.kasra {
+    pos kasra <0 0 0 0>;
+  } lowmarkafterwawandreh.wawhah.kasra;
+
+  pos waw.isol' hah.isol'
+    onedotdown'lookup lowmarkafterwawandreh.wawhah.dot
+    kasra'lookup lowmarkafterwawandreh.wawhah.kasra smalllowmeem';
+
+
+  pos /waw[.]isol|reh[.]isol/
+    ([kasra]?)
+    /(behshape|hah)[.](init|isol)/'
+    [onedotdown twodotsdown]'lookup lowmarkafterwawandreh.dots.l1
+    ([kasra kasratan kasratanidgham])'lookup lowmarkafterwawandreh.lowmarks.l1;
+
+
+  pos /waw[.]isol|reh[.]isol/
+    ([kasra]?)
+    /(behshape|hah)[.](init|isol)/'
+    [onedotdown twodotsdown]'lookup lowmarkafterwawandreh.dots.l1.1;
+  
+
+  pos /waw[.]fina|reh[.]fina/
+    ([kasra]?)
+    /(behshape|hah)[.](init|isol)/'
+    [onedotdown twodotsdown]'lookup lowmarkafterwawandreh.dots.l2
+    ([kasra kasratan kasratanidgham ])'lookup lowmarkafterwawandreh.lowmarks.l3;
+
+  pos reh.fina.afterbehshape
+    ([kasra]?)
+    /(behshape|hah)[.](init|isol)/'
+    [onedotdown twodotsdown]'lookup lowmarkafterwawandreh.dots.l2_3;
+
+  pos /waw[.]fina|reh[.]fina/
+    ([kasra]?)
+    /(behshape|hah)[.](init|isol)/'
+    [onedotdown twodotsdown]'lookup lowmarkafterwawandreh.dots.l2_2;
+  
+
+  pos /waw[.]isol|reh[.]isol/
+    ([kasra]?)
+    /[.](init|isol)/'
+    [kasra kasratan kasratanidgham]'lookup lowmarkafterwawandreh.lowmarks.l2;
+
+
+  pos /^waw.fina$|^waw.fina[.]added"|^reh.fina$|^reh.fina[.]added/
+    ([kasra]?)
+    /[.](init|isol)/'
+    [kasra kasratan kasratanidgham]'lookup lowmarkafterwawandreh.lowmarks.l4;
+
+  pos reh.fina.afterbehshape
+    ([kasra]?)
+    /[.](init|isol)/'
+    [kasra kasratan kasratanidgham]'lookup lowmarkafterwawandreh.lowmarks.l5;
+
+  pos reh.fina.afterseen
+    ([kasra]?)
+    /[.](init|isol)/'
+    [kasra kasratan kasratanidgham]'lookup lowmarkafterwawandreh.lowmarks.l6;
+
+  # reh/waw beh hamzaabove
+
+  lookup lowmarkafterwawandreh.hamzabelow.1 {
+    pos base /^behshape.init/
+    <anchor function defaultbaseanchorforlow> markClass [hamzabelow] <anchor function defaullowmarkanchor> @hamzabelow;	
+  } lowmarkafterwawandreh.hamzabelow.1;
+
+  lookup lowmarkafterwawandreh.hamzabelow.2 {					
+    pos base /^behshape.init/
+    <anchor function defaultbaseanchorforlow> markClass [kasra] <anchor function defaullowmarkanchor> @kasra
+    <anchor function defaultbaseanchorforlow> markClass [hamzabelow] <anchor function defaullowmarkanchor> @hamzabelow;
+  } lowmarkafterwawandreh.hamzabelow.2;
+
+  
+
+  pos /waw[.]isol|reh[.]isol/ (kasra?) /^behshape.init/ hamzabelow'lookup lowmarkafterwawandreh.hamzabelow.1 [kasra kasratan kasratanidgham]'lookup hamzaabovebelow.l2;
+
+  pos /waw[.]fina|reh[.]fina/ (kasra?) /^behshape.init/ hamzabelow'lookup lowmarkafterwawandreh.hamzabelow.2 kasra'lookup lowmarkafterwawandreh.hamzabelow.2;
+
+  #pos /waw|reh/ [/alef.isol/ /smallalef.isol/]' /^behshape.init/'<0 0 100 0> [twodotsdown hamzabelow]';
+
+  pos /waw|reh/ [/alef.isol/ /smallalef.isol/]' /^behshape.init/' onedotdown' [kasra]'<0 -70 0 0 >;
+
+} lowmarkafterwawandreh;
+
+lookup adjustmarks {
+  feature mark;
+
+  lookup adjustmarks.1 {
+    pos base [behshape.init] <anchor function defaulbaseanchorfortop> markClass [shadda] <anchor function defaultopmarkanchor> @shadda;	
+  } adjustmarks.1;
+
+  pos [alef.isol]' [hamzaabove]' [@FathaPosition]' [behshape.init]' [twodotsdown]' [shadda]'lookup adjustmarks.1 [@FathaPosition]'  [alef.fina]';
+
+} adjustmarks;
+
+lookup adjustmkmk {
+  feature mkmk;
+
+  lookup adjustmkmk.1 {
+    pos base [behshape.init] <anchor function defaulbaseanchorfortop> markClass [shadda @FathaPosition onedotup] <anchor function defaultopmarkanchor> @sfo;
+  } adjustmkmk.1;
+
+  lookup adjustmkmk.2 {
+    pos base [dal.isol] <anchor function defaulbaseanchorfortop> markClass [@FathaPosition] <anchor function defaultopmarkanchor> @fatha;
+  } adjustmkmk.2;
+
+  lookup adjustmkmk.3 {
+    pos base [yehshape.fina.ii] <anchor function defaulbaseanchorfortop> markClass [smallalef.replacement maddahabove] <anchor function defaultopmarkanchor> @smallalef.replacement;	
+  } adjustmkmk.3;
+
+  lookup adjustmkmk.4 {
+    pos base [yehshape.fina.ii alef.fina] <anchor function defaulbaseanchorfortop> markClass [maddahabove] <anchor function defaultopmarkanchor> @smallalef.replacement;	
+  } adjustmkmk.4;
+
+  lookup adjustmkmk.5 {
+    pos base [alef.fina.laf yehshape.fina.ii] <anchor function defaulbaseanchorfortop> markClass [waqf.sad] <anchor function defaultopmarkanchor> @waqf.sad;	
+  } adjustmkmk.5;
+
+  lookup adjustmkmk.6 {
+    pos base [yehshape.fina.ii] <anchor function defaulbaseanchorfortop> markClass [waqf.sad] <anchor function defaultopmarkanchor> @waqf.sad;	
+  } adjustmkmk.6;
+
+  lookup adjustmkmk.7 {
+    pos base [yehshape.fina.ii] <anchor function defaulbaseanchorfortop> markClass [waqf.sad] <anchor function defaultopmarkanchor> @waqf.sad;	
+  } adjustmkmk.7;
+
+  lookup adjustmkmk.8 {
+    pos base [meem.medi.afterhah hah.init.beforemeem] <anchor function defaulbaseanchorfortop> markClass [damma] <anchor function defaultopmarkanchor> @damma;	
+  } adjustmkmk.8;
+
+  lookup adjustmkmk.9 {
+    pos base [alef.fina] <anchor function defaulbaseanchorfortop> markClass [@waqfmarks] <anchor function defaultopmarkanchor> @waqf;	
+  } adjustmkmk.9;
+
+  lookup adjustmkmk.10 {
+    pos base [alef.fina] <anchor function defaulbaseanchorfortop> markClass [@waqfmarks] <anchor function defaultopmarkanchor> @waqf;	
+  } adjustmkmk.10;
+
+  pos [behshape.init]' [onedotup]'lookup adjustmkmk.1 [shadda]'lookup adjustmkmk.1 [@FathaPosition]'lookup adjustmkmk.1 [alef.fina]' [hamzaabove maddahabove]';
+
+  pos [dal.isol]' [onedotup]' [@FathaPosition]'lookup adjustmkmk.2 [alef.isol]' [maddahabove]';
+
+  pos [kaf.init.beforeyeh]' [shadda]' [@FathaPosition]' [yehshape.fina.ii]' [smallalef.replacement]'lookup adjustmkmk.3 [maddahabove]'lookup adjustmkmk.3;
+
+  pos [kaf.medi.beforeyeh]' [kasra]' [yehshape.fina.ii]' [maddahabove]'lookup adjustmkmk.4;
+  pos [fehshape.medi]' [twodotsup]' [shadda]' [@FathaPosition]' [alef.fina]' [maddahabove]'lookup adjustmkmk.4;
+
+  pos [lam.medi.laf.afterkaf]' [shadda]' [@FathaPosition]' [alef.fina.laf]' [maddahabove]' [waqf.sad]'lookup adjustmkmk.5;
+  pos [lam.medi.beforeyeh]' [shadda]' [fathatanidgham]' [yehshape.fina.ii]' [waqf.sad]'lookup adjustmkmk.5; 
+  pos [lam.init.beforeyeh]' [@FathaPosition]' [yehshape.fina.ii]' [shadda]' [@FathaPosition]' [waqf.sad]'lookup adjustmkmk.6;
+  pos [lam.medi.beforeyeh]' [@FathaPosition]' [yehshape.fina.ii]' [shadda]' [@FathaPosition]' [waqf.sad]'lookup adjustmkmk.6;
+  pos [lam.init.beforeyeh]' [@FathaPosition]' [yehshape.fina.ii]' [smallalef.replacement]' [waqf.sad]'lookup adjustmkmk.6;
+  pos [lam.medi.beforeyeh]' [@FathaPosition]' [yehshape.fina.ii]' [waqf.sad]'lookup adjustmkmk.6;
+  pos [fehshape.medi.beforeyeh]' [onedotup]' [shadda]' [fathatanidgham]' [yehshape.fina.ii]' [waqf.sad]'lookup adjustmkmk.7;
+
+  pos [reh.fina.afterbehshape]' [@FathaPosition]'<0 100 0 0> [alefmaksura.isol.expa]';
+
+  pos [hah.init.beforemeem]' [onedotup]' [damma]'lookup adjustmkmk.8 [meem.medi.afterhah]' [damma]'lookup adjustmkmk.8;
+
+  pos [fathatan fathatanidgham meemiqlab ] [alef.fina]' [@waqfmarks ]'lookup adjustmkmk.9;
+  pos [behshape.medi] [onedotup] [shadda] [@FathaPosition] [alef.fina]' [@waqfmarks ]'lookup adjustmkmk.9;
+
+  pos [alef.fina]' [@waqfmarks]'lookup adjustmkmk.10 space [kaf.init];   
+
+} adjustmkmk;
+
+lookup ainjeemkasra {
+
+  feature mkmk;
+
+  lookupflag UseMarkFilteringSet [kasra onedotdown];
+
+  lookup ainjeemkasra.1 {
+    pos base [reh.fina reh.isol behshape.init behshape.medi behshape.init.beforebeh reh.fina.afterbehshape] <anchor function defaultbaseanchorforlow> markClass [kasra] <anchor function defaullowmarkanchor> @kasra;	
+  } ainjeemkasra.1;
+
+  lookup ainjeemkasra.2 {
+    pos base [reh.isol reh.fina ] <anchor function defaultbaseanchorforlow> markClass [kasra] <anchor function defaullowmarkanchor> @kasra;	
+  } ainjeemkasra.2;
+
+  lookup ainjeemkasra.3 {
+    pos base [reh.fina reh.isol] <anchor function defaultbaseanchorforlow> markClass [kasra] <anchor function defaullowmarkanchor> @kasra;	
+  } ainjeemkasra.3; 
+
+  pos [reh.fina reh.isol]' [kasra]'lookup ainjeemkasra.1 [ain.isol]'; 
+  pos [behshape.init]' [onedotdown]' [kasra]'lookup ainjeemkasra.1 [hah.fina]';
+  pos [reh.isol]' [kasra]'lookup ainjeemkasra.2 [behshape.init]' [ain.fina]';
+  pos [reh.fina]' [kasra]'lookup ainjeemkasra.2  [hah.isol]';
+  pos [behshape.medi]' [onedotdown]' [kasra]'lookup ainjeemkasra.1 [hah.fina]';
+  pos [waw.isol]' [behshape.init.beforebeh]' [onedotdown]' [kasra]'lookup ainjeemkasra.1 [behshape.medi.afterbeh]' [ain.fina]';
+  pos [reh.fina.afterbehshape]' [kasra]' lookup ainjeemkasra.1 [ain.isol]';
+  pos [reh.fina]' [kasra]'lookup ainjeemkasra.3 [behshape.init]' [ain.fina]';
+  pos [reh.isol]' [kasra]'lookup ainjeemkasra.3 [hah.isol]';
+
+} ainjeemkasra;
+
+#include(output/adjustoverlap.fea);
+
+# Give a base followed by CGJ its own source span before Arabic joining.
+lookup cgj.span.split {
+  feature ccmp;
+  sub alef.isol by alef.isol cgj.span.padding;
+  sub waw.isol by waw.isol cgj.span.padding;
+  sub alefmaksura.isol by alefmaksura.isol cgj.span.padding;
+} cgj.span.split;
+
+# Absorb the padding immediately after the joining forms have been selected.
+lookup cgj.span.merge {
+  feature rlig;
+  lookupflag UseMarkFilteringSet [cgj.span.padding];
+  sub alef.isol cgj.span.padding by alef.isol;
+  sub alef.fina cgj.span.padding by alef.fina;
+  sub waw.isol cgj.span.padding by waw.isol;
+  sub waw.fina cgj.span.padding by waw.fina;
+  sub alefmaksura.isol cgj.span.padding by alefmaksura.isol;
+  sub behshape.init cgj.span.padding by behshape.init;
+  sub behshape.medi cgj.span.padding by behshape.medi;
+  sub yehshape.fina cgj.span.padding by yehshape.fina;
+} cgj.span.merge;
+
+feature ccmp {	
+  lookup setdecomp;	
+  lookup miscellaneoussubst;
+  lookup cgj.span.split;
+} ccmp;
+
+feature init {
+  lookup init;
+} init;
+
+feature medi {
+  lookup medi;
+} medi;
+
+feature fina {	
+  lookup fina;
+} fina;
+
+feature rlig {
+  lookup cgj.span.merge;
+  lookup requiredligature;	
+  lookup otherliga;		
+  lookup behshapeseen;  
+  lookup alefadjustmentgsub;
+  lookup smalllalefreplacement;			
+  lookup ayanumbers;	
+} rlig;
+
+feature calt {
+  
+  @haslefttatweel = [
+    behshape.init hah.init seen.init sad.init tah.init ain.init fehshape.init kaf.init kaf.init.ii lam.init meem.init
+    heh.init heh.medi behshape.medi behshape.medi.afterbeh behshape.medi.afterlam behshape.medi.beforeseen hah.medi hah.medi.afterbeh hah.medi.lam_hah 
+    hah.medi.aftermeem hah.medi.afterfeh hah.medi.aftersad seen.medi seen.medi.afterbeh sad.medi tah.medi ain.medi fehshape.medi kaf.medi lam.medi lam.medi.afterkaf
+    meem.medi meem.medi.afterhah kaf.init.ii kaf.init.iii kaf.init.short heh.medi.afterbehinit
+  ];
+  
+  lookup multiplebehshape;
+  lookup behbehinit;
+  #lookup kafsubst;	
+  lookup kaflamalef;			  
+  lookup hahlig;
+  lookup ainfinjani;	
+  lookup leftexpand;
+  lookup convertsmallaleftochar;  
+  lookup marks.addwidth;
+  lookup othercalt;
+  lookup altIgnoreMarks;
+} calt;
+
+feature bism {
+  lookup basmalafatiha;  
+  lookup basmalafatiha.kern;
+} bism;
+
+feature basm {
+  lookup basmala;
+  lookup basmala.kern;
+} basm;
+
+
+feature curs {
+  lookup adjustverticalpos;
+  lookup adjustverticalpos.2;
+  lookup isolkern;
+  lookup cursivejoin;
+  #lookup rehwawcursivecpp;  
+} curs;
+
+feature kern {    
+  lookup kernAdjustIgnoreMarks;
+  lookup kernAdjustWithMarks;	
+  lookup hamzaabovekern;
+  lookup hamzabelowkern;
+  lookup betweenspacekern;
+  lookup meemspacealefhamzabelow;
+} kern;
+
+# Set the Hah origin before its dot and kasra attach.
+lookup positionwawhahbase {
+  feature mark;
+  lookupflag UseMarkFilteringSet [kasra kasratan onedotdown twodotsdown kasratanidgham hamzabelow smalllowmeem];
+
+  lookup lowmarkafterwawandreh.wawhah.base {
+    pos hah.isol <0 0 0 0>;
+  } lowmarkafterwawandreh.wawhah.base;
+
+  pos waw.isol hah.isol'lookup lowmarkafterwawandreh.wawhah.base onedotdown kasra smalllowmeem;
+} positionwawhahbase;
+
+feature mark {
+  lookup positionwawhahbase;
+  lookup defaultmarkpositioncpp;
+  lookup defaultdotmarks;
+  lookup defaultwaqfmarktobase;
+  lookup joinedsmallletters;  
+  lookup adjustmarks;
+} mark;
+
+# Place Tah's parent marks before their vowels and iqlab attach.
+lookup positiontahmarkparents {
+  feature mkmk;
+
+  lookup caltmkmk.l3 {
+    pos base /^tah/
+    <anchor function defaulbaseanchorfortop> markClass [@FathaPosition] <anchor function defaultopmarkanchor> @fathashadda
+    <anchor function defaulbaseanchorfortop> markClass [damma] <anchor function defaultopmarkanchor> @damma;
+  } caltmkmk.l3;
+
+  lookup caltmkmk.l4 {
+    pos base /^tah/
+    <anchor function defaulbaseanchorfortop> markClass [@FathaPosition shadda sukun] <anchor function defaultopmarkanchor> @fathashadda
+    <anchor function defaulbaseanchorfortop> markClass [damma] <anchor function defaultopmarkanchor> @damma
+    <anchor function defaulbaseanchorfortop> markClass [fathatan dammatan] <anchor function defaultopmarkanchor> @fathatandammatan
+    <anchor function defaulbaseanchorfortop> markClass [fathatanidgham  dammatanidgham] <anchor function defaultopmarkanchor> @idgham;
+  } caltmkmk.l4;
+
+  pos /^tah/' onedotup' [@FathaPosition damma]'lookup caltmkmk.l3 [meemiqlab];
+  pos /^tah/ onedotup shadda'lookup caltmkmk.l4;
+} positiontahmarkparents;
+
+# Let contextual Hah and Heh overrides stand. The default attachment needs
+# the kasra's final position after the lower-mark lookups.
+lookup positionsmalllowmeem {
+  feature mkmk;
+
+  lookup defaultmkmksmalllowmeem {
+    pos mark kasra <anchor function defaultmarkbelowmark>
+      markClass smalllowmeem <anchor function defaullowmarkanchor> @smalllowmeem;
+  } defaultmkmksmalllowmeem;
+
+  pos /^hah.fina/ kasra smalllowmeem';
+  pos /^reh.fina/ (shadda?) @FathaPosition heh.isol (twodotsup?) kasra smalllowmeem';
+  pos smalllowmeem'lookup defaultmkmksmalllowmeem;
+} positionsmalllowmeem;
+
+# Add the saved Meem adjustment after the kasra attachment.
+lookup positionwawhahmeem {
+  feature mkmk;
+  lookupflag UseMarkFilteringSet [kasra kasratan onedotdown twodotsdown kasratanidgham hamzabelow smalllowmeem];
+
+  lookup lowmarkafterwawandreh.wawhah.meem {
+    pos smalllowmeem <0 0 0 0>;
+  } lowmarkafterwawandreh.wawhah.meem;
+
+  pos waw.isol hah.isol onedotdown kasra smalllowmeem'lookup lowmarkafterwawandreh.wawhah.meem;
+} positionwawhahmeem;
+
+feature mkmk {
+  lookup defaultmarkdotmarks;
+  lookup positiontahmarkparents;
+  lookup defaultmkmk;
+  lookup fatha.stretched.mkmk;
+  lookup defaultmkmkwaqf;
+  lookup caltmkmk;
+  lookup lowmarkafterwawandreh;    
+  lookup adjustmkmk;
+  lookup ainjeemkasra;
+  lookup positionsmalllowmeem;
+  lookup positionwawhahmeem;
+  #lookup adjustoverlap;
+} mkmk;
+
+# Justification decomposition, split by the connection being opened. A glyph
+# can be the second component of one ligature and the first of another:
+# applying the union of these maps to both slots opens the wrong connection.
+# Keep these before glyphalternates: decomposition must precede cv01/cv02.
+# The original cv10-cv19 remain available for the regex engine/comparison.
+lookup justify.decompose_left {
+  feature inherited;
+  sub behshape.medi by behshape.medi.expa;
+  sub heh.init.beforemeem by heh.init;
+  sub behshape.init.beforehah by behshape.init;
+  sub meem.init.beforehah by meem.init;
+  sub fehshape.init.beforehah by fehshape.init;
+  sub sad.init.beforehah by sad.init;
+  sub lam.init.lam_hah by lam.init;
+  sub hah.init.ii by hah.init;
+  sub hah.medi.ii by hah.medi;
+  sub ain.init.finjani by ain.init;
+  sub behshape.init.beforereh by behshape.init;
+  sub seen.init.beforereh by seen.init;
+  sub seen.medi.beforereh by seen.medi;
+  sub sad.init.beforereh by sad.init;
+  sub sad.medi.beforereh by sad.medi;
+  sub hah.init.beforemeem by hah.init;
+} justify.decompose_left;
+
+lookup justify.decompose_right {
+  feature inherited;
+  sub meem.fina.afterheh by meem.fina;
+  sub hah.medi.afterbeh by hah.medi;
+  # Preserve the other connection, to yeh.
+  sub hah.medi.afterbeh.beforeyeh by hah.medi.beforeyeh;
+  sub hah.medi.aftermeem by hah.medi;
+  sub hah.medi.afterfeh by hah.medi;
+  sub hah.medi.aftersad by hah.medi;
+  sub hah.medi.lam_hah by hah.medi;
+  sub reh.fina.afterseen by reh.fina;
+  sub meem.medi.afterhah by meem.medi;
+} justify.decompose_right;
+
+lookup justify.decompose_lam_dal {
+  feature inherited;
+  sub lam.init.beforedal by lam.init;
+  sub dal.fina.afterlam by dal.fina;
+} justify.decompose_lam_dal;
+
+# Structural substitutions shared by the live native-parameter policies.
+# Their deformation amounts are carried only by native glyph parameters.
+lookup justify.expand_terminal {
+  feature inherited;
+  sub noon.isol by noon.isol.expa;
+  sub behshape.isol by behshape.isol.expa;
+  sub feh.isol by feh.isol.expa;
+  sub qaf.isol by qaf.isol.expa;
+  sub seen.isol by seen.isol.expa;
+  sub sad.isol by sad.isol.expa;
+  sub yehshape.isol by yehshape.isol.expa;
+  sub alefmaksura.isol by alefmaksura.isol.expa;
+  sub lam.isol by lam.isol.expa;
+  sub noon.fina by noon.fina.expa;
+  sub noon.fina.afterbeh by noon.fina.expa.afterbeh;
+  sub kaf.fina by kaf.fina.expa;
+  sub kaf.fina.afterlam by kaf.fina.afterlam.expa;
+  sub behshape.fina by behshape.fina.expa;
+  sub feh.fina by feh.fina.expa;
+  sub qaf.fina by qaf.fina.expa;
+  sub seen.fina by seen.fina.expa;
+  sub sad.fina by sad.fina.expa;
+  sub yehshape.fina by yehshape.fina.expa;
+  sub yehshape.fina.ii by yehshape.fina.ii.expa;
+  sub yehshape.fina.afterbeh by yehshape.fina.afterbeh.expa;
+} justify.expand_terminal;
+
+lookup justify.prepare_kaf {
+  feature inherited;
+  sub behshape.medi by behshape.medi.expa;
+  sub heh.init.beforemeem by heh.init;
+  sub meem.fina.afterheh by meem.fina;
+  sub behshape.init.beforehah by behshape.init;
+  sub hah.medi.afterbeh by hah.medi;
+  sub meem.init.beforehah by meem.init;
+  sub hah.medi.aftermeem by hah.medi;
+  sub fehshape.init.beforehah by fehshape.init;
+  sub hah.medi.afterfeh by hah.medi;
+  sub hah.medi.afterbeh.beforeyeh by hah.medi;
+  sub lam.init.lam_hah by lam.init;
+  sub hah.medi.lam_hah by hah.medi;
+  sub hah.init.ii by hah.init;
+  sub hah.medi.ii by hah.medi;
+  sub seen.init.beforereh by seen.init;
+  sub reh.fina.afterseen by reh.fina;
+  sub hah.init.beforemeem by hah.init;
+  sub meem.medi.afterhah by meem.medi;
+  sub sad.medi.beforereh by sad.medi;
+  sub sad.init.beforereh by sad.init;
+  sub ain.init.finjani by ain.init;
+  sub kaf.init.beforelam by kaf.init.ii;
+  sub kaf.init.beforelam.ii by kaf.init.ii;
+  sub kaf.medi.beforelam by kaf.medi.ii;
+  sub kaf.medi.beforelam.ii by kaf.medi.ii;
+  sub lam.fina.afterkaf by lam.fina;
+  sub lam.medi.afterkaf by lam.medi;
+  sub alef.fina.afterkaf by alef.fina;
+  sub kaf.init by kaf.init.ii;
+  sub kaf.init.iii by kaf.init.ii;
+  sub kaf.init.short by kaf.init.ii;
+  sub kaf.medi by kaf.medi.ii;
+  sub kaf.medi.beforemeem by kaf.medi.ii;
+  sub meem.fina.afterkaf by meem.fina;
+} justify.prepare_kaf;
+
+# Private, boolean feature tags: justification decompose left/right/lam-dal.
+feature jdcl { lookup justify.decompose_left; } jdcl;
+feature jdcr { lookup justify.decompose_right; } jdcr;
+feature jdld { lookup justify.decompose_lam_dal; } jdld;
+
+if isJustificationProfile {
+  feature cv01 {
+    lookup glyphalternates;
+  } cv01;
+
+  # Kaf body deformation. The alternate index is the body-axis value used by
+  # the declarative policy, so cv04=1..20 maps directly to third=1..20.
+  lookup glyphbodyalternates {
+    feature inherited;
+
+    sub kaf.init.ii from [
+      kaf.init.ii params { third 1; }
+      kaf.init.ii params { third 2; }
+      kaf.init.ii params { third 3; }
+      kaf.init.ii params { third 4; }
+      kaf.init.ii params { third 5; }
+      kaf.init.ii params { third 6; }
+      kaf.init.ii params { third 7; }
+      kaf.init.ii params { third 8; }
+      kaf.init.ii params { third 9; }
+      kaf.init.ii params { third 10; }
+      kaf.init.ii params { third 11; }
+      kaf.init.ii params { third 12; }
+      kaf.init.ii params { third 13; }
+      kaf.init.ii params { third 14; }
+      kaf.init.ii params { third 15; }
+      kaf.init.ii params { third 16; }
+      kaf.init.ii params { third 17; }
+      kaf.init.ii params { third 18; }
+      kaf.init.ii params { third 19; }
+      kaf.init.ii params { third 20; }
+    ];
+
+    sub kaf.medi.ii from [
+      kaf.medi.ii params { third 1; }
+      kaf.medi.ii params { third 2; }
+      kaf.medi.ii params { third 3; }
+      kaf.medi.ii params { third 4; }
+      kaf.medi.ii params { third 5; }
+      kaf.medi.ii params { third 6; }
+      kaf.medi.ii params { third 7; }
+      kaf.medi.ii params { third 8; }
+      kaf.medi.ii params { third 9; }
+      kaf.medi.ii params { third 10; }
+      kaf.medi.ii params { third 11; }
+      kaf.medi.ii params { third 12; }
+      kaf.medi.ii params { third 13; }
+      kaf.medi.ii params { third 14; }
+      kaf.medi.ii params { third 15; }
+      kaf.medi.ii params { third 16; }
+      kaf.medi.ii params { third 17; }
+      kaf.medi.ii params { third 18; }
+      kaf.medi.ii params { third 19; }
+      kaf.medi.ii params { third 20; }
+    ];
+  } glyphbodyalternates;
+
+  feature cv04 {
+    lookup glyphbodyalternates;
+  } cv04;
+}
+
+if isShrink {
+
+  lookup shrink.gsub1 {
+
+    feature inherited;
+
+    lookup shrink.gsub1.l1 {
+      sub lam.init by lam.init.beforemeem;
+      sub meem.medi by meem.medi.afterlam;
+    } shrink.gsub1.l1;
+
+    lookup shrink.gsub1.l2 {
+      sub fatha add -0.1 0;
+    } shrink.gsub1.l2;
+
+    lookup shrink.gsub1.l3 {
+      sub seen.init by seen.init.beforemeem;
+      sub meem.medi by meem.medi.afterseen;
+    } shrink.gsub1.l3;
+
+    sub [lam.init]'lookup shrink.gsub1.l1 [sukun fatha]'lookup shrink.gsub1.l2 [meem.medi]'lookup shrink.gsub1.l1 [fatha ]'lookup shrink.gsub1.l2;
+
+    sub [lam.init]'lookup shrink.gsub1.l1 [sukun]' [meem.medi]'lookup shrink.gsub1.l1 [damma] [seen.medi] [sukun];
+
+    sub [seen.init]'lookup shrink.gsub1.l3 [fatha]' [meem.medi]'lookup shrink.gsub1.l3 [kasra]' ;
+
+     lookup shrink.gsub1.l4 {
+      sub behshape.init by behshape.init.beforeheh;
+      sub heh.medi by heh.medi.afterbehinit;
+    } shrink.gsub1.l4;
+
+    sub (behshape.init heh.medi)'lookup shrink.gsub1.l4;
+
+
+  } shrink.gsub1;
+
+  lookup shrink.gsub2 {
+
+    feature inherited;
+
+    #lookupflag IgnoreMarks ;
+    #lookupflag UseMarkFilteringSet [@joinedmarks];
+    lookupflag UseMarkFilteringSet [smallalef smallalef.joined hamzaabove.joined smallhighyeh  smallhighnoon smallhighwaw];
+
+    lookup shrink.gsub2.l1 {
+      sub fehshape.init by fehshape.init.beforehah;
+      sub hah.medi by hah.medi.afterfeh;
+    } shrink.gsub2.l1;
+
+    lookup shrink.gsub2.l2 {
+      sub sad.init by sad.init.beforehah;
+      sub hah.medi by hah.medi.aftersad;
+    } shrink.gsub2.l2;
+
+    sub [lam.init]'lookup shrink.gsub1.l1 [sukun]' [meem.medi]'lookup shrink.gsub1.l1 [fatha]'lookup shrink.gsub1.l2;
+
+    sub [fehshape.init]'lookup shrink.gsub2.l1 [hah.medi]'lookup shrink.gsub2.l1;
+    sub [sad.init]'lookup shrink.gsub2.l2 [hah.medi]'lookup shrink.gsub2.l2;
+
+    lookup shrink.gsub2.l3 {
+      sub behshape.init by behshape.init.beforereh;
+      sub reh.fina by reh.fina.afterbehshape;
+    } shrink.gsub2.l3;
+
+    sub (behshape.init reh.fina)'lookup shrink.gsub2.l3;
+
+    lookup shrink.gsub2.l4 {
+      sub kaf.medi  by kaf.medi.beforemeem;
+      sub meem.fina.ii by meem.fina.afterkaf;
+    } shrink.gsub2.l4;
+
+    sub (kaf.medi meem.fina.ii)'lookup shrink.gsub2.l4;
+
+    lookup shrink.gsub2.l5 {
+      sub lam.init  by lam.init.beforeseenmeem;
+      sub seen.medi by seen.medi.betweenlammeem;
+      sub meem.medi by meem.medi.afteralefseen;
+    } shrink.gsub2.l5;
+
+    sub [lam.init]'lookup shrink.gsub2.l5 [seen.medi]'lookup shrink.gsub2.l5 [meem.medi]'lookup shrink.gsub2.l5 [alef.fina] [hamza.isol];
+
+  } shrink.gsub2;
+
+  lookup shrink.gsub2.gpos {
+
+    feature inherited;
+
+    lookupflag IgnoreMarks ;
+
+    pos [meem.medi.afteralefseen]' [alef.fina]'<0 -150 0 0>;
+
+    pos [behshape.init.beforereh]' [reh.fina.afterbehshape]'<0 -50 0 0>;
+
+  } shrink.gsub2.gpos;
+
+  lookup shrink.gsub3 {
+
+    feature inherited;
+
+    lookup shrink.gsub3.l1 {
+      sub heh.init  by heh.init.beforemeem.ii;
+      sub meem.fina.ii by meem.fina.afterheh.ii;
+      sub lam.medi by lam.medi.beforemeem;
+    } shrink.gsub3.l1;
+
+    lookup shrink.gsub3.l2 {
+      sub meem.fina.ii by meem.fina.afterlam;
+    } shrink.gsub3.l2;
+
+    sub [heh.init]'lookup shrink.gsub3.l1 [damma]' [meem.fina.ii]'lookup shrink.gsub3.l1 ;
+
+    sub [lam.medi]'lookup shrink.gsub3.l1 [fatha]' [meem.fina.ii]'lookup shrink.gsub3.l2;
+
+  } shrink.gsub3;
+
+
+  lookup shrink.dalalef.gsub {
+    feature inherited;
+    # Match the same marked Dal-Alef connection as shrink.kern1 below.
+    sub [dal.fina] ([onedotup]?) [@FathaPosition] alef.isol'lookup alefadjustmentgsub.l1;
+  } shrink.dalalef.gsub;
+
+  lookup shrink.kern1 {
+
+    feature inherited;
+
+    lookup shrink.kern1.l1 {
+      lookupflag IgnoreMarks ;
+      pos cursive [noon.isol] <anchor 0 0> <anchor 0 0> ;
+      pos cursive [waw.isol] <anchor 0 0> <anchor 0 0> ;
+      pos cursive [reh.isol] <anchor 0 0> <anchor 0 0> ;
+    } shrink.kern1.l1;
+
+    lookup shrink.kern1.l2 {
+      lookupflag IgnoreMarks ;
+      pos cursive [dal.fina] <anchor 0 0> <anchor 0 0> ;
+      pos cursive [alef.isol alef.isol.ii] <anchor 0 0> <anchor 0 0> ;
+    } shrink.kern1.l2;
+
+    pos [reh.isol] [damma] [waw.isol]'lookup shrink.kern1.l1 [noon.isol]'<0 100 -50 0> ;
+    pos [waw.isol] [noon.isol]'lookup shrink.kern1.l1 [@FathaPosition];
+    pos [reh.fina.afterseen]'<-70 0 -70 0>  [@FathaPosition]' [alef.isol] ;
+
+    pos [reh.fina reh.fina.afterbehshape]' [kasra]' [qaf.isol]'<0 50 -100 0> [twodotsup]' [@FathaPosition]' ;
+
+
+    pos [waw.fina]' [sukun]' [meem.isol.ii]'<0 0 -50 0> [damma]';
+
+    pos [reh.fina]' [kasra]' [behshape.init]'<0 0 -100 0> [twodotsdown]' ;
+
+    pos [dal.fina]' ([onedotup]?)' [@FathaPosition]' [alef.isol alef.isol.ii]'lookup shrink.kern1.l2;
+
+    pos [reh.isol]'<-50 0 -50 0> [kasra]' [behshape.init.beforenoon]' [twodotsdown]' [noon.fina.afterbeh]'<0 80 0 0> ;
+
+    pos [alef.fina.lamalef]'<-100 0 -100 0> [hamzabelow]' [kasra]' [behshape.init.beforeseen]' [onedotup]';
+
+    pos [reh.fina]'<-100 0 -100 0> [sukun]' [dal.isol]' [kasratanidgham]';
+
+    pos [waw.fina]'<-50 0 -50 0>  [sukun]' [meem.isol.ii]' [@FathaPosition]' ;
+
+    pos [waw.isol]'<-50 0 -50 0> [@FathaPosition]' [ain.init.finjani]' [onedotup]' [@FathaPosition]';
+
+    #pos [alef.isol]'<-50 0 -50 0> [hamzaabove]' [fatha]' [noon.isol]';
+    #pos [reh.isol]'<-50 0 -50 0> [fatha]' [alef.isol]' [hamzaabove]';
+
+    pos [waw.isol]'<-50 0 -50 0> [@FathaPosition]' [fehshape.init]' [twodotsup]' [@FathaPosition]';
+
+    pos [reh.fina]'<-50 0 -50 0> [shadda]' [@FathaPosition]' [meem.init]' [@FathaPosition]';
+
+    #pos [alef.fina]'<-50 0 -50 0> [hamzaabove]' [fatha]' [noon.isol]';
+
+    pos [reh.fina]'<-150 0 -150 0> [damma]' [hah.isol]' [onedotdown]' [damma]';
+    #pos [alef.isol]'<-50 0 -50 0> [maddahabove]' [behshape.init]' [hamzabelow]';
+
+    #pos [dal.fina]' [fatha]' [smallalef.isol]'<0 50 -150 0>;
+    #pos [alef.fina]'<-50 0 -50 0> [maddahabove]' [behshape.init]' [hamzabelow]';
+    pos [waw.isol]'<-30 0 -30 0> [@FathaPosition] [alef.isol] [hamzaabove];
+    #pos [alef.isol]'<-50 0 -50 0> [hamzaabove] [fatha] [seen.init] [kasra];
+    pos [reh.fina]'<-100 0 -100 0> [onedotup]' [@FathaPosition]' [alef.isol]'<-10 0 -10 0> [maddahabove]' [hamza.isol]' [fathatanidgham]';
+    pos [reh.isol]'<-50 0 -50 0> [kasra]' [qaf.isol]';
+    pos [waw.isol]'<-50 0 -50 0> [@FathaPosition]' [alef.isol]' [wasla]' ;
+    pos [waw.isol]'<-50 0 -50 0> [@FathaPosition]' [meem.init]' [@FathaPosition]' ;
+    #pos [alef.isol]'<-100 0 -100 0> [maddahabove]' [behshape.init.beforereh]' [hamzabelow]';
+
+    lookup shrink.kern1.l3 {
+      lookupflag IgnoreMarks ;
+      pos cursive [dal.fina.afterlam] <anchor NULL> <anchor 0 0> ;
+      pos cursive [behshape.init.beforenoon] <anchor 0 0> <anchor NULL> ;
+    } shrink.kern1.l3;
+
+    pos [dal.fina.afterlam]' [onedotup]' [kasra]' [behshape.init.beforenoon]'lookup shrink.kern1.l3 [twodotsdown];
+
+    pos [reh.isol]'<-100 0 -100 0> [@FathaPosition]' [smallalef.isol]';
+
+    pos [alef.isol]'<-70 0 -70 0> [hamzabelow] [kasra] [lam.init.beforeyeh] [@FathaPosition];
+
+    pos [reh.fina.afterbehshape]'<-120 0 -120 0> [fathatanidgham] [alef.isol];
+
+    pos [alef.fina.lamalef]'<-50 0 -50 0> [hah.init]' [onedotup]' [kasra]';
+
+    pos [reh.fina]'<-100 0 -100 0> [@FathaPosition]' [heh.isol]' [twodotsup]' [@FathaPosition dammatanidgham]';
+
+    pos [reh.fina.afterseen]'<-100 0 -100 0> [@FathaPosition]' [heh.isol]' [twodotsup]' [dammatan dammatanidgham]' ;
+
+    pos [waw.fina]'<-50 0 -50 0> [heh.isol]' [dammatanidgham]' ;
+
+    pos [waw.isol]'<-120 0 -120 0> [@FathaPosition]' [lam.init.lamalef]' [@FathaPosition]';
+
+    pos [reh.isol]'<-80 0 -80 0> [onedotup]' [@FathaPosition]' [behshape.init.beforehah]' [onedotup]' [hah.medi.afterbeh]' ;
+
+    pos [alef.fina.lamalef]'<-100 0 -100 0> [hamzaabove]' [damma @FathaPosition]' [behshape.init]' [onedotup]' @bases;
+    pos [alef.fina.lamalef]'<-100 0 -100 0> [hamzaabove]' [@FathaPosition]' [reh.isol ain.init.finjani]' [sukun]';
+
+    pos [fehshape.medi]' [onedotup]' [kasra]' [reh.fina]'<-100 0 -100 0> [@FathaPosition]' [alef.isol]' ;
+
+    pos [reh.fina] [@FathaPosition] [alef.isol]'<0 0 -50 0> [rectangularzero smallhighroundedzero]' ;
+
+    pos [dal.fina]' [kasra]' [behshape.init.beforereh]'<0 170 -200 0> [twodotsdown]'<-100 -100 0 0> [reh.fina]'<-50 170 -50 0> [fathatanidgham]' [alef.isol]'<0 100 0 0> ;
+
+    pos [reh.isol]' [kasra]' [behshape.init.beforereh]'<0 50 -100 0> [twodotsdown]'<-50 -10 0 0> [reh.fina]'<0 50 0 0> [@FathaPosition];
+
+    pos [behshape.init.beforereh] [onedotdown] [kasra] [reh.fina.afterbehshape]'<-100 0 -100 0> [@FathaPosition]'<50 50 0 0> [seen.init]';
+
+    pos [reh.fina.afterbehshape]' [@FathaPosition]'<-50 200 0 0> [alefmaksura.isol]'<0 50 -120 0>;
+
+    #pos [alef.isol]'<-50 0 -50 0> [hamzaabove]' [fatha]' [ain.init]' [sukun]';
+
+    pos [reh.fina]'<-120 0 -120 0> [damma]' [waw.isol]'<-50 50 -50 0> [noon.isol]'<0 50 0 0>;
+
+    pos [reh.fina.afterbehshape]'<-50 0 -50 0> [onedotup]' [kasra]' [lam.isol]'<0 50 0 0>;
+
+    #pos [alef.isol]'<-50 0 -50 0> [hamzaabove]' [fatha]' [reh.isol meem.init waw.isol]' [fatha sukun]';
+
+    pos [dal.fina.afterlam]'<-120 0 -120 0> [@FathaPosition]' [smallalef.isol]';
+
+    pos [reh.fina]'<-100 0 -100 0> [kasra]' [qaf.isol]';
+
+    pos [reh.fina.afterbehshape reh.fina ]'<-100 0 -100 0> [@FathaPosition kasra]' [behshape.isol]' ;
+
+    pos [reh.isol]'<-50 0 -50 0> [@FathaPosition]' [seen.init]' [damma]';
+
+    pos [waw.isol]'<-50 0 -50 0> [@FathaPosition]' [behshape.init.beforehah]' [twodotsup]' [damma]' [hah.medi.afterbeh]' ;
+
+    pos [reh.fina.afterbehshape]'<-80 0 -80 0> [damma]' [waw.isol]'<0 100 0 0> [noon.isol]'<0 100 -50 0>;
+
+    pos [waw.isol]' [noon.isol]'<0 50 -50 0> [onedotup]' [@FathaPosition]';
+
+    pos [heh.fina.afterlam]' [kasra]' [smallyeh]'<-30 -100 -90 0>;
+
+    pos [heh.fina]' [kasra]' [smallyeh]'<-80 -120 -150 0>;
+
+    pos [reh.isol]'<-50 0 -50 0> [@FathaPosition]' [behshape.init]' [smallalef.replacement]';
+
+    pos [reh.fina]'<-150 0 -150 0> [shadda]'<0 150 0 0> [@FathaPosition]' [hah.init]' [onedotdown]' [sukun]' [ain.fina]'<0 100 0 0> [kasra]';
+
+    pos [reh.isol reh.fina waw.isol]'<-70 0 -70 0> [sukun damma @FathaPosition]' [heh.init.beforemeem.ii]' [damma]';
+
+    pos [reh.isol]'<-70 0 -70 0> [damma]' [waw.isol]'<-60 80 -60 0> [heh.init]' [@FathaPosition]';
+
+    pos [reh.fina]'<-70 0 -70 0> [damma]' [hah.init]' [onedotdown]' [damma]';
+
+    pos [reh.fina]'<-100 0 -100 0> [sukun]' [fehshape.init]' [onedotup]' [damma]';
+
+    pos [reh.fina]'<-50 0 -50 0> [@FathaPosition]' [heh.isol]';
+
+    pos [dal.fina]'<-100 0 -100 0> [sukun]' [ain.isol]'<0 20 0 0> [kasra]' ;
+
+    pos [reh.fina]'<-150 0 -150 0> [sukun]' [ain.init]' [@FathaPosition]';
+
+    pos [reh.fina]'<-110 0 -110 0> [kasra]' [yehshape.isol] space;
+
+    pos [dal.isol]'<-100 0 -100 0> [onedotup]' [@FathaPosition]' [kaf.init]' ;
+
+    pos [reh.fina]'<-100 0 -100 0> [kasra]' [sad.init]';
+
+    pos [waw.fina] [reh.isol]'<-50 0 -50 0> [fathatan fathatanidgham]' [alef.isol]' ;
+
+    pos [behshape.medi.beforereh] [twodotsdown] [reh.fina.afterbehshape]'<-50 0 -50 0> [fathatan]' [alef.isol]' ;
+
+    pos [reh.fina]'<-80 0 -80 0> [damma]' [waw.isol]'<0 50 0 0> [meem.init]' [damma]';
+
+  } shrink.kern1;
+
+  lookup shrink.kern2 {
+
+    feature inherited;
+
+    pos [reh.fina]'<-100 0 -100 0> [shadda]' [damma]' [hah.init]' [onedotdown]' [sukun]';
+
+    pos [reh.fina.afterbehshape]'<-100 0 -100 0> [kasra]' [behshape.init]' [twodotsdown]';
+
+  } shrink.kern2;
+
+  lookup shrink.kern3 {
+
+    feature inherited;
+
+    lookupflag IgnoreMarks;
+
+    pos [reh.fina.afterbehshape]' [waw.isol]' ;
+
+    pos [/[.]isol/ /[.]fina/ smallwaw smallyeh rubelhizb]'<-10 0 -10 0>  [/[.]init/ /[.]isol/ smallwaw smallyeh];
+
+  } shrink.kern3;
+
+  lookup shrink.kern.1.withoutmark {
+
+    feature inherited;
+
+    lookupflag IgnoreMarks ;
+
+    #lookup shrink.kern.1.withoutmark.l1 {
+    #  lookupflag IgnoreMarks ;
+    #  pos cursive /[.]init|[.]isol/ <anchor -30 0> <anchor NULL> ;
+    #} shrink.kern.1.withoutmark.l1;
+
+    pos [reh.isol]'<-0 0 -0 0> [sad.init.beforeyeh sad.init sad.isol ]';
+
+  } shrink.kern.1.withoutmark;
+
+  lookup shrink1.l1 {
+    sub /init/ add -0.1 0;
+    sub /medi/ add -0.1 -0.1;
+    sub /fina/ add 0 -0.1;
+    sub behshape.isol add -0.2 0;
+    sub behshape.fina add -0.2 0;
+    sub feh.isol add -0.2 0;
+    sub qaf.fina add -0.2 0;
+    sub [yehshape.fina.ii yehshape.fina.afterbeh] add -0.1 0;
+    sub [alefmaksura.isol] add -0.2 0;
+    sub [yehshape.isol ] add -0.2 0;
+    sub [reh.fina] add 0 -0.2;
+    sub [lam.fina] add -0.1 -0.2;
+    sub [lam.isol] add -0.2 0;
+    sub [kaf.fina] add -0.3 -0.1;
+    sub [noon.isol noon.fina.afterbeh] add -0.3 0;
+    sub [dal.isol] add -0.2 0;
+    sub [noon.fina] add -0.3 -0.1;
+    sub [feh.fina] add -0.2 -0.1;
+    sub [kaf.fina.afterlam] add -0.2 0;
+  } shrink1.l1;
+
+  lookup shrink.left {
+    sub /medi/ add -0.1 0;
+  } shrink.left;
+
+  lookup shrink.right {
+    sub /medi/ add 0 -0.1;
+  } shrink.right;
+
+  lookup shrink1 {
+
+    feature inherited;
+
+    lookupflag IgnoreMarks;
+
+    sub [ain.medi]' [sad.medi]';
+
+    sub [fehshape.medi]' [sad.medi]';
+
+    sub [hah.init]' [seen.medi]';
+
+    sub [hah.init]' [ain.medi.beforeyeh]';
+
+    sub [ain.fina hah.medi hah.init]';
+
+    sub [ain.medi]' [hah.medi.ii]';
+
+    sub [hah.medi.aftersad]' [feh.fina]';
+
+    sub [meem.medi.afterlam]' [alef.fina]';
+
+    sub [kaf.init.beforelam.ii]' [lam.medi.beforeheh]' ;
+
+
+
+    sub @bases'lookup shrink1.l1;
+
+  } shrink1;
+
+
+  lookup shrink2 {
+
+    feature inherited;
+
+    lookupflag IgnoreMarks;
+
+    sub [ain.medi]' [sad.medi]';
+
+    sub [fehshape.medi]' [sad.medi]';
+
+    sub [hah.init]' [seen.medi]';
+
+    sub [/init/ /medi/]' [tah.medi]';
+
+    sub [hah.init]' [ain.medi.beforeyeh]';
+
+    sub [ain.fina hah.medi hah.init ]';
+
+    sub [ain.medi]' [hah.medi.ii]';
+
+    sub [hah.medi.aftersad]' [feh.fina]';
+
+    sub [meem.medi.afterlam]' [alef.fina]';
+
+    sub [kaf.init.beforelam.ii]' [lam.medi.beforeheh]' ;
+
+    sub [ain.init]' [sad.medi]';
+
+    sub @bases'lookup shrink1.l1;
+
+  } shrink2;
+
+  lookup shrink2.double {
+
+    feature inherited;
+
+    lookupflag IgnoreMarks;
+
+    sub [ain.medi]' [sad.medi]';
+
+    sub [fehshape.medi]' [sad.medi]';
+
+    sub [hah.init]' [seen.medi]';
+
+    sub [/init/ /medi/]' [tah.medi]';
+
+    #sub [/init/ /medi/]'lookup shrink.left [tah.medi]'lookup shrink.right;
+
+    sub [ain.fina hah.medi hah.init ]';
+
+    sub [ain.medi]' [hah.medi.ii]';
+
+    sub [hah.medi.aftersad]' [feh.fina]';
+
+    sub [meem.medi.afterlam]' [alef.fina]';
+
+    sub [kaf.init.beforelam.ii]' [lam.medi.beforeheh]' ;
+
+    sub [ain.init]' [sad.medi]';
+
+    sub [hah.init]' [ain.medi.beforeyeh]';
+
+    sub [fehshape.medi]' [hah.medi.ii]';
+
+    sub [fehshape.init]' [alef.fina]';
+
+    sub @bases'lookup shrink1.l1;
+
+  } shrink2.double ;
+
+  lookup shrink3 {
+
+    feature inherited;
+
+    lookupflag IgnoreMarks;
+
+    lookup shrink3.l1 {
+      sub behshape.isol add -0.3 0;
+      sub behshape.fina add -0.3 0;
+    } shrink3.l1;
+
+    lookup shrink3.left {
+      sub [behshape.init] add -0.6 0;
+      sub [behshape.medi.afterlam] add -0.5 0;
+      sub [lam.init] add -0.3 0;
+      sub [feh.fina] add -0.8 0;
+      sub [fehshape.init] add -0.5 0;
+      sub [kaf.init]   add -0.5 0;
+      sub [kaf.fina] add -0.6 0;
+    } shrink3.left;
+
+    lookup shrink3.right {
+      sub [meem.medi] add 0 -0.3;
+    } shrink3.right;
+
+    lookup shrink3.left.2 {
+      sub [behshape.medi.afterlam] add -1 0;
+    } shrink3.left.2;
+
+    sub [behshape.init]'lookup shrink3.left [waw.fina dal.fina];
+
+    sub [behshape.medi.afterlam]'lookup shrink3.left [fehshape.medi waw.fina] ;
+
+    sub [lam.init]'lookup shrink3.left [waw.fina]';
+
+    sub [feh.fina]'lookup shrink3.left;
+
+    sub [fehshape.init]'lookup shrink3.left [meem.medi]'lookup shrink3.right;
+
+    sub [lam.init]'lookup shrink3.left [tah.medi]';
+
+    sub [fehshape.init]'lookup shrink3.left [alef.fina]';
+
+    sub [behshape.isol behshape.fina]'lookup shrink3.l1;
+
+    sub [behshape.medi.afterlam]'lookup shrink3.left.2 [sad.medi.beforereh]';
+
+    sub [kaf.init]'lookup shrink3.left [reh.fina]' ;
+
+    sub [kaf.fina]'lookup shrink3.left;
+
+    lookup shrink3.l2 {
+      sub [lam.init] add -0.1 0;
+      sub [fehshape.medi] add 0 -0.1;
+      sub [hah.medi hah.init] add -0.3 0;
+      sub [reh.fina] add 0 -0.3;
+      sub [behshape.init] add -0.2 0;
+      sub [meem.medi] add 0 -0.2;
+    } shrink3.l2;
+
+    sub [lam.init]'lookup shrink3.l2  [fehshape.medi]'lookup shrink3.l2;
+
+    sub [hah.medi hah.init]'lookup shrink3.l2 [reh.fina]'lookup shrink3.l2;
+
+    sub [behshape.init]'lookup shrink3.l2 [meem.medi]'lookup shrink3.l2;
+
+    lookup shrink3.l3 {
+      sub [lam.fina] add -0.2 0;
+      sub [lam.fina.afterkaf] add -0.5 0;
+    } shrink3.l3;
+
+    sub [lam.fina lam.fina.afterkaf]'lookup shrink3.l3;
+
+    lookup shrink3.l4 {
+      sub [behshape.init] add -0.4 0;
+      sub [alef.fina] add 0 0;
+      sub [dal.isol] add -0.6 0;
+    } shrink3.l4;
+
+    sub [behshape.init]'lookup shrink3.l4  [alef.fina]'lookup shrink3.l4;
+
+
+    lookup shrink3.l4.1 {
+      sub [behshape.init] add -0.6 0;
+      sub [lam.fina] add -0.3 -0.3;
+    } shrink3.l4.1;
+
+    sub [behshape.init]'lookup shrink3.l4.1  [lam.fina]'lookup shrink3.l4.1 ;
+
+    sub [dal.isol]'lookup shrink3.l4;
+
+    lookup shrink3.l5 {
+      sub [behshape.init] add -0.6 0;
+      sub [behshape.fina] add 0 -0.2;
+    } shrink3.l5;
+
+    sub [behshape.init]'lookup shrink3.l5 [behshape.fina]'lookup shrink3.l5 ;
+
+    sub [behshape.init]'lookup shrink3.l5 [heh.medi]';
+
+    lookup shrink3.l6 {
+      sub [behshape.medi.afterbeh] add -0.8 0;
+    } shrink3.l6;
+
+    sub [behshape.medi.afterbeh]'lookup shrink3.l6 [heh.medi]' ;
+
+    lookup shrink3.l7 {
+      sub [dal.fina] add -0.8 0;
+      sub behshape.medi.afterlam add -0.5 0;
+    } shrink3.l7;
+
+    sub [dal.fina]'lookup shrink3.l7 [behshape.isol reh.isol space yehshape.isol hah.init.ii waw.isol kaf.init alef.isol alefmaksura.isol]';
+
+    sub [behshape.medi.afterlam]'lookup shrink3.l7  [hah.medi alef.fina tah.medi]';
+
+    lookup shrink3.l8 {
+      sub [fehshape.init] add -0.1 0;
+      sub lam.medi add 0 -0.1;
+    } shrink3.l8;
+
+    sub [fehshape.init]'lookup shrink3.l8 [lam.medi]'lookup shrink3.l8;
+
+    lookup shrink3.l9 {
+      sub [lam.init] add -0.3 0;
+    } shrink3.l9;
+
+    sub [lam.init]'lookup shrink3.l9 [noon.fina]';
+
+
+  } shrink3;
+
+  lookup shrink3.adjust {
+
+    feature inherited;
+
+     lookup shrink3.adjust.l1 {
+      sub [behshape.init] add 0.2 0;
+      sub [alef.fina] add 0 0.2;
+    } shrink3.adjust.l1;
+
+    sub [alef.isol]' [hamzaabove]' [fatha]' [behshape.init]'lookup shrink3.adjust.l1 [twodotsdown onedotdown]' [shadda]' [fatha fathatanidgham]' [alef.fina]'lookup shrink3.adjust.l1;
+
+
+
+
+  } shrink3.adjust;
+
+  lookup shrink4 {
+
+    feature inherited;
+
+    lookup shrink4.left {
+      sub [behshape.init] add -0.5 0;
+      sub [hah.medi.afterbeh] add -1 0;
+      sub [kaf.init] add -0.3 0;
+      sub [kaf.medi] add -0.7 0;
+    } shrink4.left;
+
+    lookup shrink4.left.2 {
+      sub [kaf.init kaf.init.short kaf.medi ] add -0.7 0;
+    } shrink4.left.2;
+
+    lookup shrink4.left.3 {
+      sub [kaf.init kaf.init.short ] add -1 0;
+      sub [ kaf.medi ] add -0.8 0;
+    } shrink4.left.3;
+
+    sub [behshape.init]'lookup shrink4.left [onedotdown]' [kasra]' [alef.fina]' [hamzaabove wasla]';
+
+    sub [hah.medi.afterbeh]'lookup shrink4.left  [sukun]'  [smallhighyeh]' [kasra]' [yehshape.fina]';
+
+    sub [kaf.init]'lookup shrink4.left [fatha]' [meem.medi]' [fatha]';
+
+    sub [kaf.medi]'lookup shrink4.left [damma]' [waw.fina]' ;
+
+    sub [kaf.init]'lookup shrink4.left.2 [fatha]' [behshape.medi]' [twodotsdown]' [sukun]';
+
+    sub [kaf.init.short kaf.medi ]'lookup shrink4.left.3 [kasra]' [behshape.medi]'  [twodotsdown]';
+
+    lookup shrink4.l1 {
+      sub [seen.medi.afterbeh] add -0.2 0;
+      sub [ lam.fina ] add 0 -0.2;
+      sub [behshape.medi.afterlam] add -0.5 0;
+      sub [fehshape.init] add -0.2 0;
+    } shrink4.l1;
+
+    sub [seen.medi.afterbeh]'lookup shrink4.l1  [sukun]' [hamzaabove.joined]' [fatha]' [lam.fina]'lookup shrink4.l1;
+
+    sub [behshape.init]'lookup shrink4.left [onedotup]' [shadda]' [fatha]' [heh.fina]' [damma]';
+
+    sub [behshape.init]'lookup shrink4.left [onedotdown]' [fatha]' [behshape.medi.beforenoon]' [twodotsdown]' [sukun]' ;
+
+    sub [hah.medi.afterbeh]'lookup shrink4.left [onedotdown]' [fatha]' [smallalef.joined]' [heh.medi]' ;
+
+    sub [fehshape.init]'lookup shrink4.l1 [onedotup]' [fatha]' [dal.fina]' [onedotup]' [fatha]';
+
+  } shrink4;
+
+  lookup shrink.space.prio1.with_marks {
+    feature inherited;
+
+    pos [reh.fina.afterseen]' [kasratanidgham]' /^space/'<-100 0 -100 0>  /^endofaya/;
+
+  } shrink.space.prio1.with_marks;
+
+  lookup shrink.space.prio2.ignmore_marks {
+    feature inherited;
+
+
+
+    pos space'<-10 0 -10 0>;
+
+
+  } shrink.space.prio2.ignmore_marks;
+
+  lookup shrink.space.kern {
+    feature inherited;
+
+    pos [noon.isol]'<-150 0 -150 0> space [kaf.init.beforelam];
+    pos [reh.fina]' [@FathaPosition]' /^space/'<-150 0 -150 0> [alef.isol] [hamzaabove];
+    pos [lam.fina]' [damma]' /^space/'<-100 0 -100 0> [alef.isol]' [hamzaabove wasla]';
+
+    pos [meem.fina.ii]' [damma]' /^space/'<-50 0 -50 0>  [alef.isol]' [wasla]';
+
+    pos [dal.fina]' [damma]' /^space/'<-50 0 -50 0> [alef.isol]' ;
+
+    pos [alef.fina] [maddahabove] /^space/'<-100 0 -100 0> [alef.isol] [hamzabelow];
+
+  } shrink.space.kern;
+
+  lookup shrink.space.l0.25 {
+    sub /^space/ add -0.25 0;
+  } shrink.space.l0.25;
+
+  lookup shrink.space.l1 {
+    sub /^space/ add -0.5 0;
+  } shrink.space.l1;
+
+  lookup shrink.space.l2 {
+    sub /^space/ add -0.75 0;
+  } shrink.space.l2;
+
+  lookup shrink.space.l3 {
+    sub /^space/ add -1 0;
+  } shrink.space.l3;
+
+  lookup shrink.space.l4 {
+    sub /^space/ add -1.25 0;
+  } shrink.space.l4;
+
+  lookup shrink.space.l5 {
+    sub /^space/ add -1.5 0;
+  } shrink.space.l5;
+
+  lookup shrink.space.l5.1 {
+    sub /^space/ add -1.1 0;
+  } shrink.space.l5.1;
+
+  lookup shrink.space.l6 {
+    sub /^space/ add -2 0;
+  } shrink.space.l6;
+
+  lookup shrink.space {
+
+    feature inherited;
+
+    lookupflag IgnoreMarks;
+
+    sub /^alef/ /^space/' /^alef/ ;
+
+    sub [/^waw/] /^space/'lookup shrink.space.l5 /^endofaya/;
+
+    sub [smallwaw] /^space/'lookup shrink.space.l5.1 /^endofaya/;
+
+    sub [alef.fina.lamalef]' /^space/' [kaf.init.beforelam]' ;
+
+    sub [/^hamza.isol/ /^alef[.]isol/ /^alef[.]fina/ /^waw/ /^reh/ /^dal/ ] /^space/'lookup shrink.space.l1;
+
+    sub [lam.fina qaf.isol meem.isol.ii]' /^space/'lookup shrink.space.l1 [alef.isol]';
+
+    sub [lam.fina]' space'lookup shrink.space.l4  [behshape.init.beforehah];
+
+    sub [heh.fina ] /^space/'lookup shrink.space.l4 /^endofaya/;
+
+    sub [qaf.isol noon.isol noon.fina.afterbeh qaf.fina alefmaksura.isol ]' /^space/'lookup shrink.space.l4 /^endofaya/;
+
+    sub [yehshape.fina.afterbeh]' /^space/'lookup shrink.space.l3 /^endofaya/;
+
+    sub [yehshape.fina.ii]' /^space/'lookup shrink.space.l2 /^endofaya/;
+
+    sub [noon.fina]' space'lookup shrink.space.l5 [meem.init.beforehah]' ;
+
+    sub [alef.fina.lamalef]' space'lookup shrink.space.l1 [behshape.init]';
+
+    sub [yehshape.fina.ii]' space'lookup shrink.space.l6 [sad.init.beforehah]';
+
+    sub [yehshape.fina.ii]' /^space/' [alef.isol];
+
+    sub [meem.fina]' space' [waw.isol]';
+
+    sub [meem.isol]'  space' [behshape.init.beforebeh]' ;
+
+    sub /^endofaya/ /^space/'lookup shrink.space.l1 [/^waw/];
+
+    sub @bases /^space/'lookup shrink.space.l2;
+
+  } shrink.space ;
+
+  lookup shrink.space.with_marks {
+
+    feature inherited;
+
+    sub [alef.fina] [maddahabove] space'lookup shrink.space.l1 [alef.isol] [hamzaabove];
+
+    sub [alef.fina] space'lookup shrink.space.l2 [hah.init.ii];
+
+    sub [reh.isol]' [kasratan]' space'lookup shrink.space.l3 [ain.init.finjani]' [fatha]';
+
+    sub [reh.fina]' [fatha]' space'lookup shrink.space.l2 [waw.isol]' [fatha]';
+
+    sub [alef.fina]' space'lookup shrink.space.l2  [alef.isol]' [wasla]' ;
+
+    sub [alef.fina.lamalef]' space'lookup shrink.space.l0.25 [seen.init]' ;
+
+    sub [waw.isol]' [sukun]' space'lookup shrink.space.l2 [alef.isol]' [hamzaabove]' [fatha]';
+
+    sub [lam.fina]' [kasra]' space'lookup shrink.space.l2 [alef.isol]' [wasla]' ;
+
+    sub [waw.fina]' [fatha]' space'lookup shrink.space.l2 [alef.isol]' [hamzaabove]' [fatha]';
+
+    sub [meem.fina.afterkaf]' ([sukun]?)' space' [alef.isol]' [hamzabelow]';
+
+    sub [meem.fina.afterkaf]' ([sukun]?)' space'lookup shrink.space.l5; # [hah.init lam.init]' ;
+
+    sub [meem.fina.ii]' [kasratanidgham]' space'lookup shrink.space.l2 /^endofaya/';
+
+
+
+
+  } shrink.space.with_marks ;
+
+  lookup shrink.space.adjustmarks {
+    feature inherited;
+
+    pos [reh.isol]' [dammatanidgham]'<0 150 0 0> space' [/^endofaya/]' ;
+
+
+
+  } shrink.space.adjustmarks;
+
+  lookup shrink.space.2.cont {
+
+    feature inherited;
+
+
+    lookup shrink.space.2.cont.l1 {
+      pos [smallalef.replacement] <0 200 0 0>;
+    } shrink.space.2.cont.l1;
+
+    pos [yehshape.fina.ii]'<-100 0 -100 0> [smallalef.replacement]'lookup shrink.space.2.cont.l1 [space]'  [hah.init]' ;
+
+
+    pos [yehshape.fina.ii]' space'<-100 0 -100 0> [alef.isol]'<0 30 0 0> [wasla]' ;
+
+  } shrink.space.2.cont ;
+
+
+
+  feature sk01 {
+    lookup shrink.gsub1;
+  } sk01;
+
+  feature sk02 {
+    lookup shrink.gsub2;
+    lookup shrink.gsub2.gpos;
+    lookup shrink.gsub3;
+  } sk02;
+
+  feature sk03 {
+    lookup shrink.dalalef.gsub;
+    lookup shrink.kern1;
+    lookup shrink.kern.1.withoutmark;
+  } sk03;
+
+
+  feature sk04 {
+    lookup shrink1;
+  } sk04;
+
+  feature sk05 {
+    lookup shrink2;
+  } sk05;
+
+  feature sk06 {
+    lookup shrink3;
+    lookup shrink3.adjust;
+  } sk06;
+
+  feature sk07 {
+    lookup shrink4;
+  } sk07;
+
+  feature sk08 {
+    lookup shrink2.double;
+    lookup shrink.kern2;
+  } sk08;
+
+
+  feature sk09 {
+    lookup shrink.kern3;
+  } sk09;
+
+  feature sk10 {
+    lookup shrink.space.prio1.with_marks;
+    lookup shrink.space.prio2.ignmore_marks;
+    lookup shrink.space.kern;
+    lookup shrink.space;
+    lookup shrink.space.with_marks;
+    lookup shrink.space.2.cont;
+    lookup shrink.space.adjustmarks;
+  } sk10;
+
+  lookup shrink.space.sk11 {
+
+    feature inherited;
+
+    lookupflag IgnoreMarks;
+
+    sub /^space/ add -0.3 0;
+
+  } shrink.space.sk11;
+
+  feature sk11 {
+    lookup shrink.space.sk11;
+  } sk11;
+}
+
+# External DigitalKhatt justification catalog. This block is declarative: it
+# is compiled by the DigitalKhatt justifier and is never emitted as GSUB/GPOS.
+table(justdfa) oldmadina.experimental2 {
+  pagepolicy {
+    # Include headings in page-size statistics, as in Experimental2.
+    measure [Line Sura Bism];
+    sizing style SameSizeByPage { min_fit 1; }
+    # lower threshold, upper threshold, maximum shrink, maximum stretch
+    sizing style FontSizeXScale { bounded_fit 0.95 1.2 0.02 0.02; }
+    # Per-page width, allowing each nominal margin to decrease/increase by
+    # these physical font units. Headings/short lines do not choose the frame.
+    sizing style AdaptiveMargins {
+      margins decrease 150 increase 150;
+      #bounded_fit 0.9 1.3 0 0;
+      bounded_fit 0.9 1.3 0.02 0.02;
+    }
+    sizing default { fixed_size 1; }
+
+    # First matching line rule wins. Features here affect final shaping only.
+    line type Bism when basm2 { natural; final_features [bism]; }
+    line type Bism { natural; final_features [basm]; }
+    line type Sura { natural; }
+    line default { use_line_policy; }
+
+    render style FontSize { font_scale; normal_output; }
+    render style FontSizeXScale { xscale_output; }
+    render style AdaptiveMargins { xscale_output; }
+    render style SCLX { axis_output; }
+    render style XScale { xscale_output; }
+    render default { normal_output; }
+  }
+
+  linepolicy {
+    # These are the font-declared defaults. Runtime callers may explicitly
+    # override either named policy for comparison.
+    stretch staged_pool;
+    shrink weighted_native;
+  }
+
+  facts {
+    fact Shrinkable glyphs [/.*/];
+    fact ShrinkConnection glyphs [/.*[.](init|medi)([.].*)?$/];
+    # Each quoted string contributes its individual characters, not a sequence.
+    fact BehFirst form medi chars ["بتثنيسشصض"];
+    fact BehSecond form medi chars ["بتثنيم"];
+    # Prefer incoming kashida on these final Meem forms as a separate endpoint.
+    fact FinalMeem glyphs [meem.fina meem.fina.ii meem.fina.afterheh];
+    fact JoiningLam form joins_right chars ["ل"];
+    fact JoiningHeh form joins_right chars ["ه"];
+    fact RightKashida form joins_right chars ["بتثنيئجحخسشصضطظعغفقمه"];
+    fact FinalRightKashida form joins_right chars ["بتثنيئجحخسشصضطظعغفقمهل"];
+    fact FinalAscendant form final chars ["آادذٱأإلهة"];
+    fact RehOrZay form joins_left chars ["رز"];
+    fact OtherJoinedLeft form joins_left chars ["ئبتثنيجحخطظعغفقةلم"];
+    fact KafRight form joins_right chars ["ك"];
+    fact KafBody glyphs [kaf.init.ii kaf.medi.ii];
+    # Keep the compact sinna group intact: neither adjacent connection may stretch.
+    fact PackedSinna glyphs [behshape.medi.beforeseen];
+    # Preserve the compact incoming connection, even when Noon's body expands.
+    # Native ranges must not bypass this glyph's lack of positive cv02 alternates.
+    fact CompactNoon glyphs [noon.fina.afterbeh noon.fina.expa.afterbeh];
+    # Ascendant incoming connection (rightVerticalRatio = 5), despite being
+    # medial rather than subword-last. Never stretch inside its Lam-Alef ligature.
+    fact LamLaf glyphs [lam.medi.laf];
+    # These medial forms have a fixed outgoing connection. Prefer opening
+    # their incoming connection instead; ordinary lam.medi is excluded.
+    fact MedialLam glyphs [lam.medi.beforeheh lam.medi.beforeyeh];
+    # Exact .beforehah suffix: behshape, meem, fehshape and sad. The shared
+    # skeletons also cover their dotted letters, so there is no Yeh/Hah-only
+    # character restriction. .beforehahyeh is a different compound form.
+    fact DecomposableBeforeHah glyphs [/.*[.]beforehah$/];
+    fact DecomposableHah glyphs [hah.medi.afterbeh hah.medi.afterbeh.beforeyeh hah.medi.aftermeem hah.medi.afterfeh hah.medi.aftersad];
+    # Last resort opens only two-glyph ligatures, including Lam-Hah.
+    # Compound Beh/Lam-Hah-Yeh forms remain intact.
+    fact LigatureBeforeHah glyphs [/.*[.]beforehah$/ lam.init.lam_hah];
+    fact LigatureHah glyphs [/^hah[.]medi[.](after(beh|meem|feh|sad)|lam_hah)$/];
+    fact DecomposedBeforeHah glyphs [behshape.init meem.init fehshape.init sad.init];
+    fact DecomposedHah glyphs [hah.medi hah.medi.beforeyeh];
+    fact FinjaniAin glyphs [ain.init.finjani];
+    fact FinalAlef glyphs [alef.fina];
+    fact SadBeforeReh chars ["ص"] glyphs [sad.init.beforereh sad.medi.beforereh];
+    fact RehAfterSad chars ["ر"] glyphs [reh.fina.afterseen];
+    fact DecomposedSad chars ["ص"] glyphs [sad.init sad.medi];
+    fact DecomposedReh chars ["ر"] glyphs [reh.fina];
+    fact JoinedLeft form joins_left;
+    fact JoinedRight form joins_right;
+    # Noon specifically, for the kaf guard.  This one cannot become a glyph set:
+    # medial noon shares the behshape skeleton with beh/teh/theh/yeh and is
+    # distinguished only by its dot mark, so glyph identity cannot see it.
+    fact Noon chars ["ن"];
+    # Facts used only by action guards.  These add no DFA predicate, because
+    # only facts referenced from a rule slot become one.
+    fact SubwordFirst position first;
+    fact SubwordLast position last;
+    fact Qaf chars ["ق"];
+    fact Lam chars ["ل"];
+    fact Kaf chars ["ك"];
+    fact TehMarbuta chars ["ة"];
+    fact Heh chars ["ه"];
+    fact Dal chars ["د"];
+    fact RehZay chars ["رز"];
+    fact YehGroupRight chars ["ئبتثنيى"];
+    fact FinalAscendantChar chars ["آادذٱأإكلهة"];
+    fact Alternate1 form terminal chars ["بتثكن"];
+    fact Alternate2 form terminal chars ["ىصضسشفقيئ"];
+    # Flat-tailed isolated Lam is a rare, low-priority terminal alternative.
+    fact IsolatedLam glyphs [lam.isol];
+    fact ExpandedLam glyphs [lam.isol.expa];
+  }
+
+  # Shared recognition only: opportunities keep their own preparation, ranges,
+  # weights and records. Simple one-slot matches remain inline.
+  patterns {
+    pattern BehConnection [BehFirst BehSecond];
+    pattern FinalAscendantConnection [FinalRightKashida FinalAscendant];
+    pattern RehConnection [RightKashida RehOrZay];
+    pattern JoinedConnection [RightKashida OtherJoinedLeft];
+    pattern KafConnection [KafRight JoinedLeft];
+    pattern SadRehLigature [SadBeforeReh RehAfterSad];
+    pattern FinalMeemConnection [BehFirst FinalMeem];
+    pattern LamFinalMeemConnection [JoiningLam FinalMeem];
+    pattern HehFinalMeemConnection [JoiningHeh FinalMeem];
+    pattern LamLafConnection [RightKashida LamLaf];
+    pattern MedialLamConnection [RightKashida MedialLam];
+  }
+
+  attachments {
+    # The fatha this base's stretch scales.  Matched against the shaped glyph
+    # stream; naming "fatha" also covers the alternates justification
+    # substitutes it with, because a glyph set folds in its substitutions.
+    # The character form -- find [1614] skip [1617] -- is verified to select
+    # exactly the same positions across the whole mushaf.
+    # One connection: current left tatweel + next glyph's right tatweel.
+    # Count only growth beyond contextual GSUB, not its joining adjustments.
+    # Expand only the current glyph's Fatha and keep its neutral right tip.
+    # Longest clean corpus Fatha: 16.47 * penwidth(98) = 1614.06.
+    attachment Fatha find glyphs [fatha fatha.stretched] skip glyphs [shadda] within 2
+      during stretch
+      #exclude_marks glyphs [smallalef smallalef.joined smallalef.replacement hamzaabove.joined]
+      width_axis lefttatweel
+      growth_connection [lefttatweel righttatweel] gain 0.7 max_width 1600 grid 16
+      # Keep the Fatha/Iqlab pair compact; preserve contextual Fatha extension.
+      when followed_by glyphs [meemiqlab] growth_scale 0.5
+      substitute fatha.stretched when lefttatweel > 0 otherwise fatha {
+        # Fixed Fatha deformation above alternate Kaf, independent of body growth.
+        on glyphs [kaf.init.ii kaf.medi.ii] parameter lefttatweel 0.8;
+        # Absolute ink width, not advance or a fraction of newly added length.
+        # Positioning (centering/lowering) is authored in the font's GPOS anchors.
+        on glyphs [noon.isol.expa noon.fina.expa noon.fina.expa.afterbeh] width_ratio 0.6;
+
+        on glyphs [kaf.fina.expa kaf.fina.afterlam.expa ] width_ratio 0.6;
+        # The right tip remains above the stem; extension goes into the left tail.
+        on glyphs [lam.isol.expa] growth_ratio 0.5;
+      }
+      ;
+  }
+
+  actions {
+    # Reuse the guarded GSUB shrink lookups at one base cluster. Whole-word
+    # shaping measures the actual reduction, including contextual positioning.
+    # Keeping feature writes instead of absolute native coordinates preserves
+    # compact ligatures and the later contextual shrink feature fallbacks.
+    # The query attributes preserve each lookup's contextual exclusions.
+    # Deltas compose with GSUB parameters instead of replacing their values.
+    action NativeShrinkOnce {
+      prepare {
+        forbid has($self:lefttatweel_delta) or has($self:righttatweel_delta);
+        forbid not ($self:sk04_lefttatweel < 0 or $self:sk04_righttatweel < 0);
+        update $self:lefttatweel_delta = $self:sk04_lefttatweel;
+        update $self:righttatweel_delta = $self:sk04_righttatweel;
+      }
+    }
+    action NativeShrinkTwice {
+      prepare {
+        forbid not has($self:lefttatweel_delta);
+        forbid ne($self:lefttatweel_delta, $self:sk04_lefttatweel)
+               or ne($self:righttatweel_delta, $self:sk04_righttatweel);
+        forbid not ($self:sk05_lefttatweel < 0 or $self:sk05_righttatweel < 0);
+        update $self:lefttatweel_delta = sum($self:lefttatweel_delta, $self:sk05_lefttatweel);
+        update $self:righttatweel_delta = sum($self:righttatweel_delta, $self:sk05_righttatweel);
+      }
+    }
+    action ShrinkOnce {
+      prepare {
+        forbid has($self:sk04);
+        update $self:sk04 = 1;
+      }
+    }
+    action ShrinkTwice {
+      prepare {
+        forbid not has($self:sk04) or has($self:sk05);
+        update $self:sk05 = 1;
+      }
+    }
+    # Feature actions stage values; normal shaping applies the GSUB
+    # lookups. cv01/cv02 control stretch, cv03 handles kaf, and jdcl/jdcr/jdld
+    # replace the ligature-specific cv10-cv19 decomposition switches.
+
+    # Declarative replacement for the applyAlternate C++ action.
+    action IncrementAlternate {
+      prepare {
+        forbid $self:cv02 > 0;
+        add $self:cv01 1 clamp 12;
+        # Reads the just-staged cv01 above, exactly as the C++ reads the merged
+        # value rather than the value before this action ran.
+        replace $self@Fatha { cv01 = sum(1, floordiv($self:cv01, 3)); }
+      }
+    }
+
+    # The shaped glyphs select the decomposition through lookup coverage;
+    # the action only chooses which connection of each slot to open.
+    action StretchKashidaPair {
+      prepare {
+        forbid isfact($1, PackedSinna) or isfact($2, PackedSinna);
+        forbid has($2:cv01);
+        forbid isfact($2, Qaf) and isfact($2, SubwordLast);
+        forbid isfact($1, Lam)
+               and (isfact($2, Kaf) or isfact($2, TehMarbuta)
+                    or (isfact($2, Heh) and isfact($2, SubwordLast)));
+        forbid isfact($1, YehGroupRight) and not isfact($1, SubwordFirst)
+               and isfact($2, RehZay);
+
+        add $1:cv01 1 clamp 6;
+
+        update $1:jdcl = 1;
+
+        # The C++ built the second slot's features from scratch.
+        clear $2;
+
+        update $2:jdcr = 1;
+        # Dal and dhal share base glyphs, and dal.fina.afterlam also occurs
+        # after medial lam, but this branch works from characters, not glyphs.
+        when isfact($1, Lam) and isfact($1, SubwordFirst) and isfact($2, Dal) {
+          update $1:jdld = 1;
+          update $2:jdld = 1;
+        }
+
+        update $2:cv02 = select(isfact($2, FinalAscendantChar) and isfact($2, SubwordLast),
+                                $1:cv01, prod(2, $1:cv01));
+      }
+    }
+
+    action CandidateKashida4(outgoing, incomingScale) {
+      prepare {
+        forbid isfact($1, PackedSinna) or isfact($2, PackedSinna);
+        forbid isfact($2, CompactNoon);
+        forbid has($2:lefttatweel);
+        forbid isfact($2, Qaf) and isfact($2, SubwordLast);
+        # The joined fallback adds Lam-Meem, not all outgoing Lam connections.
+        forbid isfact($1, Lam) and not isfact($2, FinalMeem);
+        forbid isfact($1, YehGroupRight) and not isfact($1, SubwordFirst)
+               and isfact($2, RehZay);
+
+        lookup $1 justify.decompose_left;
+      }
+      update $1:lefttatweel = outgoing;
+      prepare {
+
+        clear $2;
+        lookup $2 justify.decompose_right;
+        when isfact($1, Lam) and isfact($1, SubwordFirst) and isfact($2, Dal) {
+          lookup $1 justify.decompose_lam_dal;
+          lookup $2 justify.decompose_lam_dal;
+        }
+      }
+      update $2:righttatweel = prod(incomingScale, outgoing);
+    }
+
+    # Open a remaining ligature modestly, without clearing other parameters.
+    # No vary: later allocation must not grow this last-resort connection.
+    action SmallDecomposition {
+      prepare {
+        lookup $1 justify.decompose_left;
+        lookup $2 justify.decompose_right;
+        update $1:lefttatweel = max($1:lefttatweel, 1);
+        # Ascendants retain the half-length incoming connection.
+        update $2:righttatweel = max($2:righttatweel, select(isfact($2, FinalAscendantChar) and isfact($2, SubwordLast), 0.5, 1));
+      }
+    }
+
+    action PreferredKashida(outgoing, incomingScale) {
+      prepare {
+        forbid isfact($1, PackedSinna) or isfact($2, PackedSinna);
+        forbid isfact($2, CompactNoon);
+        forbid has($2:lefttatweel);
+        forbid $1:lefttatweel > 0 or $2:righttatweel > 0;
+        forbid isfact($2, Qaf) and isfact($2, SubwordLast);
+        forbid isfact($1, Lam)
+               and (isfact($2, Kaf) or isfact($2, TehMarbuta)
+                    or (isfact($2, Heh) and isfact($2, SubwordLast)));
+        forbid isfact($1, YehGroupRight) and not isfact($1, SubwordFirst)
+               and isfact($2, RehZay);
+
+        lookup $1 justify.decompose_left;
+      }
+      update $1:lefttatweel = outgoing;
+      prepare {
+
+        clear $2;
+        lookup $2 justify.decompose_right;
+        when isfact($1, Lam) and isfact($1, SubwordFirst) and isfact($2, Dal) {
+          lookup $1 justify.decompose_lam_dal;
+          lookup $2 justify.decompose_lam_dal;
+        }
+      }
+      update $2:righttatweel = prod(incomingScale, outgoing);
+    }
+
+    action PreferredFinalAscendant2(outgoing) {
+      prepare {
+        forbid has($2:lefttatweel);
+        forbid $1:lefttatweel > 0 or $2:righttatweel > 0;
+        forbid isfact($2, Qaf) and isfact($2, SubwordLast);
+        forbid isfact($1, Lam)
+               and (isfact($2, Kaf) or isfact($2, TehMarbuta)
+                    or (isfact($2, Heh) and isfact($2, SubwordLast)));
+        forbid isfact($1, YehGroupRight) and not isfact($1, SubwordFirst)
+               and isfact($2, RehZay);
+
+        lookup $1 justify.decompose_left;
+      }
+      update $1:lefttatweel = outgoing;
+      prepare {
+
+        clear $2;
+        lookup $2 justify.decompose_right;
+        when isfact($1, Lam) and isfact($1, SubwordFirst) and isfact($2, Dal) {
+          lookup $1 justify.decompose_lam_dal;
+          lookup $2 justify.decompose_lam_dal;
+        }
+      }
+      update $2:righttatweel = prod(0.5, outgoing);
+    }
+
+    # A small horizontal companion to an accepted Kaf body in this word.
+    # Preserve other parameters/preparation: unlike the compatibility action,
+    # do not clear the second glyph. None of the patterns includes Kaf itself.
+    # Final ascendants keep half-length incoming stretch and may reach 3 on
+    # the outgoing side; other companions retain their maximum of 1.
+    action LimitedKafCompanion(outgoing, incomingScale) {
+      prepare {
+        forbid isfact($1, PackedSinna) or isfact($2, PackedSinna);
+        forbid isfact($2, CompactNoon);
+        forbid has($2:lefttatweel);
+        forbid $1:lefttatweel > 0 or $2:righttatweel > 0;
+        forbid isfact($2, Qaf) and isfact($2, SubwordLast);
+        forbid isfact($1, Lam)
+               and (isfact($2, Kaf) or isfact($2, TehMarbuta)
+                    or (isfact($2, Heh) and isfact($2, SubwordLast)));
+        forbid isfact($1, YehGroupRight) and not isfact($1, SubwordFirst)
+               and isfact($2, RehZay);
+        lookup $1 justify.decompose_left;
+        lookup $2 justify.decompose_right;
+      }
+      update $1:lefttatweel = outgoing;
+      update $2:righttatweel = prod(incomingScale, outgoing);
+    }
+    action DecomposeSadReh(length) {
+      prepare {
+        forbid has($2:lefttatweel);
+        forbid $1:lefttatweel > 0 or $2:righttatweel > 0;
+        lookup $1 justify.decompose_left;
+      }
+      update $1:lefttatweel = length;
+      prepare {
+        clear $2;
+        lookup $2 justify.decompose_right;
+      }
+      update $2:righttatweel = length;
+    }
+
+    action ContinueKashida4(outgoing, incoming) {
+      prepare {
+        forbid isfact($1, PackedSinna) or isfact($2, PackedSinna);
+        forbid isfact($2, CompactNoon);
+        forbid not ($1:lefttatweel > 0) or not ($2:righttatweel > 0);
+        forbid $2:lefttatweel > 0;
+      }
+      update $1:lefttatweel = outgoing;
+      update $2:righttatweel = incoming;
+    }
+
+    # Exact fixed-step schedule using native glyph parameters. cv01 units map
+    # directly to lefttatweel; cv02 units are half a righttatweel unit.
+    action ParameterIncrementAlternate {
+      prepare {
+        forbid $self:righttatweel > 0;
+        lookup $self justify.expand_terminal;
+        add $self:lefttatweel 1 clamp 12;
+      }
+    }
+
+    action ParameterStretchKashidaPair {
+      prepare {
+        forbid isfact($1, PackedSinna) or isfact($2, PackedSinna);
+        forbid has($2:lefttatweel);
+        forbid isfact($2, Qaf) and isfact($2, SubwordLast);
+        forbid isfact($1, Lam)
+               and (isfact($2, Kaf) or isfact($2, TehMarbuta)
+                    or (isfact($2, Heh) and isfact($2, SubwordLast)));
+        forbid isfact($1, YehGroupRight) and not isfact($1, SubwordFirst)
+               and isfact($2, RehZay);
+
+        lookup $1 justify.decompose_left;
+        add $1:lefttatweel 1 clamp 6;
+
+        clear $2;
+        lookup $2 justify.decompose_right;
+        when isfact($1, Lam) and isfact($1, SubwordFirst) and isfact($2, Dal) {
+          lookup $1 justify.decompose_lam_dal;
+          lookup $2 justify.decompose_lam_dal;
+        }
+
+        update $2:righttatweel = select(isfact($2, FinalAscendantChar) and isfact($2, SubwordLast),
+                                        prod(0.5, $1:lefttatweel), $1:lefttatweel);
+      }
+    }
+    # Shared terminal preparation; each opportunity owns its range and records.
+    action ExpandTerminal(length) {
+      prepare {
+        forbid $self:righttatweel > 0;
+        forbid $self:lefttatweel > 0;
+        lookup $self justify.expand_terminal;
+      }
+      update $self:lefttatweel = length;
+    }
+  }
+
+  opportunities {
+    opportunity NativeShrinkOnce {
+      match [Shrinkable];
+      action NativeShrinkOnce;
+    }
+    opportunity ShrinkOnce {
+      match [Shrinkable];
+      action ShrinkOnce;
+    }
+    opportunity NativeShrinkTwice {
+      match [Shrinkable];
+      action NativeShrinkTwice;
+    }
+    opportunity ShrinkTwice {
+      match [Shrinkable];
+      action ShrinkTwice;
+    }
+    opportunity NativeShrinkOnceConnection {
+      match [ShrinkConnection];
+      action NativeShrinkOnce;
+    }
+    opportunity ShrinkOnceConnection {
+      match [ShrinkConnection];
+      action ShrinkOnce;
+    }
+    opportunity NativeShrinkTwiceConnection {
+      match [ShrinkConnection];
+      action NativeShrinkTwice;
+    }
+    opportunity ShrinkTwiceConnection {
+      match [ShrinkConnection];
+      action ShrinkTwice;
+    }
+
+    # Baseline spacing, not a selected Horizontal opportunity. Adjacent joins
+    # may share a glyph; the runtime checks both native expansion limits and
+    # fits all endpoints together without decomposing any ligature.
+    opportunity InitialShortJoin {
+      match [JoinedRight JoinedLeft];
+      prepare {
+        forbid isfact($1, PackedSinna) or isfact($2, PackedSinna);
+        forbid isfact($2, CompactNoon);
+        forbid isfact($2, Qaf) and isfact($2, SubwordLast);
+        forbid isfact($1, Lam)
+               and (isfact($2, Kaf) or isfact($2, TehMarbuta)
+                    or (isfact($2, Heh) and isfact($2, SubwordLast)));
+        forbid isfact($1, YehGroupRight) and not isfact($1, SubwordFirst)
+               and isfact($2, RehZay);
+      }
+      range $1:lefttatweel preferred 0.5;
+      range $2:righttatweel preferred select(isfact($2, LamLaf) or (isfact($2, FinalAscendantChar) and isfact($2, SubwordLast)), 0.25, 0.5);
+    }
+    opportunity BehKashida {
+      match BehConnection;
+      action StretchKashidaPair;
+    }
+    opportunity FinalAscendantKashida {
+      match FinalAscendantConnection;
+      action StretchKashidaPair;
+    }
+    opportunity OtherRehKashida {
+      match RehConnection;
+      action StretchKashidaPair;
+    }
+    opportunity OtherJoinedKashida {
+      match JoinedConnection;
+      action StretchKashidaPair;
+    }
+
+    # Declarative replacement for the applyKaf C++ action.
+    opportunity KafAction {
+      match KafConnection;
+      prepare {
+        forbid isfact($2, Noon) and $2:cv01 > 0;
+        update $1:cv03 = 1;
+        update $2:cv03 = 1;
+        # Scale the fatha from the first slot, which it is attached to.
+        replace $1@Fatha { cv01 = sum(1, floordiv($1:cv01, 3)); }
+      }
+    }
+
+    # cv04 carries the body parameter in the extended lookup and selects the
+    # equivalent generated outline in a standard OTF.
+    opportunity KafBody {
+      match [KafBody];
+      prepare {
+        add $self:cv04 1 clamp 20;
+      }
+    }
+    opportunity AlternateGroup1 {
+      match [Alternate1];
+      action IncrementAlternate;
+    }
+    opportunity AlternateGroup2 {
+      match [Alternate2];
+      action IncrementAlternate;
+    }
+
+    # Full-range fallback connections used after the preferred/decomposition
+    # stages. Separate bindings preserve the discrete/OTF comparison baseline.
+    opportunity CandidateOtherRehKashida {
+      match RehConnection;
+      range outgoing minimum 1 preferred 4;
+      action CandidateKashida4(outgoing, 1);
+    }
+    # FinalRightKashida also admits Lam; the action limits it to final Meem.
+    opportunity CandidateOtherJoinedKashida {
+      match [FinalRightKashida OtherJoinedLeft];
+      range outgoing minimum 1 preferred 4;
+      action CandidateKashida4(outgoing, select(isfact($2, LamLaf) or (isfact($2, FinalAscendantChar) and isfact($2, SubwordLast)), 0.5, 1));
+    }
+
+    # Preparation and body deformation are one optional scored candidate.
+
+    # Full-range candidates used by the final staged-pool pass. Structural
+    # lookups select glyphs; native parameters carry the deformation ranges.
+    # cv02 advances in half-units: equal cv01/cv02 means right = left / 2
+    # for terminal ascendants; doubled cv02 means right = left otherwise.
+    # Preserve that relationship at both ends of each range, including
+    # continuation. These are native coordinates, not feature indices.
+    opportunity CandidateKaf {
+      match KafConnection;
+      prepare {
+        forbid isfact($2, Noon) and $2:lefttatweel > 0;
+        lookup $1 justify.prepare_kaf;
+        lookup $2 justify.prepare_kaf;
+      }
+      range $1:third minimum 1 preferred 4;
+    }
+    opportunity CandidateBeforeHah {
+      match [DecomposableBeforeHah DecomposableHah];
+      range outgoing minimum 0.5 preferred 1.75 maximum 4;
+      action PreferredKashida(outgoing, 1);
+    }
+
+    # Preferred maxima are explicit font design choices; continuation offers
+    # the full range after the preferred/decomposition stages.
+    # Open Sad-Reh modestly before offering its full range in continuation.
+    # This leaves room to open another Sad-Reh rather than spending the
+    # remaining width on the first connection's preferred range.
+    opportunity CandidateSadReh {
+      match SadRehLigature;
+      range length minimum 1 preferred 1.25;
+      action DecomposeSadReh(length);
+    }
+    opportunity LastResortBeforeHah {
+      match [LigatureBeforeHah LigatureHah];
+      action SmallDecomposition;
+    }
+    opportunity LastResortSadReh {
+      match SadRehLigature;
+      action SmallDecomposition;
+    }
+    opportunity LastResortAinAlef {
+      match [FinjaniAin FinalAlef];
+      action SmallDecomposition;
+    }
+
+    # Preferred opportunities retain their accepted identity for stage continuation.
+    opportunity PreferredAlternateGroup1 {
+      match [{ form terminal chars ["بتثك"] }];
+      range length minimum 1 preferred 3 maximum 9;
+      action ExpandTerminal(length);
+    }
+    opportunity PreferredNoon {
+      match [{ form terminal chars ["ن"] }];
+      range length minimum 1 preferred 3 maximum 9;
+      action ExpandTerminal(length);
+    }
+    opportunity PreferredAlternateGroup2 {
+      match [{ form terminal chars ["ىصضسشفقيئ"] }];
+      range length minimum 1 preferred 2.5 maximum 7;
+      action ExpandTerminal(length);
+    }
+    opportunity PreferredKaf {
+      match KafConnection;
+      prepare {
+        # The adjacent terminal-Noon case has a lower-scored Kaf fallback.
+        forbid isfact($2, Noon) and isfact($2, SubwordLast);
+        forbid isfact($2, Noon) and $2:lefttatweel > 0;
+        forbid $1:third > 0;
+        lookup $1 justify.prepare_kaf;
+        lookup $2 justify.prepare_kaf;
+      }
+      range $1:third minimum 1 preferred 1.75 maximum 4;
+    }
+    opportunity PreferredKafBeforeNoon {
+      match [KafRight { form final chars ["ن"] }];
+      prepare {
+        forbid $2:lefttatweel > 0;
+        forbid $1:third > 0;
+        lookup $1 justify.prepare_kaf;
+        lookup $2 justify.prepare_kaf;
+      }
+      range $1:third minimum 1 preferred 1.75 maximum 4;
+    }
+    opportunity PreferredBehKashida {
+      match BehConnection;
+      range outgoing minimum 0.5 preferred 1.75 maximum 4;
+      action PreferredKashida(outgoing, 1);
+    }
+
+    opportunity PreferredFinalMeemKashida {
+      match FinalMeemConnection;
+      range outgoing minimum 0.5 preferred 1.75 maximum 4;
+      action PreferredKashida(outgoing, 1);
+    }
+    opportunity PreferredLamMeemKashida {
+      match LamFinalMeemConnection;
+      range outgoing minimum 0.5 preferred 1.75 maximum 4;
+      action PreferredKashida(outgoing, 1);
+    }
+    # Heh-final-Meem is limited to 0.5..1.5 on both endpoints.
+    opportunity PreferredHehMeemKashida {
+      match HehFinalMeemConnection;
+      range outgoing minimum 0.5 preferred 1.5 maximum 1.5;
+      action PreferredKashida(outgoing, 1);
+    }
+    opportunity PreferredFinalAscendantKashida {
+      match FinalAscendantConnection;
+      range outgoing minimum 1 preferred 2 maximum 5;
+      action PreferredFinalAscendant2(outgoing);
+    }
+    opportunity PreferredLamLafKashida {
+      match LamLafConnection;
+      range outgoing minimum 1 preferred 2 maximum 5;
+      action PreferredFinalAscendant2(outgoing);
+    }
+    opportunity PreferredMedialLamKashida {
+      match MedialLamConnection;
+      range outgoing minimum 0.5 preferred 1.75 maximum 4;
+      action PreferredKashida(outgoing, 1);
+    }
+    opportunity PreferredRehKashida {
+      match RehConnection;
+      range outgoing minimum 0.5 preferred 1.75 maximum 4;
+      action PreferredKashida(outgoing, 1);
+    }
+
+    # Keep Ghain-Feh as a character-specific pair. The generic right-letter
+    # rule matches the shared joining Beh skeleton, including dotted letters.
+    opportunity SecondaryGhFehKashida {
+      match [{ form joins_right chars ["غ"] } { form joins_left chars ["ف"] }];
+      range outgoing minimum 0.5 preferred 1.75 maximum 4;
+      action PreferredKashida(outgoing, 1);
+    }
+    opportunity RightLetterBehKashida {
+      match [FinalRightKashida { form joins_left glyphs [/^behshape[.]/] }];
+      range outgoing minimum 0.5 preferred 1.75 maximum 4;
+      action PreferredKashida(outgoing, 1);
+    }
+
+    # RemainingStretch still recognizes decompositions from their current state.
+    opportunity ContinueBeforeHah {
+      match [DecomposedBeforeHah DecomposedHah];
+      range outgoing preferred max($1:lefttatweel, 4);
+      range incoming preferred max($2:righttatweel, 4);
+      action ContinueKashida4(outgoing, incoming);
+    }
+    opportunity ContinueSadReh {
+      match [DecomposedSad DecomposedReh];
+      range outgoing preferred max($1:lefttatweel, 4);
+      range incoming preferred max($2:righttatweel, 4);
+      action ContinueKashida4(outgoing, incoming);
+    }
+    opportunity KafCompanionReh {
+      match RehConnection;
+      range outgoing minimum 0.5 preferred 1;
+      action LimitedKafCompanion(outgoing, 1);
+    }
+    opportunity KafCompanionJoined {
+      match JoinedConnection;
+      range outgoing minimum 0.5 preferred select(isfact($2, FinalAscendant), 3, 1);
+      action LimitedKafCompanion(outgoing, select(isfact($2, FinalAscendant) or isfact($2, LamLaf) or (isfact($2, FinalAscendantChar) and isfact($2, SubwordLast)), 0.5, 1));
+    }
+    opportunity KafCompanionFinalAscendant {
+      match FinalAscendantConnection;
+      range outgoing minimum 0.5 preferred 3;
+      action LimitedKafCompanion(outgoing, 0.5);
+    }
+    opportunity RareLamAlternate {
+      match [IsolatedLam];
+      # The glyph itself starts at the minimum corpus width (11.29 qalams).
+      range length minimum 0 preferred 6;
+      action ExpandTerminal(length);
+      # The top mark stays over the fixed head, not over the lengthened tail.
+    }
+    opportunity ContinueLamAlternate {
+      match [ExpandedLam];
+      prepare {
+        # ExpandedLam recognition also permits continuation from parameter 0.
+        forbid $self:righttatweel > 0;
+      }
+      range $self:lefttatweel preferred max($self:lefttatweel, 8);
+    }
+
+    # Discrete native-parameter counterparts used by native_fixed_steps. They
+    # duplicate the matching rules so the existing cvXX baseline remains
+    # independently selectable.
+    opportunity ParameterBehKashida {
+      match BehConnection;
+      action ParameterStretchKashidaPair;
+    }
+    opportunity ParameterFinalAscendantKashida {
+      match FinalAscendantConnection;
+      action ParameterStretchKashidaPair;
+    }
+    opportunity ParameterOtherRehKashida {
+      match RehConnection;
+      action ParameterStretchKashidaPair;
+    }
+    opportunity ParameterOtherJoinedKashida {
+      match JoinedConnection;
+      action ParameterStretchKashidaPair;
+    }
+    opportunity ParameterKafAction {
+      match KafConnection;
+      prepare {
+        forbid isfact($2, Noon) and $2:lefttatweel > 0;
+        lookup $1 justify.prepare_kaf;
+        lookup $2 justify.prepare_kaf;
+      }
+    }
+    opportunity ParameterKafBody {
+      match [KafBody];
+      prepare {
+        add $self:third 1 clamp 20;
+      }
+    }
+    opportunity ParameterAlternateGroup1 {
+      match [Alternate1];
+      action ParameterIncrementAlternate;
+    }
+    opportunity ParameterAlternateGroup2 {
+      match [Alternate2];
+      action ParameterIncrementAlternate;
+    }
+  }
+
+  selections {
+    # Prefer shortening initial/medial connections over terminal bodies.
+    # Weights, decay and the longer_subword bonus are tunable design choices.
+    selection NativeShrinkOnce {
+      choose NativeShrinkOnce first all_non_overlapping weight 1 decay 0.95;
+      choose NativeShrinkOnceConnection first all_non_overlapping weight 3 decay 0.95;
+      traversal first_first;
+    }
+    selection ShrinkOnce {
+      choose ShrinkOnce first all_non_overlapping weight 1 decay 0.95;
+      choose ShrinkOnceConnection first all_non_overlapping weight 3 decay 0.95;
+      traversal first_first;
+    }
+    selection NativeShrinkTwice {
+      choose NativeShrinkTwice first all_non_overlapping weight 1 decay 0.95;
+      choose NativeShrinkTwiceConnection first all_non_overlapping weight 3 decay 0.95;
+      traversal first_first;
+    }
+    selection ShrinkTwice {
+      choose ShrinkTwice first all_non_overlapping weight 1 decay 0.95;
+      choose ShrinkTwiceConnection first all_non_overlapping weight 3 decay 0.95;
+      traversal first_first;
+    }
+    selection Beh {
+      choose BehKashida first selected_only;
+      traversal last_first;
+      record Beh;
+      forbid_recorded [FinalAscendant KafBody OtherKashidas];
+    }
+    selection AlternateGroup1 {
+      choose AlternateGroup1 last selected_only;
+      traversal last_first;
+    }
+    selection FinalAscendant {
+      choose FinalAscendantKashida last selected_only;
+      traversal last_first;
+      record FinalAscendant;
+      forbid_recorded [Beh KafBody OtherKashidas];
+    }
+    selection Kaf {
+      choose KafAction last selected_only;
+      traversal last_first;
+      record Kaf;
+    }
+    # Compatibility selection for the historical schedule: Kaf-body stretch
+    # did not participate in its per-word records.
+    selection KafBodyUnrecorded {
+      choose KafBody last all_non_overlapping;
+      traversal last_first;
+    }
+    selection Other {
+      choose OtherRehKashida last selected_only;
+      choose OtherJoinedKashida last selected_only;
+      traversal last_first;
+      record OtherKashidas;
+      forbid_recorded [Beh FinalAscendant KafBody];
+    }
+    selection AlternateGroup2 {
+      choose AlternateGroup2 last selected_only;
+      traversal last_first;
+    }
+    selection AlternateAll {
+      choose AlternateGroup1 last selected_only;
+      choose AlternateGroup2 last selected_only;
+      traversal last_first;
+    }
+    selection SecondKashidaDifferentSubword {
+      choose BehKashida last selected_only;
+      choose FinalAscendantKashida last selected_only;
+      choose OtherRehKashida last selected_only;
+      choose OtherJoinedKashida last selected_only;
+      traversal last_first;
+      record SecondKashidaDifferentSubword;
+      different_subword [Beh FinalAscendant KafBody OtherKashidas];
+    }
+    selection SecondKashidaSameSubword {
+      choose BehKashida last selected_only;
+      choose FinalAscendantKashida last selected_only;
+      choose OtherRehKashida first all_non_overlapping;
+      choose OtherJoinedKashida first all_non_overlapping;
+      traversal last_first;
+      record SecondKashidaSameSubword;
+      different_position [Beh FinalAscendant KafBody OtherKashidas SecondKashidaDifferentSubword];
+    }
+
+    # Stage one includes limited kaf preparation/body stretching alongside
+    # the other preferred opportunities; generic decomposition is postponed.
+    # Ranges and maxima are declared by the individual opportunities.
+    # Noon keeps group one's occurrence decay, but excludes alternate Kaf
+    # only when immediately adjacent, independently of selection order.
+    # Intervening base glyphs (e.g. Kaf-Yeh-Noon) allow both bodies to expand.
+    selection CandidatePreferred {
+      choose PreferredAlternateGroup1 last selected_only weight 6 decay 0.85 decay_group TerminalGroup1 record Terminal;
+      choose PreferredNoon last selected_only weight 6 decay 0.85 decay_group TerminalGroup1 record TerminalNoon not_adjacent [KafBody];
+      choose PreferredAlternateGroup2 last selected_only weight 4 decay 0.85 record Terminal;
+      choose PreferredKaf last all_non_overlapping weight 7.5 decay 0.9 record KafBody forbid_recorded [KafBody Horizontal] not_adjacent [TerminalNoon];
+      # Prefer Noon's existing terminal score; Kaf remains a fit fallback.
+      choose PreferredKafBeforeNoon last all_non_overlapping weight 1 decay 0.9 record KafBody forbid_recorded [KafBody Horizontal] not_adjacent [TerminalNoon];
+      choose PreferredBehKashida first selected_only weight 3 decay 0.85 record Horizontal forbid_recorded [KafBody Horizontal];
+      choose SecondaryGhFehKashida last selected_only weight 3 decay 0.85 record Horizontal forbid_recorded [Horizontal] different_subword [KafBody];
+      choose RightLetterBehKashida last selected_only weight 3 decay 0.85 record Horizontal forbid_recorded [Horizontal] different_subword [KafBody];
+      choose PreferredFinalMeemKashida first selected_only weight 3 decay 0.85 record Horizontal forbid_recorded [KafBody Horizontal];
+      choose PreferredLamMeemKashida first selected_only weight 3 decay 0.85 record Horizontal forbid_recorded [KafBody Horizontal];
+      choose PreferredHehMeemKashida first selected_only weight 3 decay 0.85 record Horizontal forbid_recorded [KafBody Horizontal];
+      choose PreferredFinalAscendantKashida last selected_only weight 4 decay 1 record Horizontal forbid_recorded [Horizontal] different_subword [KafBody];
+      choose PreferredLamLafKashida last selected_only weight 3 decay 0.85 record Horizontal forbid_recorded [KafBody Horizontal];
+      choose PreferredMedialLamKashida last selected_only weight 3 decay 0.85 record Horizontal forbid_recorded [KafBody Horizontal];
+      choose PreferredRehKashida last selected_only weight 6 decay 0.85 record Horizontal forbid_recorded [KafBody Horizontal];
+      traversal last_first;
+    }
+
+    selection CandidateRareTerminal {
+      choose RareLamAlternate last selected_only weight 0.5 decay 0.75 record Terminal;
+      traversal last_first;
+    }
+    selection InitialShortJoins {
+      choose InitialShortJoin first all;
+      traversal first_first;
+    }
+
+    selection CandidateDecomposition {
+      forbid_recorded [KafBody Horizontal];
+      record Horizontal;
+      choose CandidateSadReh last selected_only weight 4 decay 0.85;
+      choose CandidateBeforeHah last selected_only weight 3;
+      traversal last_first;
+    }
+
+    # An earlier stretch in another subword does not block this final escape.
+    selection LastResortDecomposition {
+      different_subword [Horizontal KafBody];
+      choose LastResortSadReh last selected_only record MinimalDecomposition;
+      choose LastResortBeforeHah last selected_only record MinimalDecomposition;
+      choose LastResortAinAlef last selected_only record MinimalDecomposition;
+      record Horizontal;
+      traversal last_first;
+    }
+
+    selection CandidateContinueDecomposition {
+      forbid_recorded [KafBody];
+      different_position [MinimalDecomposition];
+      choose ContinueSadReh last all_non_overlapping weight 4 decay 0.85;
+      choose ContinueBeforeHah last all_non_overlapping weight 3;
+      traversal last_first;
+    }
+    selection CandidateContinueRareTerminal {
+      choose ContinueLamAlternate last all_non_overlapping weight 0.5 decay 0.75;
+      traversal last_first;
+    }
+    selection CandidateRemainingKaf {
+      choose CandidateKaf last all_non_overlapping weight 3 decay 0.85 record KafBody forbid_recorded [KafBody Horizontal] not_adjacent [TerminalNoon];
+      traversal last_first;
+    }
+
+    selection CandidateKafCompanion {
+      require_recorded [KafBody];
+      forbid_recorded [Horizontal];
+      choose KafCompanionReh last selected_only weight 2 decay 0.85;
+      choose KafCompanionJoined last selected_only weight 2 decay 0.85;
+      choose KafCompanionFinalAscendant last selected_only weight 2 decay 0.85;
+      record Horizontal;
+      traversal last_first;
+    }
+
+    # Generic fallback connections cannot compete with an accepted Kaf body.
+    selection CandidateOther {
+      forbid_recorded [KafBody Horizontal];
+      record Horizontal;
+      choose CandidateOtherRehKashida last selected_only weight 2 decay 0.85;
+      choose CandidateOtherJoinedKashida last selected_only weight 2 decay 0.85;
+      traversal last_first;
+    }
+
+    selection ParameterBeh {
+      choose ParameterBehKashida first selected_only;
+      traversal last_first;
+      record Beh;
+      forbid_recorded [FinalAscendant KafBody OtherKashidas];
+    }
+    selection ParameterAlternateGroup1 {
+      choose ParameterAlternateGroup1 last selected_only;
+      traversal last_first;
+    }
+    selection ParameterFinalAscendant {
+      choose ParameterFinalAscendantKashida last selected_only;
+      traversal last_first;
+      record FinalAscendant;
+      forbid_recorded [Beh KafBody OtherKashidas];
+    }
+    selection ParameterKaf {
+      choose ParameterKafAction last selected_only;
+      traversal last_first;
+      record Kaf;
+    }
+    selection ParameterKafBodyUnrecorded {
+      choose ParameterKafBody last all_non_overlapping;
+      traversal last_first;
+    }
+    selection ParameterOther {
+      choose ParameterOtherRehKashida last selected_only;
+      choose ParameterOtherJoinedKashida last selected_only;
+      traversal last_first;
+      record OtherKashidas;
+      forbid_recorded [Beh FinalAscendant KafBody];
+    }
+    selection ParameterAlternateGroup2 {
+      choose ParameterAlternateGroup2 last selected_only;
+      traversal last_first;
+    }
+    selection ParameterAlternateAll {
+      choose ParameterAlternateGroup1 last selected_only;
+      choose ParameterAlternateGroup2 last selected_only;
+      traversal last_first;
+    }
+    selection ParameterSecondKashidaDifferentSubword {
+      choose ParameterBehKashida last selected_only;
+      choose ParameterFinalAscendantKashida last selected_only;
+      choose ParameterOtherRehKashida last selected_only;
+      choose ParameterOtherJoinedKashida last selected_only;
+      traversal last_first;
+      record SecondKashidaDifferentSubword;
+      different_subword [Beh FinalAscendant KafBody OtherKashidas];
+    }
+    selection ParameterSecondKashidaSameSubword {
+      choose ParameterBehKashida last selected_only;
+      choose ParameterFinalAscendantKashida last selected_only;
+      choose ParameterOtherRehKashida first all_non_overlapping;
+      choose ParameterOtherJoinedKashida first all_non_overlapping;
+      traversal last_first;
+      record SecondKashidaSameSubword;
+      different_position [Beh FinalAscendant KafBody OtherKashidas SecondKashidaDifferentSubword];
+    }
+  }
+
+  # Shared stages contain only glyph selection/allocation phases. A complete
+  # stretch policy may interleave them with spacing and OpenType feature steps.
+  stages {
+    # Give other words/subwords a mild compression before taking a second
+    # opportunity in the same subword. The remaining stage lifts those limits
+    # before offering the second, more compressed lookup at each site.
+    stage NativeShrinkSpread {
+      phase NativeShrinkOnce 1 candidate_pool per_word 2 per_subword 1 longer_subword 0.2;
+    }
+    stage NativeShrinkRemaining {
+      phase NativeShrinkOnce 1 candidate_pool longer_subword 0.2;
+      phase NativeShrinkTwice 1 candidate_pool longer_subword 0.2;
+    }
+    stage ShrinkSpread {
+      phase ShrinkOnce 1 candidate_pool per_word 2 per_subword 1 longer_subword 0.2;
+    }
+    stage ShrinkRemaining {
+      phase ShrinkOnce 1 candidate_pool longer_subword 0.2;
+      phase ShrinkTwice 1 candidate_pool longer_subword 0.2;
+    }
+    stage InitialShortStretch {
+      phase InitialShortJoins 1 baseline_pool;
+    }
+    stage PreferredStretch {
+      phase CandidatePreferred 1 candidate_pool longer_subword 1 central_connection 2 word_position 0.25;
+      phase CandidateKafCompanion 1 candidate_pool longer_subword 1 central_connection 2 word_position 0.25;
+    }
+    stage DecomposeConnections {
+      phase CandidateDecomposition 1 candidate_pool longer_subword 1 central_connection 2 word_position 0.25;
+    }
+    stage RareTerminalStretch {
+      # After preferred/decomposition sites; at most one rare flat Lam.
+      phase CandidateRareTerminal 1 candidate_pool limit 1 word_position 0.25;
+    }
+    # Preferred sites are continued by repeating PreferredStretch itself.
+    # These phases introduce/continue other opportunity families only.
+    stage RemainingStretch {
+      phase CandidateContinueRareTerminal 1 candidate_pool word_position 0.25;
+      phase CandidateContinueDecomposition 1 candidate_pool longer_subword 1 central_connection 2 word_position 0.25;
+      phase CandidateRemainingKaf 1 candidate_pool longer_subword 1 central_connection 2 word_position 0.25;
+      phase CandidateKafCompanion 1 candidate_pool longer_subword 1 central_connection 2 word_position 0.25;
+      phase CandidateOther 1 candidate_pool longer_subword 1 central_connection 2 word_position 0.25;
+    }
+    stage DecomposeLastResort {
+      # Use positioned width: nominal advances can misclassify decomposition
+      # as shrinking even when its cursive-adjusted width increases.
+      phase LastResortDecomposition 1;
+    }
+
+    stage LegacyFixedSteps {
+      phase Beh 2;
+      phase AlternateGroup1 2;
+      phase FinalAscendant 1;
+      phase Kaf 1;
+      phase KafBodyUnrecorded 2;
+      phase FinalAscendant 2;
+      phase Other 2;
+      phase AlternateGroup2 2;
+      phase Beh 1;
+      phase KafBodyUnrecorded 2;
+      phase AlternateGroup1 1;
+      phase FinalAscendant 1;
+      phase Other 1;
+      phase KafBodyUnrecorded 2;
+      phase AlternateGroup2 1;
+      phase AlternateGroup1 2;
+      phase KafBodyUnrecorded 2;
+      phase AlternateAll 2;
+      phase Beh 1;
+      phase FinalAscendant 1;
+      phase Other 1;
+      phase AlternateAll 2;
+      phase SecondKashidaDifferentSubword 2;
+      phase KafBodyUnrecorded 2;
+      phase SecondKashidaSameSubword 2;
+    }
+
+    stage ParameterFixedSteps {
+      phase ParameterBeh 2;
+      phase ParameterAlternateGroup1 2;
+      phase ParameterFinalAscendant 1;
+      phase ParameterKaf 1;
+      phase ParameterKafBodyUnrecorded 2;
+      phase ParameterFinalAscendant 2;
+      phase ParameterOther 2;
+      phase ParameterAlternateGroup2 2;
+      phase ParameterBeh 1;
+      phase ParameterKafBodyUnrecorded 2;
+      phase ParameterAlternateGroup1 1;
+      phase ParameterFinalAscendant 1;
+      phase ParameterOther 1;
+      phase ParameterKafBodyUnrecorded 2;
+      phase ParameterAlternateGroup2 1;
+      phase ParameterAlternateGroup1 2;
+      phase ParameterKafBodyUnrecorded 2;
+      phase ParameterAlternateAll 2;
+      phase ParameterBeh 1;
+      phase ParameterFinalAscendant 1;
+      phase ParameterOther 1;
+      phase ParameterAlternateAll 2;
+      phase ParameterSecondKashidaDifferentSubword 2;
+      phase ParameterKafBodyUnrecorded 2;
+      phase ParameterSecondKashidaSameSubword 2;
+    }
+  }
+
+  # Exact pre-ratio schedule retained as a selectable comparison baseline.
+  stretchpolicy fixed_steps {
+    cap_spaces 250 250;
+    stage LegacyFixedSteps;
+    fill_spaces;
+  }
+
+  # A/B counterpart of fixed_steps. It keeps the same selection order and
+  # limits, but writes lefttatweel/righttatweel/third directly.
+  stretchpolicy native_fixed_steps {
+    cap_spaces 250 250;
+    stage ParameterFixedSteps;
+    fill_spaces;
+  }
+
+  # Allocate staged percentages, then continue the same accepted opportunities.
+  # Percentage caps use minimum..maximum, not the ordinary preferred endpoint.
+  stretchpolicy staged_pool {
+    candidate_width advance;    
+    cap_spaces 250 250;
+    stage PreferredStretch continue to 25%;
+    stage DecomposeConnections;
+    stage RareTerminalStretch;
+    stage DecomposeLastResort;    
+    stage PreferredStretch continue to 50%;
+    stage InitialShortStretch;
+    stage PreferredStretch continue to 70%;
+    cap_spaces 400 400;
+    stage RemainingStretch;
+    stage PreferredStretch continue to 100%;
+    fill_spaces;
+  }
+
+
+  # Whole-line baseline retained for direct comparison.
+  shrinkpolicy standard {
+    fit_features [sk01 sk02 sk03 sk04 sk05 sk06 sk07 sk08 sk09 sk10];
+    balance;
+  }
+
+  shrinkpolicy sclx {
+    fit_sclx 100;
+  }
+
+  shrinkpolicy all_sk01_20 {
+    all_features [sk01 sk02 sk03 sk04 sk05 sk06 sk07 sk08 sk09 sk10];
+  }
+
+  shrinkpolicy scale {
+    scale;
+  }
+
+  # Append new policies to preserve the existing runtime override indices.
+  shrinkpolicy weighted {
+    candidate_width full_shape;
+    fit_features [sk01 sk02 sk03];
+    stage ShrinkSpread;
+    stage ShrinkRemaining;
+    fit_features [sk06 sk07 sk08 sk09 sk10];
+    balance;
+  }
+
+  shrinkpolicy weighted_native {
+    candidate_width advance;
+    fit_features [sk01 sk02 sk03];
+    stage NativeShrinkSpread;
+    stage NativeShrinkRemaining;    
+    fit_features [sk06 sk07 sk08 sk09 sk10];
+    #fit_features [sk06 sk07 sk08 sk09];
+    #fit_features [sk10]; # Spaces
+    balance;
+  }
+
+  shrinkpolicy weighted_native_spacebefore {
+    candidate_width advance;
+    fit_features [sk01 sk02 sk03];
+    fit_features [sk10]; # Spaces
+    stage NativeShrinkSpread;
+    stage NativeShrinkRemaining;
+    fit_features [sk06 sk07 sk08 sk09];
+    balance;
+  }
+
+  shrinkpolicy weighted_native_full_shape {
+    candidate_width full_shape;
+    fit_features [sk01 sk02 sk03];
+    stage NativeShrinkSpread;
+    stage NativeShrinkRemaining;
+    fit_features [sk06 sk07 sk08 sk09 sk10];
+    balance;
+  }
+
+};

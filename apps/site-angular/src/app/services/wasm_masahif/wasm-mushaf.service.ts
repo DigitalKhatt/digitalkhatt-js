@@ -268,13 +268,8 @@ export class WasmMushafService implements OnDestroy {
     ctx.restore();
   }
 
-  // GlyphLayoutInfo.beginsajda/endsajda (set by quranshaper.h's QuranShaper::
-  // shapePage) are never populated on the OtLayoutMushaf::shapeMushafPage path
-  // this canvas renderer uses. Instead locate the sajda word span the same
-  // way hbmedina/page_view.ts does: QuranTextService already ran the sajda
-  // regex per-line and stored word indices, so split the line text on spaces
-  // (matching qurantext.service.ts's own word-index counting) to get the
-  // start/end character (cluster) index of the marked phrase.
+  // QuranTextService records the sajda span in words. Translate its word
+  // indices into glyph clusters using the same space-delimited boundaries.
   private getSajdaClusterRange(lineText: string, sajda: { startWordIndex: number; endWordIndex: number })
     : { start: number; end: number } {
     const wordBounds: { start: number; end: number }[] = [];

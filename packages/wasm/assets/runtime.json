@@ -1,0 +1,46 @@
+{
+  "shared": [
+    "mfplain.mp",
+    "mpost.mp",
+    "vmf.mp"
+  ],
+  "fonts": {
+    "madina": {
+      "project": "madina.mp",
+      "module": "libmadina.wasm",
+      "url": "fonts/madina/libmadina.wasm",
+      "files": [
+        "madina.mp",
+        "features.fea",
+        "parameters.json",
+        "font-project.json",
+        "glyphs.mp",
+        "glyphs-general.mp",
+        "glyphs-tracing.mp"
+      ]
+    },
+    "oldmadina": {
+      "project": "oldmadina.mp",
+      "module": "liboldmadina.wasm",
+      "url": "fonts/oldmadina/liboldmadina.wasm",
+      "files": [
+        "oldmadina.mp",
+        "features.fea",
+        "parameters.json",
+        "glyphs.mp"
+      ]
+    },
+    "indopak": {
+      "project": "indopak.mp",
+      "module": "libindopak.wasm",
+      "url": "fonts/indopak/libindopak.wasm",
+      "files": [
+        "indopak.mp",
+        "features.fea",
+        "parameters.json",
+        "glyphs.mp"
+      ]
+    }
+  },
+  "version": "4db599bd097f990b"
+}

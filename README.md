@@ -4,6 +4,8 @@ JavaScript/TypeScript platform for DigitalKhatt—shared core libraries and UI a
 
 Run `npm --prefix apps/site-angular start` from this repository to start the website locally. [Website setup](apps/site-angular/README.md)
 
+The Angular app and the `<dk-text>` demo share the `digitalkhattwasm` bundle in `packages/wasm/assets/`. To run the standalone demo, serve this repository with `python3 -m http.server 8000` and open `http://localhost:8000/packages/webcomponent/`. To rebuild the bundle from the sibling engine and font checkouts, run `cmake --preset emscripten` and `cmake --build --preset release-emscripten` in the DigitalKhatt workspace.
+
 [PDF.js](https://github.com/mozilla/pdf.js) has been of great help in the coding of the page viewer.
 
 You can follow the project on Twitter at [@DigitalKhatt](https://twitter.com/DigitalKhatt)

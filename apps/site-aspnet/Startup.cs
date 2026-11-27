@@ -82,13 +82,13 @@ namespace DigitalKhatt
         ContentTypeProvider = provider,
         OnPrepareResponse = ctx =>
         {
-          // Every request under wasm_masahif carries a ?v=WASM_ASSET_VERSION or
-          // ?v=FONT_ASSET_VERSION query string (see wasm-mushaf-bootstrap.ts), so
-          // content changes always come in under a new URL and it's safe to let
-          // browsers cache the response indefinitely without revalidation.
           if (ctx.Context.Request.Path.StartsWithSegments("/assets/wasm_masahif"))
           {
-            ctx.Context.Response.Headers["Cache-Control"] = "public, max-age=31536000, immutable";
+            // The manifest identifies the matching main module, plugins and font data.
+            // Only URLs carrying its content version can be cached indefinitely.
+            ctx.Context.Response.Headers["Cache-Control"] = ctx.Context.Request.Query.ContainsKey("v")
+              ? "public, max-age=31536000, immutable"
+              : "no-cache";
           }
         }
       };

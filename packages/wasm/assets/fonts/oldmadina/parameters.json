@@ -430,8 +430,8 @@
                         -69
                     ],
                     "behshape.init.beforereh": [
-                        40,
-                        20
+                        15,
+                        -132
                     ],
                     "behshape.init.beforeseen": [
                         -23,
@@ -470,8 +470,8 @@
                         0
                     ],
                     "behshape.medi.beforeyeh": [
-                        20,
-                        -197
+                        79,
+                        -79
                     ],
                     "hah.fina": [
                         10,
@@ -571,10 +571,6 @@
                         -8,
                         122
                     ],
-                    "behshape.medi.expa": [
-                        -20,
-                        -100
-                    ],
                     "behshape.medi.ii": [
                         -135,
                         52
@@ -590,10 +586,6 @@
                     "dal.isol": [
                         -25,
                         3
-                    ],
-                    "feh.isol": [
-                        100,
-                        0
                     ],
                     "fehshape.init": [
                         -4,
@@ -688,7 +680,7 @@
                         36
                     ],
                     "reh.fina.afterbehshape": [
-                        55,
+                        75,
                         28
                     ],
                     "reh.fina.afterseen": [
@@ -703,17 +695,9 @@
                         242,
                         -16
                     ],
-                    "sad.fina.expa": [
-                        -300,
-                        200
-                    ],
                     "sad.isol": [
                         192,
                         -38
-                    ],
-                    "sad.isol.expa": [
-                        -264,
-                        224
                     ],
                     "sad.medi": [
                         27,
@@ -1062,16 +1046,114 @@
                     "dammatanidgham": [
                         -42,
                         -16
-                    ],
-                    "meemiqlab": [
-                        22,
-                        45
                     ]
                 }
             }
         }
     },
     "defaultmarkposition": {
+        "bowl.lowmarks": {
+            "kasra": {
+                "baseparameters": {
+                    "ain.fina": [
+                        64,
+                        443
+                    ],
+                    "ain.isol": [
+                        118,
+                        489
+                    ],
+                    "hah.fina": [
+                        -10,
+                        472
+                    ],
+                    "hah.isol": [
+                        60,
+                        529
+                    ]
+                }
+            },
+            "kasratan": {
+                "baseparameters": {
+                    "ain.fina": [
+                        80,
+                        509
+                    ],
+                    "ain.isol": [
+                        98,
+                        586
+                    ],
+                    "hah.fina": [
+                        7,
+                        495
+                    ],
+                    "hah.isol": [
+                        87,
+                        576
+                    ]
+                }
+            },
+            "kasratanidgham": {
+                "baseparameters": {
+                    "ain.fina": [
+                        80,
+                        509
+                    ],
+                    "ain.isol": [
+                        79,
+                        547
+                    ],
+                    "hah.fina": [
+                        7,
+                        495
+                    ],
+                    "hah.isol": [
+                        48,
+                        576
+                    ]
+                }
+            },
+            "roundedfilledlow": {
+                "baseparameters": {
+                    "ain.fina": [
+                        80,
+                        509
+                    ],
+                    "ain.isol": [
+                        118,
+                        489
+                    ],
+                    "hah.fina": [
+                        7,
+                        495
+                    ],
+                    "hah.isol": [
+                        126,
+                        595
+                    ]
+                }
+            },
+            "smalllowmeem": {
+                "baseparameters": {
+                    "ain.fina": [
+                        80,
+                        509
+                    ],
+                    "ain.isol": [
+                        118,
+                        489
+                    ],
+                    "hah.fina": [
+                        7,
+                        495
+                    ],
+                    "hah.isol": [
+                        126,
+                        595
+                    ]
+                }
+            }
+        },
         "hamzaabove": {
             "hamzaabove": {
                 "baseparameters": {
@@ -1259,17 +1341,9 @@
         "lowmarks": {
             "lowmarks": {
                 "baseparameters": {
-                    "ain.fina": [
-                        80,
-                        517
-                    ],
                     "ain.init.beforeyeh": [
                         139,
                         -69
-                    ],
-                    "ain.isol": [
-                        118,
-                        489
                     ],
                     "ain.medi.beforeyeh": [
                         81,
@@ -1339,17 +1413,9 @@
                         97,
                         -152
                     ],
-                    "hah.fina": [
-                        7,
-                        495
-                    ],
                     "hah.init.beforeyeh": [
                         104,
                         122
-                    ],
-                    "hah.isol": [
-                        126,
-                        595
                     ],
                     "hah.medi.afterbeh": [
                         -138,
@@ -1475,6 +1541,10 @@
                         91,
                         -20
                     ],
+                    "meem.isol": [
+                        57,
+                        117
+                    ],
                     "meem.medi.afterseen": [
                         100,
                         20
@@ -1591,6 +1661,10 @@
                         29,
                         9
                     ],
+                    "yehshape.fina.ii.expa": [
+                        319,
+                        59
+                    ],
                     "yehshape.isol": [
                         81,
                         -16
@@ -1645,13 +1719,13 @@
                         4,
                         -274
                     ],
-                    "yehshape.fina.ii.expa": [
-                        -42,
-                        -42
+                    "yehshape.isol": [
+                        -55,
+                        -121
                     ],
                     "yehshape.isol.expa": [
-                        34,
-                        -276
+                        -64,
+                        96
                     ]
                 }
             }
@@ -1685,6 +1759,10 @@
         "shadda": {
             "shadda": {
                 "baseparameters": {
+                    "behshape.fina": [
+                        79,
+                        -119
+                    ],
                     "behshape.init": [
                         0,
                         -33
@@ -1768,6 +1846,10 @@
                     "kaf.medi.beforemeem": [
                         -47,
                         -175
+                    ],
+                    "kaf.medi.ii": [
+                        -311,
+                        -192
                     ],
                     "lam.fina": [
                         107,
@@ -1938,12 +2020,8 @@
                         61
                     ],
                     "yehshape.fina.ii": [
-                        6,
+                        66,
                         34
-                    ],
-                    "yehshape.fina.ii.expa": [
-                        90,
-                        -54
                     ]
                 }
             }
@@ -1986,10 +2064,6 @@
                     "yehshape.fina.ii": [
                         29,
                         -360
-                    ],
-                    "yehshape.fina.ii.expa": [
-                        100,
-                        -180
                     ]
                 }
             }
@@ -2188,6 +2262,10 @@
                     "tah.medi": [
                         114,
                         -50
+                    ],
+                    "tah.medi.beforeyeh": [
+                        220,
+                        -75
                     ]
                 }
             },
@@ -2408,8 +2486,8 @@
                         -59
                     ],
                     "hah.medi.afterlam.beforeyeh": [
-                        -110,
-                        153
+                        -10,
+                        133
                     ],
                     "hah.medi.aftermeem": [
                         -124,
@@ -2560,8 +2638,8 @@
                         -73
                     ],
                     "lam.init.beforehahyeh": [
-                        -175,
-                        -57
+                        -95,
+                        -37
                     ],
                     "lam.init.beforemeem": [
                         -131,
@@ -2692,8 +2770,8 @@
                         -190
                     ],
                     "reh.fina.afterbehshape": [
-                        49,
-                        -174
+                        69,
+                        -214
                     ],
                     "reh.fina.afterseen": [
                         177,
@@ -2704,8 +2782,8 @@
                         -154
                     ],
                     "sad.fina": [
-                        320,
-                        40
+                        184,
+                        -137
                     ],
                     "sad.init": [
                         152,
@@ -2878,22 +2956,12 @@
             "meemiqlab": {
                 "baseparameters": {
                     "damma": [
-                        -169,
-                        -443
+                        20,
+                        0
                     ],
                     "fatha": [
-                        -111,
-                        -309
-                    ]
-                }
-            }
-        },
-        "defaultmkmksmalllowmeem": {
-            "smalllowmeem": {
-                "baseparameters": {
-                    "kasra": [
-                        20,
-                        -35
+                        40,
+                        -20
                     ]
                 }
             }
@@ -2936,6 +3004,18 @@
                     "smallhighyeh": [
                         -24,
                         24
+                    ]
+                }
+            }
+        }
+    },
+    "defaultmkmksmalllowmeem": {
+        "subtable1": {
+            "smalllowmeem": {
+                "baseparameters": {
+                    "kasra": [
+                        20,
+                        -35
                     ]
                 }
             }
@@ -3395,6 +3475,10 @@
                         -200,
                         -40
                     ],
+                    "kaf.init.ii": [
+                        -188,
+                        -23
+                    ],
                     "lam.medi": [
                         -220,
                         -40
@@ -3425,6 +3509,10 @@
                     ],
                     "behshape.medi.afterlam": [
                         60,
+                        -20
+                    ],
+                    "behshape.medi.expa": [
+                        -160,
                         -20
                     ],
                     "hah.init": [
@@ -3472,7 +3560,7 @@
             "onedotdown": {
                 "baseparameters": {
                     "behshape.init": [
-                        64,
+                        73,
                         80
                     ],
                     "behshape.init.beforebeh": [
@@ -3629,7 +3717,7 @@
                     ],
                     "behshape.init.beforeseen": [
                         9,
-                        81
+                        84
                     ]
                 }
             }
@@ -3757,7 +3845,7 @@
                 "baseparameters": {
                     "behshape.init": [
                         84,
-                        90
+                        70
                     ],
                     "behshape.init.beforebeh": [
                         10,
@@ -3776,8 +3864,8 @@
                         57
                     ],
                     "behshape.init.beforereh": [
-                        45,
-                        52
+                        73,
+                        38
                     ],
                     "behshape.init.beforeseen": [
                         0,
@@ -3798,6 +3886,10 @@
                     "hah.init.beforemeem": [
                         -20,
                         100
+                    ],
+                    "hah.isol": [
+                        39,
+                        490
                     ]
                 }
             },
@@ -3939,6 +4031,10 @@
                         46,
                         104
                     ],
+                    "ain.isol": [
+                        60,
+                        540
+                    ],
                     "behshape.init": [
                         54,
                         109
@@ -4071,6 +4167,10 @@
             },
             "kasratan": {
                 "baseparameters": {
+                    "ain.isol": [
+                        98,
+                        647
+                    ],
                     "heh.isol": [
                         -98,
                         9
@@ -4083,9 +4183,17 @@
             },
             "lkasratanidgham": {
                 "baseparameters": {
+                    "ain.isol": [
+                        60,
+                        620
+                    ],
                     "dal.isol": [
                         -81,
                         46
+                    ],
+                    "hah.isol": [
+                        26,
+                        579
                     ],
                     "hamza.isol": [
                         -81,
@@ -4146,6 +4254,10 @@
                     "hah.init.ii": [
                         -93,
                         -122
+                    ],
+                    "hah.isol": [
+                        98,
+                        490
                     ]
                 }
             },
@@ -4186,6 +4298,10 @@
                     "ain.init.finjani": [
                         28,
                         107
+                    ],
+                    "ain.isol": [
+                        96,
+                        575
                     ],
                     "behshape.init": [
                         64,
@@ -4367,6 +4483,10 @@
                         -69,
                         11
                     ],
+                    "meem.isol": [
+                        -20,
+                        59
+                    ],
                     "noon.isol": [
                         -69,
                         0
@@ -4479,7 +4599,7 @@
             }
         }
     },
-    "lowmarkafterwawandreh_auto1": {
+    "lowmarkafterwawandreh.wawhah.base": {
         "subtable1": {
             "parameters": {
                 "hah.isol": [
@@ -4491,7 +4611,7 @@
             }
         }
     },
-    "lowmarkafterwawandreh_auto2": {
+    "lowmarkafterwawandreh.wawhah.dot": {
         "subtable1": {
             "parameters": {
                 "onedotdown": [
@@ -4503,7 +4623,7 @@
             }
         }
     },
-    "lowmarkafterwawandreh_auto3": {
+    "lowmarkafterwawandreh.wawhah.kasra": {
         "subtable1": {
             "parameters": {
                 "kasra": [
@@ -4515,7 +4635,7 @@
             }
         }
     },
-    "lowmarkafterwawandreh_auto4": {
+    "lowmarkafterwawandreh.wawhah.meem": {
         "subtable1": {
             "parameters": {
                 "smalllowmeem": [
@@ -4545,6 +4665,10 @@
         "subtable1": {
             "entryParameters": {
                 "alef.isol": [
+                    16,
+                    -164
+                ],
+                "alef.isol.ii": [
                     16,
                     -164
                 ]

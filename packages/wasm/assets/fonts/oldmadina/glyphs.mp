@@ -1105,10 +1105,49 @@ tr_ := identity shifted (0,-ypart llcorner currentpicture);
 savepicture:=1;
 enddefchar;
 defchar(fatha,1614,-1,-1,-1);
+%%beginparams
+z.iqlab = (-7,110);
+
+%%beginverbatim
+% Natural outline is unchanged. Maximum width follows the longest clean corpus
+% Fatha, p320:l06_w07:paw2:mk:fatha:453 (16.47 x 8.18 pen widths).
+% Keep the neutral master. Long forms follow the reference's gently bowed
+% spine, with a thinner stroke instead of filling out the terminal shoulders.
+minA0 := -1;
+maxA0 := 10;
+pair fathaOffset, fathaUpper, fathaLower, fathaBow;
+fathaOffset := axisdelta0((1365.371,622.755333),(-137.2,-62.58));
+fathaUpper := axisdelta0((0,10),(0,0));
+fathaLower := -fathaUpper;
+fathaBow := axisdelta0((0,26),(0,0));
+%%endverbatim
+
+%%beginpaths
+
+fill
+((17.309,0) + fathaLower) .. controls ((9.02008,0) + fathaLower) and ((0,5.80158) + 0.5 * fathaLower) ..
+(0,14.1386) .. controls (0,33.2391) and ((6.74726,57.3123) + fathaUpper) ..
+((17.1119,63.3603) + fathaUpper) .. controls ((20.3973,65.2775) + fathaUpper) and ((132.191,128.041) + 0.5 * fathaOffset + fathaUpper + fathaBow) ..
+((139.084,131.879) + 0.5 * fathaOffset + fathaUpper + fathaBow) .. controls ((146.309,135.901) + 0.5 * fathaOffset + fathaUpper + fathaBow) and ((224.514,178.885) + fathaOffset + fathaUpper) ..
+((225.786,178.885) + fathaOffset + fathaUpper) .. controls ((234.87,178.885) + fathaOffset + fathaUpper) and ((248.689,171.048) + fathaOffset + 0.5 * fathaUpper) ..
+((248.689,159.711) + fathaOffset) .. controls ((248.689,127.98) + fathaOffset + 0.5 * fathaLower) and ((224.459,107.698) + fathaOffset + fathaLower) ..
+((214.975,102.412) + fathaOffset + fathaLower) .. controls ((213.542,101.613) + fathaOffset + fathaLower) and ((165.373,74.8773) + 0.5 * fathaOffset + fathaLower + fathaBow) ..
+((151.702,67.5806) + 0.5 * fathaOffset + fathaLower + fathaBow) .. controls ((141.143,61.9445) + 0.5 * fathaOffset + fathaLower + fathaBow) and ((23.9436,0) + fathaLower) ..
+ cycle
+;
+
+%%endpaths
 %%beginbody
-%fathashape_(lefttatweel+0.38,0);
-fathashape_(lefttatweel,0);
+% Follow the right shoulder; fatha.stretched inherits this anchor and deformation.
+setMarkAnchor(meemiqlab,z.iqlab  + fathaUpper);
+leftbearing := 0;
+tr_ := identity shifted (0,-ypart llcorner currentpicture);
 savepicture:=1;
+enddefchar;
+defchar(fatha.stretched,-1,-1,3,-1);
+%%beginbody
+% A positioning identity only: use the approved Fatha outline and all its axes.
+fatha$(params);
 enddefchar;
 defchar(kasra,1616,-1,-1,-1);
 %%beginbody
@@ -1185,6 +1224,8 @@ savepicture:=1;
 enddefchar;
 beginchar(damma,1615,-1,-1,-1);
 %%backgroundimage:images/damma.jpg,-5083.53,-777.698,1,0,0,1
+%%beginparams
+z.iqlab = (5,202);
 
 %%beginpaths
 
@@ -1212,6 +1253,7 @@ fill
 
 %%endpaths
 %%beginbody
+setMarkAnchor(meemiqlab,z.iqlab);
 leftbearing := 0;
 tr_ := identity shifted (0,-ypart llcorner currentpicture);
 savepicture:=1;
@@ -1423,6 +1465,10 @@ leftbearing := 0;
 endchar;
 beginchar(meemiqlab,1762,-1,-1,-1);
 %%backgroundimage:images/meemiqlab.jpg,-9,-1438,1,0,0,1
+%%beginparams
+z.dotmark = z.mark + (22,45);
+z.mark = (115.121,26.5594);
+z.meemiqlab = (133,251);
 
 %%beginpaths
 
@@ -1446,6 +1492,9 @@ fill
 %%endpaths
 %%beginbody
 
+setMarkAnchor(meemiqlab,z.meemiqlab);
+setMarkAnchor(defaultmarkposition,z.mark);
+setMarkAnchor(defaultmarkdotmarkstop,z.dotmark);
 leftbearing := 0;
 
 
@@ -2603,14 +2652,11 @@ liii0 ( (110.796,22.5833), (0,0), (14.4,-15.6) ) .. tension 1 and 1 ..
 %%beginbody
 
 
-setCursiveAnchor(rtlcursive,leftanchor+ljoinvector, ExitAnchorRTL);
+leftanchor := leftanchor+ljoinvector;
 
 
 
 defAnchor(lowmarkafterwawandreh.dots.l2_2_twodotsdown   ,z.mark1,MarkAnchor);
-
-
-pair leftanchor;
 
 
 enddefchar;
@@ -2831,8 +2877,10 @@ liii0 ( (169.995,39.8287), (-24,-13), (0,0) ) .. tension 1 and 1 ..
 
 ljoinvector := _temp;
 
+leftanchor := leftanchor + (10,0);
 
-setCursiveAnchor(ltrcursive,leftanchor + (10,0), ExitAnchorRTL);
+
+
 enddefchar;
 defchar(behshape.init.beforehah,-1,-1,-1,-1);
 %%backgroundimage:images/behhah.jpg,-1169,-1217,1,0,0,1
@@ -2909,7 +2957,7 @@ enddefchar;
 defchar(behshape.medi.expa,-1,-1,-1,-1);
 %%backgroundimage:images/behmediexpa.jpg,-2199.73,-1118.75,1,0,0,1
 %%beginparams
-z.mark1 = (83,297);
+z.mark1 = (146,292);
 
 %%beginverbatim
 
@@ -2939,10 +2987,10 @@ liii1 ( (182.156,31.7593), (-2.13187,1.16284), (0,0) ) ..
 
 
 
-x.mark1 := x.mark1 - lefttatweel * nuqta * 0.1;
+x.mark1 := x.mark1 - lefttatweel * nuqta * 0.02;
 
 defAnchor(onedotup,z.mark1,MarkAnchor);
-defAnchor(topmark,z.mark1 - (800,0),MarkAnchor);
+%defAnchor(topmark,z.mark1 - (800,0),MarkAnchor);
 
 enddefchar;
 defchar(behshape.medi.expa.ii,-1,-1,6,-1);
@@ -3056,14 +3104,12 @@ liii0 ( (109.4,169.111), (-278.4,-60), (-25.2,-81.6) ) .. tension 1 and 3.59506 
 %%beginbody
 
 
+leftanchor := leftanchor+ljoinvector;
 
-setCursiveAnchor(rtlcursive,leftanchor+ljoinvector, ExitAnchorRTL);
+
 
 tr_ := tr_ shifted (0,-y1);
 
-
-
-pair leftanchor;
 
 
 enddefchar;
@@ -3103,11 +3149,9 @@ liii0 ( (76.7667,123.078), (-18.6801,18.3611), (70.6372,56.285) ) .. tension 1 a
 
 z.mark2 = leftanchor;
 
-pair leftanchor;
-
 tr_ := identity shifted (0,-ypart rightanchor);
 
-setCursiveAnchor(ltrcursive,z.mark2, ExitAnchorRTL);
+
 
 
 
@@ -3759,6 +3803,46 @@ liii0 ( (-26.6111,22.25), (0,0), (135,10) ) .. tension 1 and 4.94198 ..
 
 %%endpaths
 enddefchar;
+defchar(lam.isol.expa,-1,-1,-1,-1);
+%%beginparams
+z.topmark = (385,822.2);
+
+%%beginverbatim
+minA0 := 0; maxA0 := 12;
+pair lamTailOffset;
+% Corpus p105:l01_w09:paw2:let0: minimum advance is 11.29 qalam widths.
+% Preserve the raised tail; the stem top matches lam.isol at 722.2.
+lamTailOffset := (702.7 - 11.29penwidth,0) + axisdelta0((-12nuqta,0),(0,0));
+%%endverbatim
+
+%%beginpaths
+
+fill
+(386,722.2) .. controls (348.1,722.2) and (302.7,521.487) ..
+(302.7,487.027) .. controls (302.7,453.38) and (322.6,211.351) ..
+(353.1,211.351) .. controls (375.3,211.351) and (378.3,259.161) ..
+(378.3,272.603) .. controls (378.3,304.175) and (370.9,332.411) ..
+(367.4,361.548) .. controls (360.9,414.771) and (348.8,465.558) ..
+(348.8,518.69) .. controls (348.8,523.742) and (349.9,547.286) ..
+(356.4,547.286) .. controls (379.3,547.286) and (434.2,171.479) ..
+(434.2,137.2) .. controls (434.2,45.3) and ((49.8,21.1) + 0.6 * lamTailOffset) ..
+((6.4,21.1) + 0.65 * lamTailOffset) .. controls ((-24.2,21.1) + 0.7 * lamTailOffset) and ((-172,33.8) + lamTailOffset) ..
+((-187.5,85.7) + lamTailOffset) .. controls ((-189.1,90.9) + lamTailOffset) and ((-188.5,95.6) + lamTailOffset) ..
+((-191.5,95.6) + lamTailOffset) .. controls ((-201.4,95.6) + lamTailOffset) and ((-205,31.1) + lamTailOffset) ..
+((-205,9) + lamTailOffset) .. controls ((-205,-9) + lamTailOffset) and ((-203.6,-18.9) + lamTailOffset) ..
+((-198.8,-29.3) + lamTailOffset) .. controls ((-178.1,-74.3) + lamTailOffset) and ((-29.6,-81.9) + 0.7 * lamTailOffset) ..
+((3.5,-81.9) + 0.65 * lamTailOffset) .. controls ((68.2,-81.9) + 0.55 * lamTailOffset) and (325.4,-57.3) ..
+(439.7,20) .. controls (485.2,50.8) and (497.7,137.741) ..
+(497.7,182.665) .. controls (497.7,186.815) and (417.1,676.555) ..
+(415.6,681.697) .. controls (413.1,690.537) and (395.5,722.2) ..
+ cycle
+;
+
+%%endpaths
+%%beginbody
+setMarkAnchor(topmarks,z.topmark);
+setMarkAnchor(shadda,z.topmark);
+enddefchar;
 defchar(lam.init,-1,-1,-1,-1);
 %%backgroundimage:images/lam_init.jpg,-1489.61,-1177.49,1,0,0,1
 
@@ -3986,10 +4070,14 @@ fill
  {up}(80.6111,612.361) .. tension 1.60026 and 2.03022 ..
  {right}(123.472,673.194) .. tension 2.8206 and 1 ..
 (157.639,559.028) .. tension 1.34051 and 2.89286 ..
-liii1 ( (206.25,144.444), (-3.15069,63.5609), (-32.6388,95.1388) ) .. tension 0.81295 and 7.85072 ..
-liii1 ( (270.601,101.406), (-30.2855,53.0318), (-127.655,29.199) ) setranchor
+liii1 ( (206.25,144.444), (-3.15069,63.5609), (-32.6388,95.1388) ) .. tension 0.81295 and 1.30932 ..
+liii1 ( (263.367,99.7985), (-4.16346,32.536), (-95.5048,1.87133) ) setranchor
 (276,0) rightjoinii
-liii0 ( (146.111,74.7222), (0,-14), (0,0) ) leftjoin
+liii1 ( (227.439,6.77559), (30.5427,1.60751), (-63.4967,-6.43004) ) .. tension 1 and 1 ..
+liii1 ( (151.589,70.4113), (-1.20563,1.60751), (-2.00939,-1.20563) ) .. tension 1 and 1.07457 ..
+ {left}lerp02 ( (146,75), (0,0), (0,0), (0,0), (0,0) ) .. tension 2.32113 and 1 ..
+liii0 ( (139.841,68.0376), (-1.60751,-1.60751), (7.2338,3.6169) ) .. tension 1.66421 ..
+liii0 ( (99.9054,28.3015), (-83.1887,-18.4207), (37.3746,-11.2526) ) leftjoin
 liii0 ( (95.9444,114.889), (7.20961,17.21), (8.56626,-21.9777) ) .. tension 1 and 1.51257 ..
  {up} cycle
 ;
@@ -4020,9 +4108,10 @@ fill
 (54.3112,180.097) .. tension 3.49539 and 1 ..
 (38.0912,370.743) .. tension 3.43687 and 13.4898 ..
  {up}(3.05614,666.666) .. tension 1.60026 and 2.03022 ..
- {right}(49.7619,777.557) .. tension 8.67219 and 1 ..
- {down}(58.3333,762.5) .. tension 12.9006 and bldmvi ( 0.75, 20 ) ..
-liii1 ( (146.185,248.51), (15.9722,-31.6666), (-22.3099,-21.9263) ) setranchor
+ {right}(49.7619,777.557) .. tension 0.915945 and 1 ..
+ {down}(62.1111,754.861) .. tension 12.9006 and 2.80332 ..
+(131.944,274.028) .. tension 0.915712 and bldmvi ( 0.75, 20 ) ..
+liii1 ( (157.657,221.399), (75,-8.74993), (-18.1432,-34.4263) ) setranchor
 (209,98) rightjoinii
 (120.485,127.727) .. tension 1 and 0.812571 ..
  {left}(118.171,129.728) .. tension 1 and 1 ..
@@ -4445,7 +4534,6 @@ enddefchar;
 defchar(meem.fina,-1,-1,-1,-1);
 %%backgroundimage:images/meem.fina.jpg,-285,-1191,1,0,0,1
 %%beginparams
-z.mark1 = (218,-159);
 
 %%beginpaths
 
@@ -4479,7 +4567,6 @@ fill
 %%beginbody
 
 
-setMarkAnchor(buttonmark,z.mark1);
 
 enddefchar;
 defchar(meem.fina.afterheh,-1,-1,-1,-1);
@@ -4651,7 +4738,9 @@ z2 = (475,155);
 %%beginbody
 noon.isol_(lefttatweel,rightatweel);
 
-setCursiveAnchor(ltrcursive,z2, EntryAnchorRTL);
+rightanchor := z2;
+
+
 
 tr_ := tr_ shifted (0,-100);
 enddefchar;
@@ -4860,7 +4949,7 @@ fill
 %%endpaths
 %%beginbody
 
-setMarkAnchor(onedotsup,z11);
+setMarkAnchor(onedotup,z11);
 
 
 enddefchar;
@@ -4908,7 +4997,7 @@ fill
 %%endpaths
 %%beginbody
 
-setMarkAnchor(onedotsup,z11);
+setMarkAnchor(onedotup,z11);
 
 
 
@@ -5232,7 +5321,7 @@ fill
 
 %%endpaths
 %%beginbody
-setMarkAnchor(onedotsup,z11);
+setMarkAnchor(onedotup,z11);
 
 
 
@@ -5869,9 +5958,7 @@ z1 .. tension 1.84563 and 1.28405 ..
 %%endpaths
 %%beginbody
 
-
-
-setCursiveAnchor(rtlcursive,z1, EntryAnchorRTL);
+rightanchor := z1;
 enddefchar;
 defchar(reh.fina.afterseen,-1,-1,-1,-1);
 %%backgroundimage:images/seen_medi_reh_fina.jpg,-830,-1091,1,0,0,1
@@ -6189,7 +6276,6 @@ enddefchar;
 defchar(heh.medi,-1,-1,-1,-1);
 %%backgroundimage:images/heh.medi.jpg,-499.565,-1073.94,1,0,0,1
 %%beginparams
-z.mark1 = (190,-299);
 z1 = (263,98);
 
 %%beginverbatim
@@ -6241,7 +6327,6 @@ fill
 
 z1 = rightanchor + joinvector;
 
-setMarkAnchor(buttonmark,z.mark1);
 
 
 
@@ -6365,7 +6450,6 @@ enddefchar;
 defchar(sad.shape.i,-1,1,-1,-1);
 %%backgroundimage:images/sad.init.jpg,-1055.01,-1136.22,1,0,0,1
 %%beginparams
-z.buttonmark = (502,-89);
 z1 = (389.833,-0.694444);
 
 %%beginverbatim
@@ -6400,12 +6484,10 @@ fill
 
 leftbearing := 0;
 
-setMarkAnchor(buttonmark,z.buttonmark);
 enddefchar;
 defchar(sad.shape.ii,-1,1,-1,-1);
 %%backgroundimage:images/sad.isol.jpg,-321.579,-1097.01,1,0,0,1
 %%beginparams
-z.buttonmark = (501,-79);
 z1 = (398,0);
 
 %%beginverbatim
@@ -6437,7 +6519,6 @@ fill
 
 
 
-setMarkAnchor(buttonmark,z.buttonmark);
 enddefchar;
 defchar(sad.isol,1589,-1,-1,-1);
 %%backgroundimage:images/sad.isol.jpg,-321.836,-1098.44,1,0,0,1
@@ -7498,13 +7579,15 @@ enddefchar;
 defchar(kaf.init.ii,-1,-1,-1,-1);
 %%backgroundimage:images/kaf.init.ii.jpg,-990.048,-1097.4,1,0,0,1
 %%beginparams
-leftVerticalRatio := 10;
-leftVerticalRatioNeg := 10;
+leftVerticalRatio := 40;
 
 %%beginverbatim
 
-
-
+minA0 := minLeft; maxA0 := maxLii;
+minA1 := minRight; maxA1 := maxRii;
+minA2 := 0; maxA2 := 20;
+pair kafBodyOffset;
+kafBodyOffset := axisdelta2((20nuqta,0),(0,0));
 numeric _tatweel;
 _tatweel := 20 * nuqta;
 %%endverbatim
@@ -7512,12 +7595,13 @@ _tatweel := 20 * nuqta;
 %%beginpaths
 
 fill
-(1354.56,93.64) .. tension 5.45274 and 4.79831 ..
-bldmv ( (403.84,8.44), (103,-49), (95,10) ) leftjoin
-bldmv ( (432.56,106.52), (47,-49), (72,11) ) .. tension 1 and 1 ..
-(923.52,132.36) .. tension 1 and 9.74258 ..
- {up}(1325.6,187.4) .. tension 1.79167 and 1.32758 ..
- {left}(1203.88,246.32) .. tension 6.7667 and 1 ..
+lerp02 ( (1257.79,76.36), (0,0), (0,0), (_tatweel,158.001), (0,0) ) .. tension 9.30411 and 1 ..
+liiiMulti ( (916.912,50.7838), (0,0), (0,0), (0,0), (0,0), (-120.829 + _tatweel,124.006), (0,0) ) .. tension 1 and 1 ..
+liiiMulti ( (406.72,8.44), (-159.667,-4.7488), (106.52,-4.4), (0,0), (0,0), (1501.33,20.7959), (0,0) ) leftjoin
+liiiMulti ( (432.56,102.937), (-159.667,-4.7488), (80.64,-3.4), (0,0), (0,0), (1483.41,20.7959), (0,0) ) .. tension 1 and 1 ..
+liiiMulti ( (959.462,146.566), (0,0), (0,0), (0,0), (0,0), (-135.695 + _tatweel,123.943), (0,0) ) .. tension 1 and 15.8487 ..
+ {up}lerp02 ( (1228.83,170.12), (0,0), (0,0), (_tatweel,158.001), (0,0) ) .. tension 1.79167 and 1.32758 ..
+ {left}lerp02 ( (1107.11,229.04), (0,0), (0,0), (_tatweel,158.001), (0,0) ) .. tension 6.7667 and 1 ..
  {left}(415.32,192.96) .. tension 1.31763 and 1.99842 ..
  {up}(21.8,274.24) .. tension 1.47306 and 1.21903 ..
 (157.68,461.64) .. tension 1.59171 and 1.88264 ..
@@ -7526,8 +7610,8 @@ bldmv ( (432.56,106.52), (47,-49), (72,11) ) .. tension 1 and 1 ..
 (254.52,435.8) .. tension 1 and 2.98033 ..
  {down}(127.56,337.44) .. tension 4.01491 and 0.75 ..
  {right}(507.72,285.48) .. tension 0.75 and 4.14509 ..
- {right}(1260.44,339.52) .. tension 0.984281 and 0.892759 ..
- {down}(1405.04,200.08) .. tension 1.45818 and 3.11302 ..
+ {right}lerp02 ( (1163.67,322.24), (0,0), (0,0), (_tatweel,158.001), (0,0) ) .. tension 0.984281 and 0.892759 ..
+ {down}lerp02 ( (1308.27,182.8), (0,0), (0,0), (_tatweel,158.001), (0,0) ) .. tension 1.45818 and 3.11302 ..
  cycle
 ;
 
@@ -7913,48 +7997,32 @@ draw minikaf.pic  shifted z11;
 enddefchar;
 defchar(kaf.medi.ii,-1,-1,-1,-1);
 %%backgroundimage:images/kaf.medi.ii.jpg,-1494.04,-1047.56,1,0,0,1
+%%beginparams
+leftVerticalRatio := 40;
 
 %%beginverbatim
-%lefttatweel := lefttatweel + 1;
+
+pair kafBodyOffset;
+kafBodyOffset := axisdelta2((20nuqta,0),(0,0));
+numeric _tatweel;
+_tatweel := 20 * nuqta;
 %%endverbatim
 
 %%beginpaths
 
 fill
-(1243.02,118.728) .. tension 7.77603 and 0.75 ..
-(371.984,9.488) leftjoin
-(408.864,108.8) .. tension 1 and 2.24587 ..
-(1092.56,180.36) .. tension 1 and 3.85067 ..
- {up}(1212.42,220.128) .. tension 1.40892 and 1.32758 ..
- {left}(1120.42,259.928) .. tension 6.7667 and 1 ..
- {left}(236.616,202.128) .. tension 1.31763 and 1.89524 ..
- {up}(14.936,248.128) .. tension 1.29972 and 1.21903 ..
-(191.616,477.528) .. tension 1.59171 and 1.88264 ..
- {right}(500.216,620.328) .. tension 1.25813 and 3.49094 ..
- {left}(473.016,524.328) .. tension 5.20633 and 1 ..
-(281.016,444.728) .. tension 1 and 7.15252 ..
- {down}(102.216,311.328) .. tension 5.18308 and 0.75 ..
- {right}(422.816,293.728) .. tension 1.02656 and 4.14509 ..
- {right}(1186.22,351.728) .. tension 1.40423 and 1.28104 ..
- {down}(1308.62,246.128) .. tension 1.45818 and 2.68873 ..
- cycle
-;
-fill
-liii1 ( (1239.52,151.395), (-1,11), (0,0) ) .. tension 1.31123 and 1 ..
-liii1 ( (1303.52,101.395), (29,18), (-86,-1) ) setranchor
-(1329,0) rightjoinii
-liii1 ( (1264.69,9.8947), (60,18), (-40,-14) ) .. tension 1 and 1.64216 ..
-liii1 ( (1174.85,135.561), (-28,-19), (0,0) ) --
+lerp12 ( (1233.68,149.955), (-1,11), (0,0), (-14.9299 + _tatweel,103.944), (0,0) ) .. tension 1.31123 and 1 ..
+(liii1 ( (1297.68,99.955), (120,20), (-86,-1) ) + kafBodyOffset) setranchor
+((1323,0) + kafBodyOffset) rightjoinii
+(liii1 ( (1258.85,8.4547), (120,30), (-40,-14) ) + kafBodyOffset) .. tension 1 and 1.64216 ..
+lerp12 ( (1169.01,135.121), (-7.09811,-10.042), (0,0), (-41.8038 + _tatweel,106.93), (0,0) ) --
  cycle
 ;
 
 %%endpaths
 %%beginbody
 
-
-
-%show leftanchor;
-%show rightanchor;
+kaf.init.ii$(params);
 
 
 enddefchar;
@@ -8540,8 +8608,10 @@ z.mark1 = (1071,187);
 
 noon.isol.expa_(lefttatweel,0);
 
+rightanchor := z.mark1;
 
-setCursiveAnchor(ltrcursive,z.mark1, EntryAnchorRTL);
+
+%setCursiveAnchor(ltrcursive,z.mark1, EntryAnchorRTL);
 
 tr_ := tr_ shifted (0,-100);
 
@@ -8590,6 +8660,9 @@ endfor
 
 enddefchar;
 defchar(sad.isol.expa,-1,-1,-1,-1);
+%%beginparams
+z.lowmarks = (388,-171);
+z.onedotup = (363,370);
 %%beginbody
 
 
@@ -8615,10 +8688,13 @@ draw pic_ shifted shift_;
 
 pair leftanchor;
 
-
+setMarkAnchor(onedotup,z.onedotup);
+setMarkAnchor(lowmarks,z.lowmarks);
 enddefchar;
 defchar(sad.fina.expa,-1,-1,-1,-1);
 %%beginparams
+z.lowmarks = (388,-171);
+z.onedotup = (337,370);
 z10 = (672,0);
 
 %%beginpaths
@@ -8641,17 +8717,22 @@ endgroup;
 
 rightanchor := z10;
 
+setMarkAnchor(onedotup,z.onedotup);
+setMarkAnchor(lowmarks,z.lowmarks);
+
+
 enddefchar;
 defchar(yehshape.fina.ii.expa,-1,-1,-1,-1);
 %%backgroundimage:images/yehexpa.jpg,-1050.22,-670.564,1,0,0,1
 %%beginparams
+maxA0 := 5.1;
+minA0 := 0;
+z.topmarks = leii0 ( (193.061,236), (-349.86,0) );
 z1 = (346,30);
 z5 = (542,-18);
 
 %%beginverbatim
 
-minA0 := 0;
-maxA0 := 5.1;
 tatweel_ := -maxA0 * nuqta;
 z2 = z5 + behshape.medi.beforeyeh.p1 ;
 
@@ -8677,6 +8758,7 @@ leii0 ( (-63.2372,-168.548), (tatweel_,6) ) .. tension 1 and 1.78941 ..
 %%beginbody
 rightbearing := x1 - x2;
 setCursiveAnchor(ltrcursive,z1,EntryAnchorRTL);
+setMarkAnchor(topmarks,z.topmarks);
 tr_ := tr_ shifted(0,0 -y1);
 enddefchar;
 defchar(yehshape.fina.afterbeh.expa,-1,-1,-1,-1);
@@ -8794,7 +8876,6 @@ defchar(meem.fina.basmala,-1,-1,-1,-1);
 %%backgroundimage:images/bism.jpg,-4549.31,-1127.73,1.18,0,0,1.18
 %%beginparams
 rightVerticalRatio := 10;
-z.mark1 = (175,-175);
 
 %%beginverbatim
 
@@ -8837,6 +8918,10 @@ fill
 %%beginbody
 leftbearing :=- 50;
 
-setMarkAnchor(buttonmark,z.mark1);
 
 enddefchar;
+
+% Append the padding glyph so the existing authored glyph codes stay stable.
+beginchar(cgj.span.padding,-1,0,-1,-1);
+%%beginbody
+endchar;
