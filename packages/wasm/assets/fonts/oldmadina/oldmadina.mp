@@ -1,10 +1,9 @@
-%%  
- % This file is part of DigitalKhatt Old Madinah Font which is licensed under the SIL Open Font License, Version 1.1.
- % Go to https://github.com/DigitalKhatt/oldmadinafont/blob/main/LICENSE for full license details.
-%%
+%% Copyright (c) 2023-present DigitalKhatt contributors
+%% SPDX-License-Identifier: OFL-1.1
+%% See LICENSE in this directory for the full license text.
 
 nametable.familyName := "DigitalKhatt Old Madina";
-nametable.copyright := "Copyright (c) 2023-2026 DigitalKhatt contributors";
+nametable.copyright := "Copyright (c) 2023-present DigitalKhatt contributors";
 lineheight := 98;
 penwidth := 98;
 joinvector := ljoinvector := rjoinvector := (16,lineheight);

@@ -14,4 +14,6 @@ This project is sponsored by [@tarteelAI](https://github.com/TarteelAI) [<img sr
 
 ## License
 
-DigitalKhatt’s application code uses the MIT License. The three font projects in `packages/wasm/assets/fonts/` use the SIL Open Font License 1.1. Third-party code carries its own notices. [Application license](LICENSE) · [WebAssembly engine license](packages/wasm/LICENSE)
+DigitalKhatt’s application code uses the MIT License. Third-party code carries its own notices. [Application license](LICENSE) · [WebAssembly engine license](packages/wasm/LICENSE)
+
+The bundled fonts use the SIL Open Font License 1.1. OpenType files carry the full license text in their metadata. [New Madina](packages/wasm/assets/fonts/madina/LICENSE) · [Old Madina](packages/wasm/assets/fonts/oldmadina/LICENSE) · [IndoPak](packages/wasm/assets/fonts/indopak/LICENSE)
