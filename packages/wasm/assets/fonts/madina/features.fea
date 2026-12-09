@@ -3234,14 +3234,8 @@ lookup expa.kashida {
 
 
 
-  #table(sub)
-  #	pass(1)
-  #		lookup t1	behshape.medi heh.medi | lookup t2	behshape.medi heh.fina;
-  #	endpass;
-  #endtable;
 
-  table(sub)
-    pass(1)
+  complex {
       # four characters or more : medial kashida special cases
       [/init/] /[.]medi/ * behshape.medi lookup expa.kashida.left.1	behshape.medi lookup expa.kashida.right.1	/\.medi/ * /[.]fina/ ^;
       [/init/] /[.]medi/ * ain.medi lookup expa.kashida.left.1	[meem.medi] lookup expa.kashida.right.1	/\.medi/ * /[.]fina/ ^;
@@ -3266,8 +3260,7 @@ lookup expa.kashida {
       #two characters or more
       [@initexpa] lookup expa.kashida.left.1 @finaexpa3 lookup expa.kashida.right.0.5 ^;			
       [@initexpa] lookup expa.kashida.left.1  @finaexpa6  lookup expa.kashida.right.1 ^;
-    endpass;
-  endtable;
+  };
   
 
 } expa.kashida;

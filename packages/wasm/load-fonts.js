@@ -1,6 +1,7 @@
 // One Emscripten instance owns its virtual filesystem and the requested layouts.
 // The Angular worker creates its own instance, independent of the drawing thread.
-export async function loadDigitalKhatt(assetRoot, fontNames, onStatus) {
+export async function loadDigitalKhatt(assetRoot, fontNames, onStatus, { complexFormat = 2 } = {}) {
+  if (![1, 2, 3].includes(complexFormat)) throw new RangeError("complexFormat must be 1, 2 or 3");
   const base = new URL(assetRoot, globalThis.location.href);
   const response = await fetch(new URL('runtime.json', base), { cache: 'no-cache' });
   if (!response.ok) throw new Error(`Cannot load the DigitalKhatt runtime manifest (HTTP ${response.status})`);
@@ -40,7 +41,7 @@ export async function loadDigitalKhatt(assetRoot, fontNames, onStatus) {
       const directory = `fonts/${name}/`;
       await Promise.all(font.files.map(file => copyFile(directory + file)));
       try {
-        layouts[name] = new module.OtLayoutMushaf(directory + font.project);
+        layouts[name] = new module.OtLayoutMushaf(directory + font.project, complexFormat);
       } catch (error) {
         const message = typeof error?.excPtr === 'number'
           ? module.getExceptionMessage(error).join(': ') : String(error);
