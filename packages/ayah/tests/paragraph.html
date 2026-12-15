@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Madina paragraph tests</title>
+<style>
+  .scrollable { width: 560px; height: 180px; overflow: auto }
+  .scrollable::-webkit-scrollbar { width: 15px }
+  .scrollable #sample { margin-inline: auto }
+  #sample { padding: 8px 16px; border: 2px solid #ccc; font-size: 22px; line-height: 1.35 }
+  #prefix { display: inline-block; white-space: nowrap; overflow: hidden }
+  dk-ayah { font-size: 32px }
+</style>
+<p id="status">Running…</p>
+<div id="viewport">
+<div id="sample" dir="rtl"><span id="prefix">قال تعالى</span><dk-ayah>إ͏ِنَّ ٱلَّذِينَ كَفَرُوا۟ سَوَا͏ٓءٌ عَلَيْهِمْ ءَا͏ٔ͏َنذَرْتَهُمْ ا͏ٔ͏َمْ لَمْ تُنذِرْهُمْ لَا يُو͏ٔ͏ْمِنُونَ ۝٦</dk-ayah><span id="tail"> هنا</span></div>
+</div>
+<script type="module">
+  import '../main.js';
+  import service from '../renderer.js';
+
+  const status = document.querySelector('#status');
+  const sample = document.querySelector('#sample');
+  const prefix = document.querySelector('#prefix');
+  const tail = document.querySelector('#tail');
+  const component = document.querySelector('dk-ayah');
+  const verse = component.textContent;
+  const rect = element => element.getBoundingClientRect();
+  const canvases = () => [...component.shadowRoot.querySelectorAll('canvas')];
+  const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
+  async function reflow() {
+    await frame();
+    await component.drawText();
+    await frame();
+  }
+  function check(condition, message) {
+    if (!condition) throw new Error(message);
+  }
+  function verify() {
+    const { lines, startsOnNewLine } = component.layout;
+    const size = parseFloat(getComputedStyle(component).fontSize);
+    const width = parseFloat(getComputedStyle(sample).width);
+    const left = rect(sample).left + 18;
+    const right = left + width;
+    const before = rect(prefix);
+    const rtl = sample.dir === 'rtl';
+    const ink = canvases().map(canvas => {
+      const { left, right, top, bottom } = rect(canvas);
+      const style = getComputedStyle(canvas);
+      return { left: left - parseFloat(style.marginLeft), right: right + parseFloat(style.marginRight),
+               top: top - parseFloat(style.marginTop), bottom: bottom + parseFloat(style.marginBottom) };
+    });
+    check(ink.length === lines.length && lines.length, 'One canvas per line');
+    check(lines.map(l => l.text).join(' ') === verse, 'Preserve every letter, mark and CGJ');
+    check(lines.every(l => l.text === verse.slice(l.start, l.end) && !l.text.startsWith('۝')), 'Valid break offsets');
+    check(lines.slice(1).every(l => l.capacity === Math.floor(width * 1000 / size)), 'Full continuation width');
+    const expected = startsOnNewLine ? (rtl ? right : left) : (rtl ? before.left : before.right);
+    check(Math.abs((rtl ? ink[0].right : ink[0].left) - expected) < 0.2, 'Start beside the prefix');
+    check(startsOnNewLine ? ink[0].top >= before.bottom - 1 : ink[0].top < before.bottom, 'First row position');
+    for (const [i, box] of ink.entries()) {
+      const line = lines[i];
+      check(box.left >= left - 0.1 && box.right <= right + 0.1, 'Respect content edges');
+      check(Math.abs(box.right - box.left - Math.min(line.width, line.capacity) * size / 1000) < 0.2, 'Canvas advance');
+      if (i) check(Math.abs(box.top - ink[i - 1].bottom) < 1.1, 'No extra browser wrap');
+    }
+  }
+
+  try {
+    await service.promise;
+
+    // Reproduce the demo's measured prefix independently of the system font.
+    prefix.textContent = 'نقرأ في سورة البقرة';
+    prefix.style.width = '187.4375px';
+    component.style.fontSize = '52px';
+    component.textContent = 'ٱللَّهُ لَا͏ٓ إ͏ِلَٰهَ إ͏ِلَّا هُوَ ٱلْحَيُّ ٱلْقَيُّومُۚ لَا تَا͏ٔ͏ْخُذُهُۥ سِنَةࣱ وَلَا نَوْمࣱۚ';
+    sample.style.width = '622px';
+    await reflow();
+    sample.style.width = '621px';
+    check(rect(canvases()[0]).top < rect(prefix).bottom, 'Keep the first canvas inline before the resize redraw');
+    await reflow();
+    const [first, continuation] = component.layout.lines;
+    const available = 621 - rect(prefix).width;
+    check(first.capacity === Math.floor((available - 1) * 1000 / 52), 'Reserve one CSS pixel beside the prefix');
+    check(continuation.capacity === Math.floor(621 * 1000 / 52), 'Keep the full continuation width');
+    check(rect(canvases()[0]).top < rect(prefix).bottom, 'Keep the first canvas inline at 621 px and 52 px');
+
+    // Two inputs in one render cycle. Distinguish an actual intermediate
+    // bitmap from the measurement probe and the final published plan.
+    async function checkDrag(control, firstInput, secondInput, expectedCapacity) {
+      const displayed = new Set([canvases()[0]]);
+      const changes = new MutationObserver(() => {
+        const canvas = canvases()[0];
+        if (canvas) displayed.add(canvas);
+      });
+      changes.observe(component.shadowRoot, { subtree: true, childList: true });
+      const published = [];
+      const record = event => published.push(event.detail.lines[1].capacity);
+      component.addEventListener('dk-layout', record);
+      firstInput();
+      const drawing = component.drawText();
+      await Promise.resolve();
+      secondInput();
+      check(rect(canvases()[0]).top < rect(prefix).bottom, 'No extra wrap during a ' + control + ' drag');
+      const row = canvases()[0];
+      const start = rect(row).left - parseFloat(getComputedStyle(row).marginLeft);
+      check(Math.abs(start - (rect(sample).left + 18 + 1)) < 0.2, 'Fit the first row while waiting for the worker');
+      await component.drawText();
+      await drawing;
+      changes.disconnect();
+      component.removeEventListener('dk-layout', record);
+      check(displayed.size >= 3, 'Display a ' + control + ' preview before the final worker result');
+      check(published.length === 1 && published[0] === expectedCapacity, 'Publish only the final ' + control);
+    }
+    await checkDrag('width', () => { sample.style.width = '588px'; },
+      () => { sample.style.width = '548px'; }, Math.floor(548 * 1000 / 52));
+    await checkDrag('font size', () => { component.style.fontSize = '44px'; },
+      () => { component.style.fontSize = '37px'; }, Math.floor(548 * 1000 / 37));
+    component.style.fontSize = '52px';
+
+    // Removing the canvases during measurement can hide the scrollbar
+    // and move the centered paragraph by half the gutter width.
+    const viewport = document.querySelector('#viewport');
+    viewport.classList.add('scrollable');
+    sample.style.width = '469px';
+    await reflow();
+    check(viewport.scrollHeight > viewport.clientHeight, 'Exercise a scrolling paragraph');
+    const [narrow, next] = component.layout.lines;
+    check(narrow.capacity === Math.floor((469 - rect(prefix).width - 1) * 1000 / 52),
+      'Exclude the scrollbar shift from the first line at 469 px and 52 px');
+    check(next.capacity === Math.floor(469 * 1000 / 52), 'Keep the full 469 px continuation width');
+    check(rect(canvases()[0]).top < rect(prefix).bottom, 'Keep the first canvas beside the prefix at 469 px');
+    viewport.classList.remove('scrollable');
+
+    component.textContent = verse;
+    for (const direction of ['rtl', 'ltr']) {
+      sample.dir = direction;
+      prefix.textContent = direction === 'rtl' ? 'قال تعالى' : 'He said';
+      prefix.style.width = '';
+      for (const width of [384, 411.25, 589, 633.5, 751, 867.75]) {
+        sample.style.width = width + 'px';
+        for (const size of [23, 31.5, 40]) {
+          component.style.fontSize = size + 'px';
+          await reflow();
+          verify();
+        }
+      }
+      sample.style.width = '589px';
+      for (const width of [203, 390, 549, 580, 588, 589]) {
+        prefix.style.width = width + 'px';
+        await reflow();
+        verify();
+      }
+      check(component.layout.startsOnNewLine, 'No space after the prefix');
+    }
+
+    prefix.style.width = '100px';
+    component.style.fontSize = '32px';
+    component.textContent = 'ٱللَّهُ';
+    await reflow();
+    check(rect(tail).top < rect(canvases()[0]).bottom, 'Following prose stays beside a short final line');
+
+    // Al-Baqarah 2:255. The small jeem above the hamza extends beyond
+    // the normal 1.25 em ascent. Keep the CGJ before the maddah.
+    component.setAttribute('block', '');
+    sample.style.width = '280px';
+    component.textContent = 'وَلَا يُحِيطُونَ بِشَيْءࣲ مِّنْ عِلْمِهِۦٓ إ͏ِلَّا بِمَا شَا͏ٓءَۚ وَسِعَ';
+    await reflow();
+    const [previous, marked] = canvases();
+    check(rect(previous).bottom > rect(marked).top, 'The transparent canvas margins should overlap');
+    const ctx = marked.getContext('2d');
+    const above = Math.floor(-parseFloat(marked.style.marginTop) * devicePixelRatio);
+    const hasInk = (y, height) => ctx.getImageData(0, y, marked.width, height).data
+      .some((value, i) => i % 4 === 3 && value > 0);
+    check(above > 1 && hasInk(1, above - 1), 'Show the top of the waqf above the normal ascent');
+    check(!hasInk(0, 1) && !hasInk(marked.height - 1, 1), 'Leave clearance above and below the ink');
+
+    sample.style.width = '380px';
+    component.textContent = verse;
+    component.setAttribute('justify-last', '');
+    component.setAttribute('tajweed', '');
+    await reflow();
+    const { lines } = component.layout;
+    check(lines.every(l => l.capacity === lines[0].capacity && l.width === l.capacity), 'Full-width block');
+    check(lines.every(l => l.width === l.renderedWidth), 'Planned and rendered advances agree');
+    const original = canvases().map(canvas => canvas.toDataURL());
+    component.setAttribute('highlight-justification', '');
+    await reflow();
+    check(JSON.stringify(component.layout.lines) === JSON.stringify(lines), 'Highlighting preserves the layout');
+    check(lines.some(line => line.applied), 'Exercise letter justification');
+    canvases().forEach((canvas, i) => {
+      const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+      const pink = pixels.some((v, j) => j % 4 === 0 && v === 224 && pixels[j + 1] === 0 &&
+        pixels[j + 2] === 128 && pixels[j + 3] === 255);
+      check(pink === (lines[i].applied > 0), 'Highlight only lines with accepted letter changes');
+    });
+    component.removeAttribute('highlight-justification');
+    await reflow();
+    check(canvases().every((canvas, i) => canvas.toDataURL() === original[i]), 'Restore Tajweed exactly');
+    component.setAttribute('spaces-first', '');
+    await reflow();
+    const spaced = component.layout.lines;
+    check(spaced.every(l => l.extraSpace >= Math.min(l.capacity - l.naturalWidth,
+      (l.text.split(' ').length - 1) * 150)), 'Reserve 150 units per space before stretching glyphs');
+    check(spaced[1].applied < lines[1].applied, 'Fewer glyph changes with spaces first');
+    check(canvases()[1].toDataURL() !== original[1], 'The renderer follows the spacing order');
+    check(spaced.every(l => l.width === l.renderedWidth), 'Spaces-first advances agree');
+    component.removeAttribute('spaces-first');
+    await reflow();
+    check(canvases().every((canvas, i) => canvas.toDataURL() === original[i]), 'Restore letters-first rendering');
+    check(component.layout.policy === 'glyph', 'Glyph policy by default');
+    for (const line of lines) {
+      const words = new Set(line.changes.map(c => c.word));
+      check(words.size === line.applied, 'At most one change per word, including across subwords');
+      check(line.changes.every(c => c.edits.length === (c.kind === 'kashida' ? 2 : 1)),
+        'Keep both endpoints of each join');
+      check(line.cost === line.glyphCost + line.spaceCost + line.stretchCost, 'Costs add up');
+    }
+    if (component.layout.comparisonAvailable) {
+      component.setAttribute('planner', 'cpp');
+      await reflow();
+      const cpp = component.layout.lines;
+      check(cpp.length === lines.length && cpp.every((l, i) =>
+        l.end === lines[i].end && l.renderedWidth === lines[i].renderedWidth &&
+        l.applied === lines[i].applied && Math.abs(l.cost - lines[i].cost) < 1e-8),
+        'C++ and hybrid glyph planners agree');
+      check(canvases().every((canvas, i) => canvas.toDataURL() === original[i]), 'C++ glyph pixels');
+      component.removeAttribute('planner');
+      component.setAttribute('policy', 'experimental');
+      await reflow();
+      const previous = component.layout;
+      check(previous.policy === 'experimental' && previous.lines[1].applied > 0, 'Previous TeX mode');
+      component.setAttribute('spaces-first', '');
+      await reflow();
+      check(component.layout.lines[1].applied === 0, 'Previous TeX fills its second line with spaces');
+      component.removeAttribute('spaces-first');
+      component.removeAttribute('policy');
+      await reflow();
+      check(canvases().every((canvas, i) => canvas.toDataURL() === original[i]), 'Restore glyph policy exactly');
+    }
+    component.textContent = ' ';
+    await reflow();
+    check(!canvases().length, 'Clear previous drawings for empty content');
+    component.textContent = verse;
+    await reflow();
+    document.body.style.margin = '0';
+    sample.style.cssText = 'border: 0; padding: 0; width: 100%';
+    await reflow();
+    check(document.documentElement.scrollWidth === document.documentElement.clientWidth, 'No scroll at the viewport edge');
+    status.textContent = 'Passed the 469 px scrollbar and 621 px resize tests, width and font size drags, 48 inline configurations, waqf clearance, block layout, justification highlighting, Tajweed, policy switching and content updates.';
+  } catch (error) {
+    status.textContent = 'Failed — ' + error.message;
+    throw error;
+  }
+</script>
+</html>

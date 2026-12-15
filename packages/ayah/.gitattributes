@@ -1,0 +1,2 @@
+# The runtime manifest addresses each packed source by byte length.
+assets/dkayahwasm.data binary

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DigitalKhatt · Madina line breaking</title>
+  <script type="module" src="demo.js"></script>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; background: #f5f4ee; color: #213832; font: 15px/1.5 system-ui, sans-serif; --green: #056858; --line: #dbded4 }
+    main { max-width: 1080px; margin: auto; padding: 40px 28px; --dk-justification-color: #e00080 }
+    header, form, footer, .switch, label { display: flex; align-items: center; flex-wrap: wrap; gap: 12px }
+    header { justify-content: space-between; margin-bottom: 20px }
+    small { color: var(--green); font-size: 11px; text-transform: uppercase; letter-spacing: .16em; font-weight: 700 }
+    h1 { font: 400 clamp(28px, 4vw, 42px)/1.25 Georgia, serif; margin: 4px 0 }
+    .switch { gap: 3px; background: #e7e9df; border-radius: 10px; padding: 4px }
+    button { font: inherit; font-weight: 500; border: 0; border-radius: 7px; cursor: pointer; color: inherit; background: transparent; padding: 7px 20px }
+    button[aria-pressed=true] { background: #fff; color: var(--green); box-shadow: 0 1px 4px #23382e20 }
+    article { background: #fffefa; border: 1px solid var(--line); border-radius: 14px }
+    form, footer { padding: 16px 24px; font-size: 14px; column-gap: 24px }
+    form { border-bottom: 1px solid var(--line); justify-content: space-between; column-gap: 14px }
+    label { cursor: pointer; gap: 7px }
+    .highlight, .highlight input { color: var(--dk-justification-color); accent-color: currentColor }
+    input { accent-color: var(--green); margin: 0; cursor: pointer }
+    input[type=range] { width: clamp(86px, 10vw, 108px) }
+    output { font-variant-numeric: tabular-nums; color: var(--green); min-width: 44px }
+    section { padding: 32px 38px }
+    .paragraph { color: #8b5928; font: 26px/1.6 "Geeza Pro", serif; width: min(100%, 840px); margin: auto }
+    dk-ayah { color: #152f29; font-size: 36px }
+    .block span { display: none }
+    footer { border-top: 1px solid var(--line); background: #f8faf5; border-radius: 0 0 14px 14px; color: #48625b; font-variant-numeric: tabular-nums }
+    footer strong { font-weight: 600; color: var(--green) }
+    [hidden] { display: none }
+    .example + .example { border-top: 1px solid var(--line) }
+    .example h2 { color: var(--green); margin: 18px 24px 0; font-size: 14px; font-weight: 600 }
+    article:not(:has(.example + .example)) h2 { display: none }
+    .example section { padding-top: 20px; padding-bottom: 20px }
+    details { padding: 12px 24px; font-size: 14px; color: #3e5c54 }
+    summary { cursor: pointer; color: var(--green); font-weight: 500 }
+    details label { margin: 10px 0 }
+    .record { padding: 12px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums }
+    .record:last-child { border-bottom: none }
+    .record code { font-size: 12px; color: #713349; overflow-wrap: anywhere }
+    .record bdi { font-size: 20px; margin-inline: 6px }
+    .note { color: #586d65; font-size: 14px; margin-top: 16px }
+    @media (max-width: 1079px) {
+      label:has(input[type=range]) { flex-basis: 48% }
+      input[type=range] { flex: 1 }
+    }
+    @media (max-width: 660px) {
+      main { padding: 20px 12px }
+      section { padding: 18px 16px }
+      .paragraph { font-size: 20px }
+      form, footer { padding: 12px; gap: 10px 14px; font-size: 13px }
+      label:has(input[type=range]) { flex-basis: 100% }
+      #policies { width: 100%; gap: 1px }
+      #policies button { flex: 1; padding: 8px 3px; font-size: 13px }
+      label:has(input[type=checkbox]) { flex-basis: calc(50% - 7px); flex-wrap: nowrap }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div><small>DigitalKhatt &nbsp; / &nbsp; Madina</small><h1>Ayah line breaking</h1></div>
+      <div class="switch" hidden id="policies" role="group" aria-label="Policy">
+        <button id="glyph" aria-pressed="true">Glyph policy</button>
+        <button id="experimental" aria-pressed="false">Previous TeX</button>
+        <button id="compare" aria-pressed="false">Compare</button>
+      </div>
+      <div class="switch" role="group" aria-label="Display mode">
+        <button id="inline" aria-pressed="true">Inline</button>
+        <button id="block" aria-pressed="false">Block</button>
+      </div>
+    </header>
+    <article>
+      <form>
+        <label>Width <input id="width" type="range" min="220" max="940" value="840"><output id="measure"></output></label>
+        <label>Font size <input id="size" type="range" min="20" max="52" value="36"><output id="em"></output></label>
+        <label><input id="justify" type="checkbox"> Justify last line</label>
+        <label title="Widen word spaces before trying kashidas and alternate letters">
+          <input id="spaces-first" type="checkbox"> Widen spaces first
+        </label>
+        <label><input id="tajweed" type="checkbox"> Tajweed</label>
+        <label class="highlight" title="Show alternate letters and both sides of stretched joins in pink">
+          <input id="highlight" type="checkbox"> Highlight kashidas
+        </label>
+      </form>
+      <div class="example" id="current">
+      <h2>Glyph policy · one change per word</h2>
+      <section>
+        <p dir="rtl" lang="ar" id="paragraph" class="paragraph"><span>نقرأ في سورة البقرة </span><dk-ayah>ٱللَّهُ لَا͏ٓ إ͏ِلَٰهَ إ͏ِلَّا هُوَ ٱلْحَيُّ ٱلْقَيُّومُۚ لَا تَا͏ٔ͏ْخُذُهُۥ سِنَةࣱ وَلَا نَوْمࣱۚ لَّهُۥ مَا فِي ٱلسَّمَٰوَٰتِ وَمَا فِي ٱلْا͏ٔ͏َرْضِۗ مَن ذَا ٱلَّذِي يَشْفَعُ عِندَهُۥٓ إ͏ِلَّا بِإ͏ِذْنِهِۦۚ يَعْلَمُ مَا بَيْنَ ا͏ٔ͏َيْدِيهِمْ وَمَا خَلْفَهُمْۖ وَلَا يُحِيطُونَ بِشَيْءࣲ مِّنْ عِلْمِهِۦٓ إ͏ِلَّا بِمَا شَا͏ٓءَۚ وَسِعَ كُرْسِيُّهُ ٱلسَّمَٰوَٰتِ وَٱلْا͏ٔ͏َرْضَۖ وَلَا يَـٔ͏ُودُهُۥ حِفْظُهُمَاۚ وَهُوَ ٱلْعَلِيُّ ٱلْعَظِيمُ ۝٢٥٥</dk-ayah><span> وهي آية الكرسي.</span></p>
+      </section>
+      <footer id="stats" aria-live="polite">Loading Madina…</footer>
+      <details>
+        <summary>Inspect line costs and selected glyphs</summary>
+        <label hidden><input type="checkbox" id="cpp"> Use the C++ reference planner</label>
+        <div id="breakdown"></div>
+      </details>
+      </div>
+    </article>
+    <p class="note">Al-Baqarah 2:255 · The text in brown is ordinary HTML. Compare shows both policies at the same width and size. Each policy uses its own cost scale.</p>
+  </main>
+</body>
+</html>

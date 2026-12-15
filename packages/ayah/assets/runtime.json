@@ -1,0 +1,66 @@
+{
+  "shared": [],
+  "fonts": {
+    "madina": {
+      "project": "madina.mp",
+      "module": "libmadina.wasm",
+      "url": "fonts/madina/libmadina.wasm",
+      "files": []
+    }
+  },
+  "loader": "dkayahwasm.js",
+  "pack": {
+    "url": "dkayahwasm.data",
+    "files": [
+      [
+        "mfplain.mp",
+        19308
+      ],
+      [
+        "mpost.mp",
+        4212
+      ],
+      [
+        "vmf.mp",
+        37946
+      ],
+      [
+        "fonts/madina/madina.mp",
+        2325
+      ],
+      [
+        "fonts/madina/features.fea",
+        108793
+      ],
+      [
+        "fonts/madina/parameters.json",
+        113013
+      ],
+      [
+        "fonts/madina/font-project.json",
+        17093
+      ],
+      [
+        "fonts/madina/rehwaw-clearance.fea",
+        69649
+      ],
+      [
+        "fonts/madina/rehwawmarks.fea",
+        2720
+      ],
+      [
+        "fonts/madina/glyphs.mp",
+        267778
+      ],
+      [
+        "fonts/madina/glyphs-general.mp",
+        14381
+      ],
+      [
+        "fonts/madina/glyphs-tracing.mp",
+        304
+      ]
+    ]
+  },
+  "version": "8060f3cd82a7fb89"
+}

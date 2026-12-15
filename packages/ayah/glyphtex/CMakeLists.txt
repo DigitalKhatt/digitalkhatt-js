@@ -1,0 +1,15 @@
+cmake_minimum_required(VERSION 3.20)
+project(glyphtex LANGUAGES CXX)
+
+add_library(glyphtex STATIC src/fit.cpp src/paragraph.cpp)
+target_include_directories(glyphtex PUBLIC include)
+target_compile_features(glyphtex PUBLIC cxx_std_20)
+
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+  include(CTest)
+  if(BUILD_TESTING)
+    add_executable(glyphtex_test tests/planner.cpp)
+    target_link_libraries(glyphtex_test PRIVATE glyphtex)
+    add_test(NAME glyphtex_test COMMAND glyphtex_test)
+  endif()
+endif()

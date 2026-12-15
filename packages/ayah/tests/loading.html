@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Madina loading tests</title>
+<p id="status">Running…</p>
+<div id="sample" dir="rtl" style="font-size:32px"></div>
+<script type="module">
+  import '../main.js';
+
+  const status = document.querySelector('#status');
+  const sample = document.querySelector('#sample');
+  const root = new URL('../assets/', import.meta.url).href;
+  let workers = 0;
+  let workerResources = [];
+  const resources = () => [...performance.getEntriesByType('resource').map(e => e.name), ...workerResources]
+    .filter(name => name.startsWith(root));
+  if (window.Worker && window.OffscreenCanvas) {
+    window.Worker = class extends Worker {
+      constructor(url, options) {
+        check(url.href === new URL('../ayah.worker.js', import.meta.url).href, 'Start the text worker');
+        super(new URL('./observed-worker.js', import.meta.url), options);
+        workers++;
+        this.addEventListener('message', event => {
+          if (!event.data.resources) return;
+          event.stopImmediatePropagation();
+          workerResources = event.data.resources;
+        }, true);
+      }
+    };
+  }
+  const rendered = element => new Promise(resolve =>
+    element.addEventListener('dk-layout', resolve, { once: true }));
+  function check(condition, message) {
+    if (!condition) throw new Error(message);
+  }
+
+  try {
+    const elements = ['ٱللَّهُ', 'ٱلْحَيُّ'].map(text => {
+      const element = document.createElement('dk-ayah');
+      element.textContent = text;
+      return element;
+    });
+    const ready = elements.map(rendered);
+    check(!workers && !resources().length, 'Detached elements must not start a worker or load assets');
+    sample.append(...elements);
+    await Promise.all(ready);
+    const [first, second] = elements;
+    check(first.renderer && first.renderer === second.renderer,
+      'Concurrent elements must share one engine');
+    const count = resources().length;
+    if (window.Worker && window.OffscreenCanvas) {
+      check(workers === 1 && first.renderer.mode === 'worker', 'Use one dedicated worker');
+    }
+    check(elements.every(e => e.layout.lines[0].text === e.textContent), 'Route each render to its own element');
+    const files = resources().map(name => new URL(name).pathname.slice(new URL(root).pathname.length));
+    const expected = ['runtime.json', 'dkayahwasm.js', 'dkayahwasm.wasm',
+      'dkayahwasm.data', 'fonts/madina/libmadina.wasm'];
+    check(files.sort().join() === expected.sort().join(), 'Expected one request per asset');
+    first.remove();
+    const again = rendered(first);
+    sample.append(first);
+    await again;
+    check(first.renderer === second.renderer && resources().length === count,
+      'Reconnecting must reuse the initialized engine');
+    if (first.renderer.mode === 'worker') {
+      // Let the first message leave, then change both content and size before
+      // its reply. A stale bitmap must never replace the current paragraph.
+      const updates = [];
+      first.addEventListener('dk-layout', e => updates.push(e.detail.lines[0].text));
+      first.textContent = 'ٱلْحَيُّ';
+      const pending = first.drawText();
+      await Promise.resolve();
+      first.style.fontSize = '38px';
+      first.textContent = 'ٱلْقَيُّومُۚ';
+      await first.drawText();
+      await pending;
+      check(updates.length === 1 && updates[0] === first.textContent, 'Discard stale worker output');
+
+      first.textContent = 'ٱللَّهُ';
+      const detached = first.drawText();
+      await Promise.resolve();
+      first.remove();
+      await detached;
+      check(updates.length === 1, 'Discard a reply after disconnection');
+    }
+    status.textContent = 'Passed lazy loading, five runtime requests, sharing, reconnection and updates (' +
+      first.renderer.mode + ').';
+  } catch (error) {
+    status.textContent = 'Failed — ' + error.message;
+    throw error;
+  }
+</script>
+</html>
