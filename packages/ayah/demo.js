@@ -8,7 +8,7 @@ const cpp = byId('cpp');
 cpp.onchange = () => current.querySelector('dk-ayah').setAttribute('planner', cpp.checked ? 'cpp' : 'hybrid');
 const previous = current.cloneNode(true);
 previous.id = 'previous';
-previous.querySelector('h2').textContent = 'Previous TeX · Experimental';
+previous.querySelector('h2').textContent = byId('experimental').textContent;
 previous.querySelector('details').remove();
 previous.querySelector('p').removeAttribute('id');
 previous.querySelector('footer').removeAttribute('id');
@@ -97,6 +97,13 @@ for (const panel of examples) {
     }
   });
 }
+// The first layout reports whether the loaded WASM build includes the comparison policy.
+if (new URLSearchParams(location.search).get('policy') === 'experimental') {
+  current.querySelector('dk-ayah').addEventListener('dk-layout', ({ detail }) => {
+    if (detail.comparisonAvailable) byId('experimental').click();
+  }, { once: true });
+}
+
 document.querySelector('form').oninput = event => {
   if (event.target === width) preferredWidth = width.valueAsNumber;
   update();

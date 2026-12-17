@@ -17,14 +17,14 @@ colors the selected alternate or both halves of a join. Open **Inspect line cost
 and selected glyphs** to see the substitutions, axis increments, measured
 advances and costs. In comparison builds, **Use the C++ reference planner**
 switches the glyph panel between two implementations of the same policy.
-The previous Experimental policy uses a different cost scale.
+The **Feature-based** policy uses a different cost scale. Add `?policy=experimental` to the demo URL to open it with this policy selected in a comparison build.
 
 | Attribute | Behavior |
 |---|---|
 | `policy="glyph"` | Default. Match the current Madina glyphs and choose at most one new action per word. |
 | `planner="hybrid"` | Default glyph planner. JavaScript chooses edits and breaks. C++ measures batches and draws the result. |
 | `planner="cpp"` | Reference C++ implementation of the glyph policy. Requires the comparison build. |
-| `policy="experimental"` | Previous character-based TeX prototype for comparison. It can apply several actions to one word. |
+| `policy="experimental"` | **Feature-based** combines Knuth–Plass line breaking with per-character OpenType features. It can make several changes in one word. |
 | `block` | Use the full content width for every line. Inline mode reserves space for preceding prose on the first row. |
 | `justify-last` | Fit the final line too. Otherwise following prose can continue beside it. |
 | `spaces-first` | Reserve up to 150 extra font units per gap before considering glyph changes. |
