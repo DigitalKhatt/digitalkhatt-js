@@ -4,6 +4,7 @@
 #include <array>
 #include <compare>
 #include <map>
+#include <limits>
 #include <memory>
 #include <span>
 #include <string>
@@ -20,12 +21,15 @@ struct Rule {
   std::vector<double> steps;
   double ratio = 1;
   std::array<double, 3> cost{}; // opening, linear, quadratic
+  bool shrink = false;
 };
 
 struct Policy {
   double nuqta = 0, spaceAllowance = 0, spaceWeight = 0, stretchWeight = 0;
   double sameSubword = 0, otherSubword = 0;
   std::vector<Rule> rules;
+  double maxExtraSpace = std::numeric_limits<double>::max();
+  double maxShrink = 0;
 };
 
 struct Base {
@@ -66,7 +70,7 @@ struct Line {
   double stretchCost = 0, glyphCost = 0, spaceCost = 0;
   bool fallback = false;
   std::vector<Choice> changes;
-  double cost() const { return stretchCost + glyphCost + spaceCost; }
+  double cost() const { return glyphCost + spaceCost + stretchCost; }
 };
 
 struct Paragraph {

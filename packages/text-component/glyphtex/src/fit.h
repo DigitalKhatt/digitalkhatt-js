@@ -6,7 +6,8 @@
 namespace glyphtex {
 using Choices = std::vector<Choice>;
 void validate(const Policy&);
-Choices opportunities(const Policy&, std::span<const Base>, Shaper&, std::u16string_view window, int natural);
+Choices opportunities(const Policy&, std::span<const Base>, Shaper&, std::u16string_view window,
+                      int natural, bool shrink = false);
 
 struct Fit {
   Choices changes;

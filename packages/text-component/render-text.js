@@ -8,7 +8,7 @@ export function renderText({ shaper, hybrid, glyphPolicy }, options, createCanva
   let plan;
   // The renderer calls each factory after shaping, when positioned marks
   // (including the waqf) have their final ink bounds.
-  const contextFor = (width, scale, index = 0) => (ascent, descent, measuredWidth) => {
+  const contextFor = (width, scale, index = 0, scaleX = 1) => (ascent, descent, measuredWidth) => {
     // Round the advance down to a CSS subpixel to avoid wrapping a full row.
     const advance = Math.floor((width || measuredWidth * scale) * 64) / 64;
     const pixels = Math.ceil(advance * dpr) + 2 * pad;
@@ -24,11 +24,13 @@ export function renderText({ shaper, hybrid, glyphPolicy }, options, createCanva
     ctx.scale(cssWidth ? pixels / cssWidth : dpr, dpr);
     ctx.translate(advance + pad / dpr, baseline);
     ctx.fillStyle = color;
-    ctx.scale(scale, scale);
+    ctx.scale(scale * scaleX, scale);
     lines.push({ canvas, advance, cssWidth, baseline, extraAbove, extraBelow });
     return ctx;
   };
 
+  if (options.singleLine && (policy === 'experimental' || options.planner === 'cpp'))
+    throw new Error('single-line requires the default glyph planner');
   if (policy === 'experimental') {
     if (!shaper.previous) throw new Error('Build with DKAYAH_COMPARE to use the previous policy');
     plan = shaper.previous(text, firstWidth, lineWidth, options);
@@ -41,6 +43,10 @@ export function renderText({ shaper, hybrid, glyphPolicy }, options, createCanva
   plan.policy = policy;
   plan.comparisonAvailable = typeof shaper.previous === 'function';
   const contexts = plan.lines.map((line, i) => {
+    if (line.scaleX !== undefined) {
+      const scale = size / unitsPerEm;
+      return contextFor(line.capacity * scale, scale, i, line.scaleX);
+    }
     const scale = size / unitsPerEm * Math.min(1, line.capacity / (line.width || 1));
     return contextFor(line.width * scale, scale, i);
   });

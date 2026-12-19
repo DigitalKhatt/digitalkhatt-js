@@ -73,10 +73,10 @@ function showChanges(lines) {
       const names = document.createElement('code');
       names.textContent = change.edits.map(g => {
         const glyph = g.from === g.to ? g.from : g.from + ' → ' + g.to;
-        const axes = [g.left && 'left +' + g.left, g.right && 'right +' + g.right].filter(Boolean);
+        const axes = [g.left && 'left ' + g.left, g.right && 'right ' + g.right].filter(Boolean);
         return axes.length ? glyph + ' (' + axes.join(', ') + ')' : glyph;
       }).join(' + ');
-      row.append(document.createElement('br'), word, names, ' · ' + change.rule + ' · +' +
+      row.append(document.createElement('br'), word, names, ' · ' + change.rule + ' · ' +
         change.gain + ' units · cost ' + change.cost.toFixed(2));
     }
     return row;

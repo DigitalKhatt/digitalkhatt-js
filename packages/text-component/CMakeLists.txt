@@ -4,7 +4,11 @@ set_target_properties(glyphtex PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_compile_options(glyphtex PRIVATE -fexceptions)
 # Compile the Madina factory into this module. The shared Mushaf target
 # continues to build madina_font as a dynamically loaded side module.
-set(madina_dir "${CMAKE_SOURCE_DIR}/madinafont")
+set(DKAYAH_FONT_PROJECT "${CMAKE_SOURCE_DIR}/madinafont/madina.mp" CACHE FILEPATH "Madina project for dk-text")
+get_filename_component(madina_dir "${DKAYAH_FONT_PROJECT}" DIRECTORY)
+if(NOT EXISTS "${madina_dir}/madina.cpp")
+  set(madina_dir "${CMAKE_SOURCE_DIR}/madinafont")
+endif()
 add_executable(dkayahwasm shaper.cpp "${madina_dir}/madina.cpp" "${madina_dir}/shared.cpp")
 target_compile_options(dkayahwasm PRIVATE -fexceptions)
 target_compile_definitions(dkayahwasm PRIVATE HB_NO_PRAGMA_GCC_DIAGNOSTIC_ERROR COMPILING_DLL)
@@ -14,7 +18,6 @@ target_link_options(dkayahwasm PRIVATE --bind -sDISABLE_EXCEPTION_CATCHING=0
   -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=1048576 "-sEXPORTED_RUNTIME_METHODS=FS,getExceptionMessage"
   -sMODULARIZE=1 -sEXPORT_ES6=1 -sENVIRONMENT=web,worker $<$<CONFIG:Debug>:-g>)
 
-set(DKAYAH_FONT_PROJECT "${CMAKE_SOURCE_DIR}/madinafont/madina.mp" CACHE FILEPATH "Madina project for dk-text")
 get_target_property(resources digitalkhatt::otlayout DIGITALKHATT_RESOURCE_DIR)
 if(DKAYAH_STANDALONE)
   find_program(DKAYAH_TERSER terser HINTS "${EMSCRIPTEN_ROOT_PATH}/node_modules/.bin"

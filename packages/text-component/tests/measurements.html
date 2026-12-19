@@ -23,6 +23,29 @@
     engine = await load();
     const { shaper, glyphPolicy } = engine;
     let trials = 0;
+    // Check both axes with the actual plugin, including the design limits.
+    const word = 'مَا';
+    const original = shaper.advance(word, []);
+    for (const [index, base] of shaper.bases(word).entries()) {
+      for (const step of [-0.625, -0.5, -0.25, -0.125, 0, 0.25, 1, 10, 20, 20.125]) {
+        const value = shaper.advance(word, [{ from: base.name, to: base.name, cluster: base.cluster,
+          left: index ? 0 : step, right: index ? step : 0 }]);
+        const allowed = step >= -0.5 && step <= 20;
+        if (allowed ? Math.abs(value - original - step * 123.2) > 1 : value !== -1)
+          throw new Error('Unexpected width at ' + base.name + ' step ' + step);
+      }
+    }
+    const options = { text: 'مَا مَا', justifyLast: false, spacesFirst: false };
+    const capacity = shaper.advance(options.text, []) - 19;
+    const result = engine.hybrid({ ...options, firstWidth: capacity, lineWidth: capacity + 200 });
+    if (result.lines.length !== 1 || result.lines[0].changes[0]?.kind !== 'shrink')
+      throw new Error('Missing inline contraction');
+    if (shaper.plan) {
+      const cpp = shaper.plan(options.text, capacity, capacity + 200, options, glyphPolicy);
+      if (cpp.lines.length !== 1 || cpp.lines[0].changes[0]?.kind !== 'shrink' ||
+          cpp.lines[0].extraSpace !== result.lines[0].extraSpace || Math.abs(cpp.cost - result.cost) > 1e-8)
+        throw new Error('C++ and hybrid contractions disagree');
+    }
     for (const text of samples) {
       const ends = [...text.matchAll(/[^ ]+/g)].map(m => m.index + m[0].length);
       const widths = ends.map(end => shaper.advance(text.slice(0, end), []));
@@ -34,14 +57,16 @@
       const bases = shaper.bases(text);
       for (const [i, end] of ends.entries()) {
         const start = i ? ends[i - 1] + 1 : 0;
-        opportunities(bases.filter(b => b.cluster >= start && b.cluster < end), glyphPolicy, sites => {
+        const measure = sites => {
           const actual = shaper.trialWidths(text, sites);
           const expected = sites.flatMap(({ steps, edits }) => steps.map(step =>
             shaper.advance(text, edits.map(e => ({ ...e, left: step * e.left, right: step * e.right })))));
           equal(actual, expected, 'Glyph trial');
           trials += actual.length;
-          return actual.map(width => width - widths.at(-1));
-        });
+          return actual.map(width => width < 0 ? null : width - widths.at(-1));
+        };
+        const wordBases = bases.filter(b => b.cluster >= start && b.cluster < end);
+        for (const shrink of [false, true]) opportunities(wordBases, glyphPolicy, measure, shrink);
       }
     }
     if (!trials) throw new Error('No sites measured');

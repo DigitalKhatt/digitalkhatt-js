@@ -40,3 +40,17 @@ Run `ng e2e` to execute the end-to-end tests via [Protractor](http://www.protrac
 ## Further help
 
 To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI README](https://github.com/angular/angular-cli/blob/master/README.md).
+
+## Source font loading
+
+The Angular app uses the `digitalkhattwasm` bundle in `packages/wasm/assets/`. To rebuild it from the sibling engine and font checkouts, run `cmake --preset emscripten` and `cmake --build --preset release-emscripten` in the DigitalKhatt workspace.
+
+The [New Madina text reader](http://localhost:4200/text/newmadina) uses `<dk-text>` and shares the controls of the [WASM reader](http://localhost:4200/wasm/newmadina). Use **Switch Mushaf** to compare the two on the same page.
+
+**Format → Keep original lines** is on by default. Each line is justified to its assigned width, including the shorter lines on the [opening](http://localhost:4200/text/newmadina?page=1) and [closing](http://localhost:4200/text/newmadina?page=604) pages. Turn it off to [reflow the text](http://localhost:4200/text/newmadina?page=3&lines=reflow) within each page. Headings and separate basmalas remain centered. **Highlight adjustments** shows the letters changed by the glyph policy.
+
+When loading source fonts, the optional fourth argument to `loadDigitalKhatt`
+selects the encoding of each GSUB `complex` block. For example,
+`loadDigitalKhatt(assetRoot, ["madina"], onStatus, { complexFormat: 3 })`
+uses the multi-pass TDFA with backlinks. Format 2 (registers) is the default.
+Format 1 selects the OpenType draft for rules the compiler can encode.

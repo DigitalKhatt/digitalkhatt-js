@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Madina inline width sweep</title>
+<style>
+  #row { font-size: 26px; margin: auto }
+  #prefix { display: inline-block; white-space: nowrap; width: 187.4375px }
+  dk-text { font-size: 52px }
+</style>
+<p id="status">Running…</p>
+<div id="row" dir="rtl"><span id="prefix">نقرأ في سورة البقرة</span><dk-text></dk-text></div>
+<script type="module">
+  import '../main.js';
+  import { madina } from '../madina-policy.js';
+  const status = document.querySelector('#status');
+  const row = document.querySelector('#row');
+  const prefix = document.querySelector('#prefix');
+  const ayah = document.querySelector('dk-text');
+  try {
+    const html = await (await fetch('../index.html')).text();
+    ayah.textContent = new DOMParser().parseFromString(html, 'text/html').querySelector('#paragraph dk-text').textContent;
+    let total = 0, narrow = 0;
+    for (let width = 220; width <= 940; ++width) {
+      row.style.width = width + 'px';
+      await ayah.drawText();
+      const { lines, startsOnNewLine } = ayah.layout;
+      const first = ayah.shadowRoot.querySelector('canvas');
+      if (!startsOnNewLine && first.getBoundingClientRect().top >= prefix.getBoundingClientRect().bottom)
+        throw new Error('Browser wrapped the first canvas at ' + width);
+      if ([469, 610, 621].includes(width) && (startsOnNewLine || lines[0].width !== lines[0].capacity))
+        throw new Error('Incomplete first row at ' + width);
+      if (lines.map(l => l.text).join(' ') !== ayah.textContent) throw new Error('Lost text at ' + width);
+      for (const line of lines) {
+        ++total;
+        const spaces = line.text.split(' ').length - 1;
+        if (line.renderedWidth !== line.width || line.extraSpace < 0 ||
+            line.extraSpace > madina.maxExtraSpace * spaces)
+          throw new Error('Incorrect advance or spacing at ' + width + ' on ' + line.text);
+        if (line.changes.some(c => c.kind === 'shrink')) {
+          ++narrow;
+          if (line.width > line.capacity || line.naturalWidth <= line.capacity ||
+              line.changes.some(c => c.gain >= 0 || c.cost < 0)) throw new Error('Invalid contraction at ' + width);
+        }
+      }
+    }
+    if (!narrow) throw new Error('No contractions exercised');
+    status.textContent = 'Passed all 721 widths at 52 px, ' + total + ' lines including ' + narrow + ' contracted lines.';
+  } catch (error) {
+    status.textContent = 'Failed ' + error.message;
+    throw error;
+  }
+</script>
+</html>

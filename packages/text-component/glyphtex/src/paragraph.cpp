@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 #include "fit.h"
 #include <algorithm>
+#include <cmath>
 #include <deque>
 #include <limits>
 #include <stdexcept>
@@ -50,12 +51,18 @@ struct Planner::Impl {
   Policy policy;
   Cache<std::u16string, int, 2048> widths;
   using Trial = std::pair<std::u16string, std::vector<Edit>>;
-  Cache<Trial, int, 2048> positioned;
+  Cache<Trial, int, 512> positioned;
   using Window = std::pair<std::u16string, std::vector<Base>>;
-  Cache<Window, Choices, 1024> wordChoices;
-  Cache<std::u16string, std::vector<Choices>, 512> candidates;
+  Cache<std::pair<bool, Window>, Choices, 1024> wordChoices;
+  Cache<std::pair<bool, std::u16string>, std::vector<Choices>, 128> candidates;
 
-  Impl(Shaper& s, Policy p) : shaper(s), policy(std::move(p)) { validate(policy); }
+  Impl(Shaper& s, Policy p) : shaper(s), policy(std::move(p)) {
+    validate(policy);
+    if (std::none_of(policy.rules.begin(), policy.rules.end(), [](const auto& rule) { return rule.shrink; }))
+      policy.maxShrink = 0;
+  }
+
+  double limit(int capacity) const { return capacity + std::floor(capacity * policy.maxShrink); }
 
   int natural(std::u16string_view text) {
     return widths.get(text, [&] {
@@ -65,7 +72,7 @@ struct Planner::Impl {
     });
   }
 
-  std::vector<Choices> inspect(std::u16string_view text) {
+  std::vector<Choices> inspect(std::u16string_view text, bool shrink) {
     // Resolve contextual names on this exact line, then measure trials with
     // the adjacent words for cross-word substitutions and positioning.
     const auto bases = shaper.inspect(text);
@@ -82,8 +89,8 @@ struct Planner::Impl {
         window.second.push_back(base);
         window.second.back().cluster -= origin;
       }
-      result[i] = wordChoices.get(window, [&] {
-        return opportunities(policy, window.second, shaper, window.first, natural(window.first));
+      result[i] = wordChoices.get(std::pair{shrink, window}, [&] {
+        return opportunities(policy, window.second, shaper, window.first, natural(window.first), shrink);
       });
       for (auto& choice : result[i]) {
         choice.word = i;
@@ -96,9 +103,12 @@ struct Planner::Impl {
   bool fit(Line& line, std::u16string_view text, bool spacesFirst) {
     const int gap = line.capacity - line.naturalWidth;
     const int spaces = std::count(text.begin(), text.end(), u' ');
-    const double reserve = spacesFirst ? policy.spaceAllowance * spaces : 0;
+    const bool shrink = gap < 0;
+    const double reserve = spacesFirst && !shrink
+      ? std::min(policy.spaceAllowance, policy.maxExtraSpace) * spaces : 0;
     std::span<const Choices> words;
-    if (gap > reserve) words = candidates.get(text, [&] { return inspect(text); });
+    if (shrink || gap > reserve)
+      words = candidates.get(std::pair{shrink, std::u16string(text)}, [&] { return inspect(text, shrink); });
     auto result = fitWords(words, gap, spaces, policy, spacesFirst);
     if (!result) return false;
 
@@ -114,13 +124,14 @@ struct Planner::Impl {
       actual = positioned.get(trial, [&] { return shaper.width(text, trial.second); });
     }
     if (actual != line.naturalWidth + result->gain) {
-      if (!spaces) return false;
-      if (actual <= line.naturalWidth || actual > line.capacity - reserve) {
+      if (shrink && (actual < 0 || actual >= line.naturalWidth || actual > line.capacity)) return false;
+      if (!shrink && (actual <= line.naturalWidth || actual > line.capacity - reserve)) {
         actual = line.naturalWidth;
         result->changes.clear();
         result->glyphCost = 0;
       }
       result->spaceCost = spacingCost(line.capacity - actual, spaces, policy);
+      if (!std::isfinite(result->spaceCost)) return false;
     }
     line.width = line.capacity;
     line.extraSpace = line.capacity - actual;
@@ -143,8 +154,14 @@ Paragraph Planner::plan(std::u16string_view text, int firstWidth, int lineWidth,
   Paragraph plan;
   if (!n) return plan;
   const auto& policy = impl->policy;
-  plan.startsOnNewLine = firstWidth < lineWidth &&
-      impl->natural(text.substr(groups[0].start, groups[0].end - groups[0].start)) > firstWidth;
+  if (firstWidth < lineWidth) {
+    const auto first = text.substr(groups[0].start, groups[0].end - groups[0].start);
+    Line probe;
+    probe.capacity = firstWidth;
+    probe.naturalWidth = impl->natural(first);
+    plan.startsOnNewLine = probe.naturalWidth > impl->limit(firstWidth) ||
+      (probe.naturalWidth > firstWidth && !impl->fit(probe, first, spacesFirst));
+  }
 
   // Knuth–Plass with additive costs. Only the initial line can have a
   // different measure, so one best continuation per legal break suffices.
@@ -160,13 +177,14 @@ Paragraph Planner::plan(std::u16string_view text, int firstWidth, int lineWidth,
   best[n].fallbacks = 0;
   for (size_t i = n; i-- > 0;) {
     const int capacity = i == 0 && !plan.startsOnNewLine ? firstWidth : lineWidth;
+    const auto maximum = impl->limit(capacity);
     const size_t start = groups[i].start;
     std::vector<int> widths;
     for (size_t j = i; j < n; ++j) {
       const int width = impl->natural(text.substr(start, groups[j].end - start));
-      if (width > capacity && j > i) break;
+      if (width > maximum && j > i) break;
       widths.push_back(width);
-      if (width > capacity) break;
+      if (width > maximum) break;
     }
     // Fullest candidates first. Skip fitting when the stretch penalty
     // alone rules out an improvement over the current continuation.
@@ -175,7 +193,7 @@ Paragraph Planner::plan(std::u16string_view text, int firstWidth, int lineWidth,
       const size_t next = i + k + 1;
       const auto& tail = best[next];
       const int gap = capacity - widths[k];
-      const bool justify = gap > 0 && (next != n || justifyLast);
+      const bool justify = gap < 0 ? widths[k] <= maximum : gap > 0 && (next != n || justifyLast);
       const double stretch = gap / policy.nuqta;
       const double bound = justify ? policy.stretchWeight * (stretch * stretch) / (capacity / 1000.) : 0;
       if (!current.improves(tail.fallbacks, bound + tail.cost)) continue;
@@ -185,7 +203,8 @@ Paragraph Planner::plan(std::u16string_view text, int firstWidth, int lineWidth,
       line.capacity = capacity;
       line.width = line.naturalWidth = widths[k];
       line.stretchCost = bound;
-      line.fallback = gap < 0 || (justify && !impl->fit(line, text.substr(start, line.end - start), spacesFirst));
+      line.fallback = widths[k] > maximum || (justify && !impl->fit(line, text.substr(start, line.end - start), spacesFirst));
+      if (k && gap < 0 && line.fallback) continue;
       const size_t count = tail.fallbacks + line.fallback;
       const double cost = line.cost() + tail.cost;
       if (current.improves(count, cost)) current = {next, count, cost, std::move(line)};

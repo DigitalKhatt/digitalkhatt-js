@@ -70,8 +70,11 @@ struct Changes {
       const auto range = layout.expandableGlyphs.find(e.to);
       if (e.left || e.right) {
         if (range == layout.expandableGlyphs.end()) return false;
-        if (e.left && parameters.lefttatweel + e.left > range->second.maxLeft) return false;
-        if (e.right && parameters.righttatweel + e.right > range->second.maxRight) return false;
+        const auto& limits = range->second;
+        const auto left = parameters.lefttatweel + e.left;
+        const auto right = parameters.righttatweel + e.right;
+        if (e.left && !(left >= limits.minLeft && left <= limits.maxLeft)) return false;
+        if (e.right && !(right >= limits.minRight && right <= limits.maxRight)) return false;
       }
       parameters.lefttatweel += e.left;
       parameters.righttatweel += e.right;
@@ -82,8 +85,7 @@ struct Changes {
   }
 };
 
-void drawOutline(const MPGraphic* body, const val& ctx) {
-  ctx.call<void>("beginPath");
+void traceOutline(const MPGraphic* body, const val& ctx) {
   for (; body; body = body->next) {
     if (body->type != mp_fill_code || !body->path) continue;
     auto p = body->path;
@@ -95,13 +97,33 @@ void drawOutline(const MPGraphic* body, const val& ctx) {
     } while (p != body->path);
     if (p->data.types.left_type != mp_endpoint) ctx.call<void>("closePath");
   }
-  ctx.call<void>("fill");
 }
 
 class Madina final : public glyphtex::Shaper {
   MPFont source;
   std::unique_ptr<OtLayout> layout;
   std::unique_ptr<hb_font_t, decltype(&hb_font_destroy)> font{nullptr, hb_font_destroy};
+  // A glyph's neutral outline is immutable for this font. Cache only these
+  // paths, independent of size, color and positioning. Width variants
+  // remain temporary and never keep a reference into the layout cache.
+  val pathType = val::global("Path2D");
+  std::map<hb_codepoint_t, val> paths;
+  size_t editCount = 0, renderCount = 0;
+
+  void drawOutline(const hb_glyph_info_t& info, const GlyphVis& glyph, const val& ctx) {
+    if (pathType.isUndefined() || !layout->glyphParameters(info).isDefault()) {
+      ctx.call<void>("beginPath");
+      traceOutline(glyph.mpPath(), ctx);
+      ctx.call<void>("fill");
+      return;
+    }
+    auto path = paths.find(info.codepoint);
+    if (path == paths.end()) {
+      path = paths.emplace(info.codepoint, pathType.new_()).first;
+      traceOutline(glyph.mpPath(), path->second);
+    }
+    ctx.call<void>("fill", path->second);
+  }
 
   Buffer shape(std::u16string_view text, std::span<const Edit> edits,
                std::span<const hb_feature_t> features = {}) {
@@ -113,6 +135,7 @@ class Madina final : public glyphtex::Shaper {
     hb_buffer_set_cluster_level(b, HB_BUFFER_CLUSTER_LEVEL_MONOTONE_CHARACTERS);
     hb_buffer_add_utf16(b, reinterpret_cast<const uint16_t*>(text.data()), text.size(), 0, text.size());
     Changes changes{*layout, edits};
+    editCount += edits.size();
     if (!edits.empty()) {
       hb_buffer_set_post_gsub_func(b, [](hb_buffer_t* b, hb_font_t*, void* data) {
         auto& changes = *static_cast<Changes*>(data);
@@ -191,7 +214,7 @@ class Madina final : public glyphtex::Shaper {
         ctx.set("fillStyle", highlight);
       else if (const auto color = colors.find(cluster); color != colors.end() && palette.contains(color->second))
         ctx.set("fillStyle", palette.at(color->second));
-      drawOutline(outlines[i]->mpPath(), ctx);
+      drawOutline(infos[i], *outlines[i], ctx);
       ctx.call<void>("restore");
     }
     return advance;
@@ -303,7 +326,12 @@ public:
     auto widths = val::array();
     for (unsigned i = 0; i < n; ++i)
       widths.set(i, drawLine(inputs[i].text, lines[i], contexts[i], options["highlightColor"], colors[i]));
-    layout->clearAlternates();
+    // Reuse the font's own temporary outlines across nearby resizes or
+    // page turns. Only clear between renders, after releasing glyph pointers.
+    if (++renderCount >= 32 || editCount >= 8192) {
+      layout->clearAlternates();
+      renderCount = editCount = 0;
+    }
     return widths;
   }
 

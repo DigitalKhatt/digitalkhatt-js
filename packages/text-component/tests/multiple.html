@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Several inline Madina components</title>
+<style>
+  #row { width: 810px; font-size: 20px; margin: auto }
+  dk-text { font-size: 32px }
+</style>
+<p id="status">Running…</p>
+<div id="row" dir="rtl"></div>
+<script type="module">
+  import '../main.js';
+  const status = document.querySelector('#status');
+  const row = document.querySelector('#row');
+  const elements = ['ٱللَّهُ', 'لَا͏ٓ', 'إ͏ِلَٰهَ', 'إ͏ِلَّا', 'هُوَ', 'ٱلْحَيُّ', 'ٱلْقَيُّومُۚ'].map(text => {
+    const el = document.createElement('dk-text');
+    el.textContent = text;
+    return el;
+  });
+  const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
+  const check = (ok, reason) => { if (!ok) throw new Error(reason); };
+  const draw = () => Promise.all(elements.map(el => el.drawText()));
+  const rect = el => el.getBoundingClientRect();
+  function verify(label) {
+    const bounds = rect(row);
+    for (const [i, el] of elements.entries()) {
+      const { lines, startsOnNewLine } = el.layout;
+      const canvases = el.shadowRoot.querySelectorAll('canvas');
+      check(lines.length === canvases.length && lines.map(l => l.text).join(' ') === el.textContent,
+        label + ' lost text at ' + i);
+      const size = parseFloat(getComputedStyle(el).fontSize);
+      for (const [j, canvas] of canvases.entries()) {
+        const style = getComputedStyle(canvas);
+        const left = rect(canvas).left - parseFloat(style.marginLeft);
+        const right = rect(canvas).right + parseFloat(style.marginRight);
+        const occupied = row.dir === 'rtl' ? bounds.right - right : left - bounds.left;
+        const expected = bounds.width - (occupied < 0.1 ? 0 : occupied + 1);
+        check(left >= bounds.left - 0.1 && right <= bounds.right + 0.1, label + ' overflow at ' + i);
+        check(Math.abs(lines[j].capacity * size / 1000 - expected) < 0.12,
+          label + ' stale first measure at ' + i + ', expected ' + expected + ', got ' + lines[j].capacity * size / 1000);
+        if (j || startsOnNewLine) check(occupied < 0.1, label + ' unexpected indent at ' + i);
+      }
+    }
+  }
+  try {
+    for (const dir of ['rtl', 'ltr']) {
+      row.dir = dir;
+      row.style.width = '810px';
+      row.replaceChildren(dir === 'rtl' ? 'قال تعالى ' : 'Read ');
+      for (const el of elements) row.append(el, ' ');
+      row.append(dir === 'rtl' ? 'هنا' : 'here');
+      await draw();
+      verify(dir + ' concurrent');
+      check(elements.every(el => !el.layout.startsOnNewLine), 'All seven should fit');
+      row.style.textAlign = 'center';
+      await draw();
+      const centered = elements.map(el => el.layout.lines[0].capacity);
+      row.style.textAlign = 'start';
+      await draw();
+      check(elements.every((el, i) => Math.abs(el.layout.lines[0].capacity - centered[i]) <= 1),
+        'Centering a row keeps the same available width');
+
+      const tail = elements.at(-1);
+      const changed = new Promise(resolve => tail.addEventListener('dk-layout', resolve, { once: true }));
+      elements[0].textContent = 'ٱلْحَيُّ ٱلْقَيُّومُۚ';
+      await changed;
+      await frame();
+      verify(dir + ' changed preceding text');
+      elements[0].textContent = 'ٱللَّهُ';
+      elements[3].textContent = 'إ͏ِلَّا هُوَ ٱلْحَيُّ ٱلْقَيُّومُۚ لَا تَا͏ٔ͏ْخُذُهُۥ سِنَةࣱ وَلَا نَوْمࣱۚ';
+      for (const width of [621, 469, 286, 511.5, 735]) {
+        row.style.width = width + 'px';
+        elements[2].style.fontSize = width < 500 ? '42px' : '32px';
+        await draw();
+        verify(dir + ' ' + width);
+      }
+      elements[3].textContent = 'إ͏ِلَّا';
+      row.replaceChildren();
+      check(elements.every(el => !el.shadowRoot.querySelector('canvas')), 'Detached canvases released');
+    }
+    status.textContent = 'Passed seven inline components in both directions, including updates, wrapping and reconnection.';
+  } catch (error) {
+    status.textContent = 'Failed ' + error.message;
+    throw error;
+  }
+</script>
+</html>

@@ -25,6 +25,8 @@ inline glyphtex::Policy policyFrom(const val& data) {
   p.spaceAllowance = number(data["spaceAllowance"]);
   p.spaceWeight = number(data["spaceWeight"]);
   p.stretchWeight = number(data["stretchWeight"]);
+  if (!data["maxExtraSpace"].isUndefined()) p.maxExtraSpace = number(data["maxExtraSpace"]);
+  if (!data["maxShrink"].isUndefined()) p.maxShrink = number(data["maxShrink"]);
   p.sameSubword = number(data["existing"]["sameSubword"]);
   p.otherSubword = number(data["existing"]["otherSubword"]);
   auto rules = data["rules"];
@@ -32,6 +34,7 @@ inline glyphtex::Policy policyFrom(const val& data) {
     const auto item = rules[i];
     auto& rule = p.rules.emplace_back();
     rule.id = item["id"].as<std::string>();
+    rule.shrink = item["shrink"].isTrue();
     auto match = item["match"];
     for (unsigned j = 0, m = count(match); j < m; ++j) {
       auto& slot = rule.match.emplace_back();
@@ -78,7 +81,7 @@ inline val toJS(const glyphtex::Paragraph& plan, const std::u16string& text) {
     for (const auto& choice : line.changes) {
       auto change = val::object(), endpoints = val::array();
       change.set("rule", choice.rule);
-      change.set("kind", choice.edits.size() == 2 ? std::string("kashida") : std::string("alternate"));
+      change.set("kind", std::string(choice.gain < 0 ? "shrink" : choice.edits.size() == 2 ? "kashida" : "alternate"));
       change.set("subword", choice.subword);
       change.set("word", choice.word);
       change.set("step", choice.step);

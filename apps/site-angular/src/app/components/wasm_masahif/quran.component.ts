@@ -1,4 +1,6 @@
-import { Component, AfterViewInit, OnInit, ElementRef, NgZone, ChangeDetectorRef } from '@angular/core';
+import { Component, AfterViewInit, OnInit, ElementRef, NgZone, ChangeDetectorRef, inject, DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { auditTime } from 'rxjs/operators';
 import { WasmMushafService } from '../../services/wasm_masahif/wasm-mushaf.service';
 
 import { UntypedFormControl } from '@angular/forms';
@@ -16,6 +18,13 @@ import { PageNumberBoxComponent } from '../page-number-box/page-number-box.compo
 import { BaseMushafViewerComponent, PDFPageViewBuffer, DEFAULT_CACHE_SIZE } from '../mushaf-viewer/base-mushaf-viewer.component';
 import { MushafSelectorComponent } from '../mushaf-viewer/mushaf-selector.component';
 import { PageView } from './page_view';
+import { TextPageView, loadTextComponent } from './text_page_view';
+
+type ReaderPage = PageView | TextPageView;
+interface OutlineTarget {
+  pageIndex: number;
+  lineIndex: number;
+}
 
 // OtLayout::InterLineSpacing (design units), converted to the same "255x410
 // pt" page-space printPage() targets (72 / 4800 pt/unit). Unlike hbmedina's
@@ -43,9 +52,17 @@ const INTERLINE_PT = 1800 * POINTS_PER_DESIGN_UNIT;
   },
   imports: [...commonModules, RouterOutlet, RouterLink, MushafSidebarComponent, PageNumberBoxComponent, MushafSelectorComponent]
 })
-export class WasmMasahifComponent extends BaseMushafViewerComponent<PageView> implements OnInit, AfterViewInit {
+export class WasmMasahifComponent extends BaseMushafViewerComponent<ReaderPage> implements OnInit, AfterViewInit {
 
   protected readonly mushafRoutePrefix = 'wasm';
+  private readonly destroyRef = inject(DestroyRef);
+  private destroyed = false;
+  readonly textMode = this.route.snapshot.data['textComponent'] === true;
+  // Constructing this service eagerly starts the three-font runtime and worker.
+  private readonly quranService = this.textMode ? null : inject(WasmMushafService);
+  readonly originalLinesCtrl = new UntypedFormControl(this.route.snapshot.queryParams.lines !== 'reflow');
+  readonly highlightCtrl = new UntypedFormControl(false);
+  private pendingHeading?: { outline: OutlineTarget, scrollTop: number };
 
   private maxCanvasPixels = 16777216;
 
@@ -71,7 +88,6 @@ export class WasmMasahifComponent extends BaseMushafViewerComponent<PageView> im
   applyForceCtrl: UntypedFormControl;
 
   constructor(
-    private quranService: WasmMushafService,
     private cdr: ChangeDetectorRef,
     sidebarContentsService: SidebarContentsService,
     scrollDispatcher: ScrollDispatcher, ngZone: NgZone,
@@ -87,9 +103,15 @@ export class WasmMasahifComponent extends BaseMushafViewerComponent<PageView> im
       elRef, breakpointObserver, matDialog, router, route);
 
     this.applyForceCtrl = new UntypedFormControl(true);
+    this.destroyRef.onDestroy(() => this.destroyed = true);
     this.updateApplyForceAvailability();
 
-    this.quranService.statusObserver.subscribe((status) => {
+    const page = Number(route.snapshot.queryParams.page);
+    if (Number.isInteger(page) && page >= 1 && page <= this.totalPages) this.currentPageNumber = page;
+    this.currentPageNumber = Math.max(1, Math.min(this.currentPageNumber, this.totalPages));
+    if (this.textMode) this.wasmStatus = 'Loading Madina…';
+
+    this.quranService?.statusObserver.pipe(takeUntilDestroyed()).subscribe((status) => {
       if (status.error) {
         this.loading = false;
         this.wasmStatus = status.message;
@@ -98,13 +120,6 @@ export class WasmMasahifComponent extends BaseMushafViewerComponent<PageView> im
         this.wasmStatus = status.message + " ...";
       }
     })
-
-    window.onerror = (msg, url, lineNo, columnNo, error) => {
-      console.log("Error occured: " + msg + error.stack);
-      this.loading = false;
-      this.wasmStatus = "Error";
-      return false;
-    }
 
     let userAgent = (typeof navigator !== 'undefined' && navigator.userAgent) || '';
     let isAndroid = /Android/.test(userAgent);
@@ -180,7 +195,9 @@ export class WasmMasahifComponent extends BaseMushafViewerComponent<PageView> im
 
     this.setViewport(this.getScale(this.zoomCtrl.value), false);
 
-    this.quranService.promise.then(() => {
+    const ready = this.textMode ? loadTextComponent() : this.quranService.promise;
+    ready.then(() => {
+      if (this.destroyed) return;
       this.ngZone.runOutsideAngular(async () => {
 
         this.startCommonPostLoadFlow();
@@ -197,34 +214,72 @@ export class WasmMasahifComponent extends BaseMushafViewerComponent<PageView> im
         // per-route instance's multi-second load time used to mask by
         // accident. Retry once on the next frame as a safety net.
         requestAnimationFrame(() => requestAnimationFrame(() => {
-          if (!this.loaded) {
+          if (!this.loaded && !this.destroyed) {
             this.update();
           }
         }));
 
-        this.applyForceCtrl.valueChanges.subscribe(() => {
-          this.ngZone.runOutsideAngular(() => {
-            this.markAllViewsStale();
-            this.update();
+        const controls = this.textMode ? [this.originalLinesCtrl, this.highlightCtrl] : [this.applyForceCtrl];
+        for (const control of controls) {
+          control.valueChanges.subscribe(() => {
+            this.ngZone.runOutsideAngular(() => {
+              this.markAllViewsStale();
+              this.update();
+            });
           });
-        });
+        }
+        if (this.textMode) {
+          this.fontScaleCtrl.valueChanges.pipe(auditTime(80), takeUntilDestroyed(this.destroyRef)).subscribe(value => {
+            if (value !== this.fontScale) this.fontSizeChanged();
+          });
+          const outline = this.outline[Number(this.route.snapshot.queryParams.surah) - 1];
+          if (outline?.pageIndex === this.currentPageNumber - 1) this.setOutline(outline);
+        }
 
       });
 
     }).catch((error) => {
-      this.wasmStatus = "Error during compilation. Cannot proceede"
-      const message = this.wasmStatus;
-      if (error && error.message) {
-        this.wasmStatus = "Error during compilation. Cannot proceede." + error.message;
-      }
+      this.wasmStatus = 'Could not load the reader. ' + (error?.message ?? '');
       this.loading = false;
-      console.log(message, error);
+      console.error(this.wasmStatus, error);
     });
 
   }
 
-  protected createPageView(pageElement: HTMLElement, index: number): PageView {
+  protected createPageView(pageElement: HTMLElement, index: number): ReaderPage {
+    if (this.textMode) return new TextPageView(pageElement, index, this.viewport);
     return new PageView(pageElement, index, this.quranService, this.mushafType, this.viewport);
+  }
+
+  protected override pageTop(index: number): number {
+    if (this.textMode && this.views[index]) return this.views[index].div.offsetTop;
+    return super.pageTop(index);
+  }
+
+  protected override pageAt(y: number): number {
+    if (!this.textMode) return super.pageAt(y);
+    let low = 0, high = this.views.length;
+    while (low + 1 < high) {
+      const mid = Math.floor((low + high) / 2);
+      if (this.pageTop(mid) <= y) low = mid;
+      else high = mid;
+    }
+    return low;
+  }
+
+  switchRenderer(): void {
+    const url = this.textMode ? '/wasm/newmedina' : '/text/newmadina';
+    this.router.navigate([url], { queryParams: { page: this.currentPageNumber } });
+  }
+
+  override onResize(event: UIEvent): void {
+    if (this.textMode && this.loaded && ['page-fit', 'page-width'].includes(this.zoomCtrl.value)) {
+      this.isSideBySide = window.innerWidth >= this.sideBySideWidth;
+      this.setZoom(this.zoomCtrl.value);
+      this.pageNumberBox.move();
+      return;
+    }
+    super.onResize(event);
   }
 
   // Switches masahif in place -- no component destroy/recreate (see
@@ -244,7 +299,7 @@ export class WasmMasahifComponent extends BaseMushafViewerComponent<PageView> im
 
     this.views.forEach(view => view.destroy());
     this.views = [];
-    this.buffer = new PDFPageViewBuffer<PageView>(DEFAULT_CACHE_SIZE);
+    this.buffer = new PDFPageViewBuffer<ReaderPage>(DEFAULT_CACHE_SIZE);
     this.highestPriorityPage = null;
 
     this.applyMushafLayoutType(newType);
@@ -317,6 +372,10 @@ export class WasmMasahifComponent extends BaseMushafViewerComponent<PageView> im
   }
 
   protected updateViewsGeometry(duringZoom: boolean): void {
+    if (this.textMode) {
+      this.views.forEach(view => view.update(this.viewport, false, duringZoom));
+      return;
+    }
     var ctx = this.testcanvasRef.nativeElement.getContext('2d', { alpha: true, });
 
     let outputScale = this.quranService.getOutputScale(ctx);
@@ -354,12 +413,41 @@ export class WasmMasahifComponent extends BaseMushafViewerComponent<PageView> im
   // scheduler start multiple pages' draw() calls concurrently (one shaping,
   // another sitting in PageView.pause()'s pausePromise waiting to see if
   // it's still wanted) without one blocking the other.
-  protected drawView(view: PageView, canvasWidth: number, canvasHeight: number): Promise<any> {
+  protected async drawView(view: ReaderPage, canvasWidth: number, canvasHeight: number): Promise<void> {
+    if (view instanceof TextPageView) {
+      await view.draw({
+        fontScale: this.fontScale,
+        originalLines: this.originalLinesCtrl.value,
+        highlight: this.highlightCtrl.value,
+        tajweed: this.tajweedColorCtrl.value,
+      });
+      const target = this.pendingHeading;
+      if (target && target.outline.pageIndex === view.id - 1 && this.isViewFinished(view)) {
+        this.pendingHeading = undefined;
+        // Refine the initial estimate once the heading is in the DOM.
+        // Do not pull the user back if they have since scrolled away.
+        if (Math.abs(this.viewAreaElement.scrollTop - target.scrollTop) < 1) super.setOutline(target.outline);
+      }
+      return;
+    }
     return view.draw(canvasWidth, canvasHeight, this.tajweedColorCtrl.value,
       this.applyForceCtrl.value, this.fontScale, this.viewport.hasRestrictedScaling);
   }
 
-  protected computeOutlineY(outline): number {
+  override setOutline(outline: OutlineTarget): void {
+    this.pendingHeading = undefined;
+    super.setOutline(outline);
+    if (this.textMode && outline.lineIndex && !this.isViewFinished(this.views[outline.pageIndex])) {
+      this.pendingHeading = { outline, scrollTop: this.viewAreaElement.scrollTop };
+    }
+  }
+
+  protected computeOutlineY(outline: OutlineTarget): number {
+    if (this.textMode) {
+      const page = this.views[outline.pageIndex] as TextPageView;
+      const heading = page?.div.querySelector<HTMLElement>('h2[data-line="' + outline.lineIndex + '"]');
+      return heading ? Math.max(0, heading.offsetTop - 4) : INTERLINE_PT * outline.lineIndex * this.scale;
+    }
     return 14 + INTERLINE_PT * outline.lineIndex * this.scale;
   }
 
@@ -367,7 +455,7 @@ export class WasmMasahifComponent extends BaseMushafViewerComponent<PageView> im
     const visibleIds = new Set<number>()
     for (const visisbleView of visiblePages.views) {
       const pageView = visisbleView.view;
-      pageView?.toggleLoadingIconSpinner(/* viewVisible = */ true);
+      pageView?.toggleLoadingIconSpinner?.(/* viewVisible = */ true);
       visibleIds.add(visisbleView.id)
     }
 

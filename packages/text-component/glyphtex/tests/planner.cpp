@@ -76,6 +76,41 @@ void testFit() {
   check(fitWords(words, 300, 0, p, false)->glyphCost == 3, "Combine actions on separate words");
   words[0][0].cost = words[0][1].cost = words[1][0].cost = 6;
   check(fitWords(words, 150, 1, p, false)->changes.empty(), "Spacing competes with glyphs");
+  a.gain = -31;
+  b.gain = -62;
+  words = {{a, b}};
+  check(!fitWords(words, -80, 1, p, false), "No double contraction in one word");
+  check(!fitWords(words, -40, 0, p, false), "Cannot overshoot without any spaces");
+  check(fitWords(words, -40, 1, p, true)->gain == -62, "Recover slight overshoot with spacing");
+  words.push_back({a});
+  check(fitWords(words, -80, 1, p, false)->gain == -93, "Combine contractions in distinct words");
+}
+
+void testContraction() {
+  struct Narrow : Shaper {
+    bool reject = false;
+    int width(std::u16string_view text, std::span<const Edit> edits) override {
+      if (edits.empty()) return int(text.size()) * 200;
+      check(edits.front().from == edits.front().to && edits.front().left < 0, "Keep the original glyph");
+      return reject && text.size() == 5 ? -1 : int(text.size()) * 200 - 31;
+    }
+    std::vector<Base> inspect(std::u16string_view text) override {
+      if (text.starts_with(u'a')) return {{"a.isol", 0}};
+      return {};
+    }
+  } shaper;
+  Policy p{123.2, 150, 4, 1.5, 2, .6, {{"bowl", {{"a.isol"}}, {}, {.25}, 1, {.8, 1.1, 1.8}, true}}};
+  p.maxShrink = .04;
+  p.maxExtraSpace = 300;
+  const auto fit = Planner(shaper, p).plan(u"a b c", 970, 1300);
+  check(fit.lines.size() == 1 && fit.lines[0].extraSpace == 1 && fit.lines[0].glyphCost > 0,
+        "Narrow the wider candidate on an inline first row");
+  shaper.reject = true;
+  check(Planner(shaper, p).plan(u"a b c", 970, 1300).lines.size() == 2, "Reject failed positioning");
+  const auto shortLine = Planner(shaper, p).plan(u"a b", 2500, 2500, true);
+  check(shortLine.lines[0].fallback && shortLine.lines[0].extraSpace <= p.maxExtraSpace, "Cap excessive spacing");
+  p.maxShrink = -1;
+  rejects([&] { Planner invalid(shaper, p); });
 }
 
 struct ParagraphShaper : Shaper {
@@ -163,6 +198,7 @@ void testParagraph() {
 int main() {
   testRules();
   testFit();
+  testContraction();
   testParagraph();
   testPositioning();
 }

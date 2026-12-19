@@ -40,6 +40,7 @@ const { version } = JSON.parse(files.get(prefix + 'assets/runtime.json').body);
 const server = createServer((req, res) => {
   const { pathname, searchParams } = new URL(req.url, 'http://localhost');
   if (pathname === '/') return res.writeHead(302, { Location: prefix }).end();
+  if (pathname === '/favicon.ico') return res.writeHead(204).end();
   const file = files.get(pathname.endsWith('/') ? pathname + 'index.html' : pathname);
   if (!file) return res.writeHead(404).end();
 

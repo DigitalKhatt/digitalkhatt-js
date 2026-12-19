@@ -10,11 +10,12 @@ export interface GlyphEdit {
 }
 
 export interface GlyphChange {
-  kind: 'kashida' | 'alternate';
+  kind: 'kashida' | 'alternate' | 'shrink';
   rule: string;
   word: number;
   subword: number;
   step: number;
+  /** Signed change in advance. A narrower form has a negative gain. */
   gain: number;
   length: number;
   cost: number;
@@ -31,6 +32,8 @@ export interface AyahLine {
   naturalWidth: number;
   width: number;
   renderedWidth: number;
+  /** In single-line mode, the final horizontal scale applied after shaping. */
+  scaleX?: number;
   cost: number;
   applied: number;
   fallback: boolean;
@@ -51,6 +54,8 @@ export interface AyahLayout {
 
 export default class TextComponent extends HTMLElement {
   readonly layout?: AyahLayout | null;
+  /** Extra vertical space in CSS pixels needed to clear the preceding rendered line. */
+  extraLeadingAfter(previous: TextComponent): number;
   drawText(): Promise<void>;
 }
 

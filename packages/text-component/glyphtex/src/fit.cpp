@@ -38,6 +38,7 @@ void validate(const Policy& p) {
   // search's stretch lower bound safe.
   auto valid = [](double x) { return std::isfinite(x) && x >= 0; };
   if (!valid(p.nuqta) || !p.nuqta || !valid(p.spaceAllowance) || !p.spaceAllowance ||
+      !valid(p.maxExtraSpace) || !valid(p.maxShrink) || p.maxShrink > 1 ||
       !valid(p.spaceWeight) || !valid(p.stretchWeight) || !valid(p.sameSubword) || !valid(p.otherSubword))
     throw std::invalid_argument("Invalid glyph policy units or weights");
   for (const auto& rule : p.rules) {
@@ -56,7 +57,7 @@ void validate(const Policy& p) {
 }
 
 Choices opportunities(const Policy& policy, std::span<const Base> bases, Shaper& shaper,
-                      std::u16string_view window, int natural) {
+                      std::u16string_view window, int natural, bool shrink) {
   Choices result;
   std::vector<unsigned> group(bases.size());
   for (size_t i = 1; i < bases.size(); ++i)
@@ -65,28 +66,29 @@ Choices opportunities(const Policy& policy, std::span<const Base> bases, Shaper&
   for (size_t i = 0; i < bases.size(); ++i) {
     const auto& first = bases[i];
     for (const auto& rule : policy.rules) {
-      if (!contains(rule.match[0], first.name)) continue;
+      if (rule.shrink != shrink || !contains(rule.match[0], first.name)) continue;
       const bool join = rule.match.size() == 2;
       if (join && (i + 1 == bases.size() || group[i] != group[i+1] ||
                    !contains(rule.match[1], bases[i+1].name))) continue;
 
       auto replacement = rule.replace.find(first.name);
       const auto to = replacement != rule.replace.end() ? replacement->second :
-                      join ? first.name : first.name + ".expa";
+                      join || shrink ? first.name : first.name + ".expa";
       double context = 0;
       for (size_t j = 0; j < bases.size(); ++j)
         if (extended(bases[j])) context += group[j] == group[i] ? policy.sameSubword : policy.otherSubword;
 
       for (double step : rule.steps) {
+        if (shrink) step = -step;
         std::vector<Edit> edits{{first.cluster, first.name, to, step, 0}};
         if (join) {
           const auto& second = bases[i+1];
           edits.push_back({second.cluster, second.name, second.name, 0, step * rule.ratio});
         }
         const int measured = shaper.width(window, edits);
-        if (measured <= natural) continue;
+        if (measured < 0 || (shrink ? measured >= natural : measured <= natural)) continue;
         const int gain = measured - natural;
-        const double length = gain / policy.nuqta;
+        const double length = std::abs(gain) / policy.nuqta;
         const auto [opening, linear, quadratic] = rule.cost;
         const double cost = opening + linear * length + quadratic * (length * length) + context;
         result.push_back({rule.id, 0, group[i], step, length, cost, context, gain, std::move(edits)});
@@ -98,13 +100,15 @@ Choices opportunities(const Policy& policy, std::span<const Base> bases, Shaper&
 }
 
 double spacingCost(int remaining, int spaces, const Policy& p) {
+  if (remaining < 0 || remaining > spaces * p.maxExtraSpace) return infinity;
   if (!spaces) return remaining ? infinity : 0;
   return p.spaceWeight * spaces * std::pow(remaining / (spaces * p.spaceAllowance), 3);
 }
 
 std::optional<Fit> fitWords(std::span<const Choices> words, int gap, int spaces,
                             const Policy& p, bool spacesFirst) {
-  const double budget = std::max(0., gap - (spacesFirst ? spaces * p.spaceAllowance : 0));
+  const double reserve = spacesFirst ? spaces * std::min(p.spaceAllowance, p.maxExtraSpace) : 0;
+  const double budget = std::max(0., gap - reserve);
   // Keep states in insertion order so ties consistently favor the first
   // solution. Immutable backpointers survive replacement of a cheaper state.
   struct State { int gain; double cost; size_t path; };
@@ -119,7 +123,9 @@ std::optional<Fit> fitWords(std::span<const Choices> words, int gap, int spaces,
     // different joining runs of the current word offer actions.
     const auto previous = states;
     for (const auto& before : previous) {
+      if (gap < 0 && before.gain <= gap) continue;
       for (const auto& choice : choices) {
+        if ((choice.gain < 0) != (gap < 0)) continue;
         const double cost = before.cost + choice.cost;
         if (choice.gain > budget - before.gain || cost >= upper) continue;
         const int gain = before.gain + choice.gain;

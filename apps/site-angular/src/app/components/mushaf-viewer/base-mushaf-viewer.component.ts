@@ -1,5 +1,6 @@
 import { AfterViewInit, Directive, ElementRef, HostListener, Inject, NgZone, OnDestroy, OnInit, QueryList, TemplateRef, ViewChild, ViewChildren } from '@angular/core';
 import { Subscription, animationFrameScheduler } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { auditTime, startWith } from 'rxjs/operators';
 
 import { TemplatePortal } from '@angular/cdk/portal';
@@ -193,7 +194,7 @@ export abstract class BaseMushafViewerComponent<TView extends MushafPageView> im
 
     this.applyMushafLayoutType(mushafLayoutType);
 
-    this.router.events.subscribe((event) => {
+    this.router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
       if (event instanceof NavigationEnd) {
         this.hideElement = event.url.includes('about');
       }
@@ -295,8 +296,6 @@ export abstract class BaseMushafViewerComponent<TView extends MushafPageView> im
       lastY: this.viewAreaElement.scrollTop
     };
 
-    this.setPage(this.currentPageNumber);
-
     this.scrollingSubscription = this.firstMyCustomDirective.elementScrolled()
       .pipe(
         // Start off with a fake scroll event so we properly detect our initial position.
@@ -334,17 +333,13 @@ export abstract class BaseMushafViewerComponent<TView extends MushafPageView> im
       '(hover: none)',
     ]);
 
-    layoutChanges.subscribe(result => {
-      if (result.breakpoints['(hover: none)']) {
-        if (result.breakpoints['(orientation: portrait)']) {
-          this.zoomCtrl.setValue('page-width');
-        } else {
-          this.zoomCtrl.setValue('page-width');
-        }
-      } else {
-        this.zoomCtrl.setValue('page-fit');
-      }
-    });
+    this.scrollingSubscription.add(layoutChanges.subscribe(result => {
+      this.zoomCtrl.setValue(result.breakpoints['(hover: none)'] ? 'page-width' : 'page-fit');
+    }));
+    // The first breakpoint notification sets the actual page height. During
+    // route transitions the previous and incoming viewers can briefly share
+    // the available space, making the initial measurement too small.
+    this.setPage(this.currentPageNumber);
   }
 
   fontSizeChanged() {
@@ -386,9 +381,9 @@ export abstract class BaseMushafViewerComponent<TView extends MushafPageView> im
 
 
   updatePageNumber(event) {
-    let value = this.form.controls['currentPageNumber'].value;
+    const value = Number(this.form.controls['currentPageNumber'].value);
 
-    if (value < 1 || value > this.totalPages) {
+    if (!Number.isInteger(value) || value < 1 || value > this.totalPages) {
       this.form.controls['currentPageNumber'].setValue(this.currentPageNumber);
     }
     else if (value !== this.currentPageNumber) {
@@ -398,6 +393,8 @@ export abstract class BaseMushafViewerComponent<TView extends MushafPageView> im
   }
   ngOnDestroy() {
     this.scrollingSubscription?.unsubscribe();
+    this.buffer.reset();
+    this.views = [];
   }
 
   navigateTo(page) {
@@ -412,9 +409,19 @@ export abstract class BaseMushafViewerComponent<TView extends MushafPageView> im
     }
   }
 
+  // Canvas readers have equal-height pages. A page of flowing text can
+  // grow as its contents are measured, so it supplies its actual offsets.
+  protected pageTop(index: number): number {
+    return index * this.itemSize;
+  }
+
+  protected pageAt(y: number): number {
+    return Math.floor(y / this.itemSize);
+  }
+
   setPage(pageNumber) {
 
-    let offset = (pageNumber - 1) * this.itemSize;
+    let offset = this.pageTop(pageNumber - 1);
     this.currentPageNumber = pageNumber;
     this.form.controls['currentPageNumber'].setValue(this.currentPageNumber);
     localStorage.setItem("lastPageNumber", this.currentPageNumber);
@@ -456,6 +463,7 @@ export abstract class BaseMushafViewerComponent<TView extends MushafPageView> im
   }
 
   update() {
+    if (!this.views.length) return;
 
     const visible = this._getVisiblePages();
     const visiblePages = visible.views, numVisiblePages = visiblePages.length;
@@ -485,7 +493,7 @@ export abstract class BaseMushafViewerComponent<TView extends MushafPageView> im
 
     const y = this.computeOutlineY(outline);
 
-    let offset = outline.pageIndex * this.itemSize + y;
+    let offset = this.pageTop(outline.pageIndex) + y;
     this.currentPageNumber = outline.pageIndex + 1;
     this.form.controls['currentPageNumber'].setValue(this.currentPageNumber);
 
@@ -514,13 +522,14 @@ export abstract class BaseMushafViewerComponent<TView extends MushafPageView> im
 
     this.ngZone.runOutsideAngular(() => {
 
-      var nbpagesY = (top + displY) / this.itemSize;
+      const anchor = this.pageAt(top + displY);
+      const withinPage = (top + displY - this.pageTop(anchor)) / this.itemSize;
       var nbpagesX = (start + displX) / this.viewport.width;
 
       this.disableScroll = true;
       this.setViewport(newScale, true, true);
 
-      var ytop = nbpagesY * this.itemSize - displY;
+      var ytop = this.pageTop(anchor) + withinPage * this.itemSize - displY;
       var xstart = nbpagesX * this.viewport.width - displX;
 
       this.firstMyCustomDirective.scrollTo({ top: ytop, start: xstart });
@@ -583,7 +592,7 @@ export abstract class BaseMushafViewerComponent<TView extends MushafPageView> im
 
       this.setViewport(newScale, true);
 
-      this.firstMyCustomDirective.scrollTo({ top: pageIndex * this.itemSize + offset });
+      this.firstMyCustomDirective.scrollTo({ top: this.pageTop(pageIndex) + offset });
 
       this.update();
     });
@@ -678,7 +687,7 @@ export abstract class BaseMushafViewerComponent<TView extends MushafPageView> im
             console.log(error)
           })
           .finally(() => {
-            this.forceRendering(null)
+            if (this.views.length) this.forceRendering(null)
           });
         break;
     }
@@ -697,9 +706,9 @@ export abstract class BaseMushafViewerComponent<TView extends MushafPageView> im
     const bottom = top + scrollEl.clientHeight;
     const left = this.firstMyCustomDirective.measureScrollOffset('start'), right = left + scrollEl.clientWidth;
 
-    const firstVisibleIndex = Math.floor(top / this.itemSize);
+    const firstVisibleIndex = this.pageAt(top);
 
-    let lastVisibleIndex = Math.floor(bottom / this.itemSize);
+    let lastVisibleIndex = this.pageAt(bottom);
 
     lastVisibleIndex = Math.min(this.totalPages - 1, lastVisibleIndex);
 

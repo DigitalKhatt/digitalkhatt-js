@@ -142,6 +142,52 @@ html[dir='rtl'] #viewerContainer {
   display: none !important;
 }
 
+:host ::ng-deep .text-sheet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: top left;
+  box-sizing: border-box;
+  padding: 0 .4em .2em;
+  text-align: center;
+  line-height: 0;
+  color: black;
+
+  > div, > h2 {
+    min-height: 1.8em;
+    align-content: center;
+  }
+
+  // A separately drawn line has a transparent margin for marks. Let that
+  // margin overlap the next row instead of adding it to the page height.
+  &.original-lines:not(.plain-text) {
+    padding-block: .15em;
+
+    > div, > h2 {
+      height: var(--pitch);
+    }
+
+    > div:first-child { align-content: start; }
+    // The last canvas may exceed one row. Anchor its lower edge to the
+    // page and allow its transparent top to overlap the preceding row.
+    > div:last-child { align-content: unsafe end; }
+  }
+
+  > h2 {
+    font: inherit;
+    margin: 0;
+    background: url(../../../assets/ayaframe.svg) center / contain no-repeat;
+  }
+
+  dk-text {
+    margin-inline: auto;
+  }
+
+  &.plain-text {
+    line-height: 1.8;
+  }
+}
+
 :host .hidden {
   display: none !important;
 }

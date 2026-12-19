@@ -3,6 +3,9 @@ import renderer from './renderer.js';
 import { unitsPerEm } from './render-text.js';
 
 const inlineSafetyPx = 1;
+// Inline elements share a changing first-line measure. Only measure the
+// next element once the preceding render in that paragraph has committed.
+const inlineJobs = new WeakMap();
 const enabled = (element, name) => element.hasAttribute(name) && element.getAttribute(name) !== 'false';
 
 function containingBlock(element) {
@@ -21,7 +24,7 @@ function contentBox(element) {
     ? parseFloat(style.paddingLeft) + parseFloat(style.paddingRight)
       + parseFloat(style.borderLeftWidth) + parseFloat(style.borderRightWidth)
     : 0);
-  return { left, width, rtl: style.direction === 'rtl' };
+  return { left, width, rtl: style.direction === 'rtl', centered: style.textAlign === 'center' };
 }
 
 // Measure with a zero-width inline box. Isolate the prefix from following
@@ -39,7 +42,9 @@ function measure(output, container, inline, fontSize) {
     // then subtract it from the original width used for continuation lines.
     const probeBox = contentBox(container);
     const x = marker.getBoundingClientRect().left - probeBox.left;
-    const occupied = probeBox.rtl ? probeBox.width - x : x;
+    const distance = probeBox.rtl ? probeBox.width - x : x;
+    // In a centered row the marker sits half a prefix beyond the midpoint.
+    const occupied = probeBox.centered ? Math.max(0, 2 * distance - probeBox.width) : distance;
     remaining = box.width - occupied;
     output.replaceChildren(...previous);
   }
@@ -85,7 +90,7 @@ function displayLine(line, index, { dpr, pad, boxWidth, size }, planned) {
   canvas.style.width = cssWidth + 'px';
   if (planned) {
     // A short final line may shrink to fit but must not expand into the prose.
-    const spare = Math.max(0, planned.capacity - planned.width) * size / unitsPerEm;
+    const spare = planned.scaleX === undefined ? Math.max(0, planned.capacity - planned.width) * size / unitsPerEm : 0;
     const property = spare ? 'maxWidth' : 'width';
     canvas.style[property] = `calc(100% + ${cssWidth + spare - boxWidth}px)`;
   }
@@ -100,32 +105,38 @@ function displayLine(line, index, { dpr, pad, boxWidth, size }, planned) {
   return canvas;
 }
 
-function separateInk(canvases) {
-  // The inline origin can be on either side of the paragraph. Read all
-  // positions before adjusting margins, then inspect only the shared strips.
+// Only the strips shared by the two canvases can contain touching ink.
+function extraLeading(upper, lower) {
+  if (!upper || !lower) return 0;
   const dpr = window.devicePixelRatio;
-  const boxes = canvases.map(canvas => canvas.getBoundingClientRect());
-  for (let i = 1; i < canvases.length; i++) {
-    const upper = canvases[i - 1], lower = canvases[i];
-    const height = Math.ceil((boxes[i - 1].bottom - boxes[i].top) * dpr);
-    if (height <= 0) continue;
-    const offset = Math.round((boxes[i].left - boxes[i - 1].left) * dpr);
-    const width = lower.width;
-    const a = upper.getContext('2d').getImageData(offset, upper.height - height, width, height).data;
-    const b = lower.getContext('2d').getImageData(0, 0, width, height).data;
-    let clearance = 0;
-    for (let x = 0; x < width; x++) {
-      // Find the lowest ink above and the highest ink below this column.
-      // A one-pixel gap keeps antialiased strokes from touching.
-      let bottom = height - 1;
-      while (bottom >= 0 && !a[(bottom * width + x) * 4 + 3]) bottom--;
-      if (bottom < 0) continue;
-      let top = 0;
-      while (top < height && !b[(top * width + x) * 4 + 3]) top++;
-      if (top < height) clearance = Math.max(clearance, bottom - top + 2);
-    }
-    if (clearance > 0) lower.style.marginTop = parseFloat(lower.style.marginTop) + clearance / dpr + 'px';
+  const above = upper.getBoundingClientRect(), below = lower.getBoundingClientRect();
+  const height = Math.min(upper.height, lower.height, Math.ceil((above.bottom - below.top) * dpr));
+  if (height <= 0) return 0;
+  const offset = Math.round((below.left - above.left) * dpr);
+  const width = lower.width;
+  const a = upper.getContext('2d').getImageData(offset, upper.height - height, width, height).data;
+  const b = lower.getContext('2d').getImageData(0, 0, width, height).data;
+  let clearance = 0;
+  for (let x = 0; x < width; x++) {
+    // Find the lowest ink above and the highest ink below this column.
+    // A one-pixel gap keeps antialiased strokes from touching.
+    let bottom = height - 1;
+    while (bottom >= 0 && !a[(bottom * width + x) * 4 + 3]) bottom--;
+    if (bottom < 0) continue;
+    let top = 0;
+    while (top < height && !b[(top * width + x) * 4 + 3]) top++;
+    if (top < height) clearance = Math.max(clearance, bottom - top + 2);
   }
+  return clearance / dpr;
+}
+
+function separateInk(canvases) {
+  // Read all positions before adjusting any margins.
+  const gaps = canvases.map((lower, i) => extraLeading(canvases[i - 1], lower));
+  gaps.forEach((gap, i) => {
+    const style = canvases[i].style;
+    if (gap > 0) style.marginTop = parseFloat(style.marginTop) + gap + 'px';
+  });
 }
 
 class TextComponent extends HTMLElement {
@@ -136,7 +147,18 @@ class TextComponent extends HTMLElement {
   #lastKey;
   #drawing;
   #revision = 0;
-  #resize = new ResizeObserver(() => this.#schedule());
+  #observedWidth;
+  #resize = new ResizeObserver(entries => {
+    let changed = false;
+    for (const entry of entries) {
+      if (entry.target === this.#source) changed = true;
+      else if (entry.target === this.#container && this.#observedWidth !== entry.contentRect.width) {
+        this.#observedWidth = entry.contentRect.width;
+        changed = true;
+      }
+    }
+    if (changed) this.#schedule();
+  });
   #changes = new MutationObserver(() => this.#schedule());
   #schedule = () => {
     ++this.#revision;
@@ -146,13 +168,19 @@ class TextComponent extends HTMLElement {
       this.drawText().catch(error => console.error('Unable to render Madina', error));
     });
   };
+  #precedingLayout = ({ target }) => {
+    // Shadow DOM updates are invisible to the paragraph's MutationObserver.
+    // A previous inline can change width without changing paragraph height.
+    if (target !== this && (this.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_PRECEDING)
+        && !this.#drawing) this.#schedule();
+  };
 
   constructor() {
     super();
     const shadow = this.attachShadow({ mode: 'open' });
     shadow.innerHTML = `<style>
       :host { display: inline; }
-      :host([block]) { display: block; }
+      :host([block]), :host([single-line]:not([single-line="false"])) { display: block; }
       .block { display: block; direction: rtl; text-align: right; }
       .source { position: absolute; left: 0; width: 1em; height: 1px; overflow: hidden;
                 clip-path: inset(50%); white-space: nowrap; }
@@ -176,7 +204,10 @@ class TextComponent extends HTMLElement {
   disconnectedCallback() {
     ++this.#revision;
     cancelAnimationFrame(this.#frame);
-    this.#frame = this.#container = this.#lastKey = null;
+    this.#container?.removeEventListener('dk-layout', this.#precedingLayout, true);
+    this.#frame = this.#container = this.#lastKey = this.layout = null;
+    this.#output.replaceChildren();
+    this.#source.className = '';
     this.#changes.disconnect();
     this.#resize.disconnect();
     window.removeEventListener('resize', this.#schedule);
@@ -185,14 +216,19 @@ class TextComponent extends HTMLElement {
 
   #observe(container) {
     if (container === this.#container) return;
-    if (this.#container) this.#resize.unobserve(this.#container);
+    if (this.#container) {
+      this.#resize.unobserve(this.#container);
+      this.#container.removeEventListener('dk-layout', this.#precedingLayout, true);
+    }
     this.#container = container;
+    this.#observedWidth = undefined;
+    if (container !== this) container.addEventListener('dk-layout', this.#precedingLayout, true);
     this.#resize.observe(container);
     // The preceding prose can change without changing the block's width.
     this.#changes.disconnect();
     this.#changes.observe(container, {
       childList: true, subtree: true, characterData: true, attributes: true,
-      attributeFilter: ['style', 'class', 'dir', 'block', 'justify-last', 'tajweed',
+      attributeFilter: ['style', 'class', 'dir', 'block', 'single-line', 'justify-last', 'tajweed',
                         'spaces-first', 'highlight-justification', 'policy', 'planner', 'hidden'],
     });
   }
@@ -210,6 +246,7 @@ class TextComponent extends HTMLElement {
       ? style.getPropertyValue('--dk-justification-color').trim() || '#e00080'
       : undefined;
     const justifyLast = enabled(this, 'justify-last');
+    const singleLine = enabled(this, 'single-line');
     const spacesFirst = enabled(this, 'spaces-first');
     const policy = this.getAttribute('policy') === 'experimental' ? 'experimental' : 'glyph';
     const planner = this.getAttribute('planner') === 'cpp' ? 'cpp' : 'hybrid';
@@ -221,15 +258,31 @@ class TextComponent extends HTMLElement {
       const dimensions = measure(this.#output, container, inline, size);
       if (!(dimensions.lineWidth > 0)) return;
       return { text, inline, ...dimensions, size, color: style.color, highlightColor,
-        dpr: window.devicePixelRatio, tajweed, justifyLast, spacesFirst, policy, planner };
+        dpr: window.devicePixelRatio, tajweed, justifyLast, singleLine, spacesFirst, policy, planner };
     } finally {
       this.#source.className = previous;
     }
   }
 
+  extraLeadingAfter(previous) {
+    return extraLeading(previous.#output.lastElementChild, this.#output.querySelector('canvas'));
+  }
+
   drawText() {
     ++this.#revision;
-    return this.#drawing ??= this.#draw().finally(() => { this.#drawing = null; });
+    if (this.#drawing) return this.#drawing;
+    const parent = this.isConnected && getComputedStyle(this).display === 'inline' && containingBlock(this);
+    const prior = parent && inlineJobs.get(parent);
+    const draw = () => this.#draw();
+    const pending = prior ? prior.then(draw, draw) : draw();
+    this.#drawing = pending.finally(() => {
+      if (parent && inlineJobs.get(parent) === this.#drawing) inlineJobs.delete(parent);
+      this.#drawing = null;
+    }).then(plan => {
+      if (plan && this.isConnected) this.dispatchEvent(new CustomEvent('dk-layout', { detail: plan }));
+    });
+    if (parent) inlineJobs.set(parent, this.#drawing);
+    return this.#drawing;
   }
 
   async #draw() {
@@ -268,8 +321,7 @@ class TextComponent extends HTMLElement {
           }
           this.#lastKey = key;
           this.layout = plan;
-          this.dispatchEvent(new CustomEvent('dk-layout', { detail: plan }));
-          return;
+          return plan;
         } finally {
           for (const line of lines) line.canvas.close?.();
         }

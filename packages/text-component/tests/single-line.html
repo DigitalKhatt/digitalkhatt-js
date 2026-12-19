@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Madina prescribed line checks</title>
+<style>
+  #page { width: 560px; margin: auto; font-size: 34px; }
+  dk-text { margin-inline: auto; }
+</style>
+<p id="status">Running…</p>
+<div id="page" dir="rtl" lang="ar">
+  <dk-text single-line tajweed>إ͏ِنَّ ٱلَّذِينَ كَفَرُوا۟ سَوَا͏ٓءٌ عَلَيْهِمْ ءَا͏ٔ͏َنذَرْتَهُمْ ا͏ٔ͏َمْ لَمْ تُنذِرْهُمْ</dk-text>
+  <dk-text single-line style="width: 50%">مِنَ ٱلْجِنَّةِ وَٱلنَّاسِ ۝٦</dk-text>
+</div>
+<script type="module">
+  import '../main.js';
+  const status = document.querySelector('#status');
+  const page = document.querySelector('#page');
+  const elements = Array.from(page.querySelectorAll('dk-text'));
+  try {
+    for (const size of [34, 52, 20]) {
+      page.style.fontSize = size + 'px';
+      for (const width of [621, 469, 320, 780]) {
+        page.style.width = width + 'px';
+        await Promise.all(elements.map(e => e.drawText()));
+        for (const [index, element] of elements.entries()) {
+          const lines = element.layout.lines;
+          const [line] = lines;
+          const canvas = element.shadowRoot.querySelector('canvas');
+          const measure = index ? width / 2 : width;
+          if (lines.length !== 1 || line.text !== element.textContent || line.width !== line.renderedWidth ||
+              Math.abs(line.renderedWidth * line.scaleX - line.capacity) > 0.001 ||
+              Math.abs(line.capacity * size / 1000 - measure) > 0.06 ||
+              line.extraSpace > 300 * (line.text.split(' ').length - 1))
+            throw new Error('Prescribed line failed at ' + width + ' × ' + size);
+          const style = getComputedStyle(canvas);
+          const advance = canvas.getBoundingClientRect().width + parseFloat(style.marginLeft) + parseFloat(style.marginRight);
+          if (Math.abs(advance - measure) > 0.1) throw new Error('Canvas missed its measure');
+        }
+      }
+    }
+    const [first, second] = elements;
+    const canvasTop = el => el.shadowRoot.querySelector('canvas').getBoundingClientRect().top;
+    second.textContent = first.textContent;
+    second.style.width = '100%';
+    await second.drawText();
+    if (second.extraLeadingAfter(first)) throw new Error('Unexpected clearance on distinct rows');
+    second.style.transform = 'translateY(' + (canvasTop(first) - canvasTop(second)) + 'px)';
+    if (!(second.extraLeadingAfter(first) > 0)) throw new Error('Overlapping ink was missed');
+    second.style.transform = '';
+    first.setAttribute('block', '');
+    first.removeAttribute('single-line');
+    page.style.width = '200px';
+    await first.drawText();
+    if (first.layout.lines.length < 2) throw new Error('Reflow did not resume');
+    const restored = new Promise(resolve => first.addEventListener('dk-layout', resolve, { once: true }));
+    first.setAttribute('single-line', '');
+    await restored;
+    if (first.layout.lines.length !== 1) throw new Error('Prescribed line did not resume');
+    status.textContent = 'Passed single-line rendering, resize, scaling and reflow.';
+  } catch (error) {
+    status.textContent = 'Failed ' + error;
+    throw error;
+  }
+</script>
+</html>

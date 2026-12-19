@@ -13,12 +13,18 @@ import { MushafLayoutType } from '../../services/qurantext.service';
     </button>
     <mat-menu #menu="matMenu" class="panelClass">
       @for (edition of editions; track edition.type) {
-        <button type="button" mat-menu-item [disabled]="mushafType === edition.type"
-                (click)="mushafSelected.emit(edition.type)">
-          @if (mushafType === edition.type) {
+        <button type="button" mat-menu-item [disabled]="!textMode && mushafType === edition.type"
+                (click)="textMode && mushafType === edition.type ? rendererSelected.emit() : mushafSelected.emit(edition.type)">
+          @if (!textMode && mushafType === edition.type) {
             <mat-icon>check</mat-icon>
           }
           {{edition.label}}
+        </button>
+      }
+      @if (textMode !== undefined) {
+        <button type="button" mat-menu-item [disabled]="textMode" (click)="rendererSelected.emit()">
+          @if (textMode) { <mat-icon>check</mat-icon> }
+          New Madinah (dk-text)
         </button>
       }
     </mat-menu>
@@ -26,6 +32,8 @@ import { MushafLayoutType } from '../../services/qurantext.service';
 })
 export class MushafSelectorComponent {
   @Input({ required: true }) mushafType: MushafLayoutType;
+  @Input() textMode?: boolean;
+  @Output() rendererSelected = new EventEmitter<void>();
   @Output() mushafSelected = new EventEmitter<MushafLayoutType>();
 
   readonly editions = [

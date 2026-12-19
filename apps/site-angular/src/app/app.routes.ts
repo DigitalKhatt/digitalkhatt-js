@@ -76,6 +76,11 @@ export const routes: Routes = [
     ]
   },
   {
+    path: 'text/newmadina',
+    component: WasmMasahifComponent,
+    data: { textComponent: true },
+  },
+  {
     // A parameterized route keeps the reader alive while switching editions.
     path: 'wasm',
     children: [

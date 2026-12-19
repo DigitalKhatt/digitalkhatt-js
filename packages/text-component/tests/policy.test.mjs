@@ -45,6 +45,18 @@ test('charge measured length, including the first substitution with no axis exte
   assert.equal(alternate.cost, 0.65 + 0.65 * alternate.length + 0.2 * alternate.length ** 2);
 });
 
+test('adjust ordinary lam–heh conservatively and protect the dedicated ligature forms', () => {
+  const ordinary = [base('lam.init', 0, 1), base('heh.fina', 3)];
+  for (const shrink of [false, true]) {
+    const choices = opportunities(ordinary, madina, width, shrink);
+    assert.ok(choices.length > 0 && choices.every(c => c.contextCost === madina.existing.sameSubword));
+    assert.deepEqual(opportunities([base('lam.medi.allah', 0), base('heh.fina.allah', 3)],
+      madina, width, shrink), []);
+    assert.deepEqual(opportunities([base('lam.init.lamalef', 0), base('alef.fina.lamalef', 3)],
+      madina, width, shrink), []);
+  }
+});
+
 test('distinguish prior subwords from existing extensions in this joining run', () => {
   const same = [base('behshape.init', 0, 1), base('meem.medi', 1), join[1]];
   const other = [base('alef.isol', 0, 1), ...join];
@@ -160,10 +172,97 @@ test('cache batched prefixes and retain exact UTF-16 offsets and marker groups',
 test('policy validation preserves the nonnegative DP bounds', () => {
   const bad = policy => assert.throws(() => createPlanner({}, policy), TypeError);
   bad({ ...madina, spaceAllowance: 0 });
+  bad({ ...madina, maxExtraSpace: -1 });
+  bad({ ...madina, maxShrink: Infinity });
+  bad({ ...madina, maxShrink: 1.1 });
+  bad({ ...madina, rules: [{ ...madina.rules[0], shrink: 'yes' }] });
   bad({ ...madina, existing: { sameSubword: -1, otherSubword: 0 } });
   for (const override of [{ cost: [1, -1, 0] }, { ratio: Infinity }, { steps: [] },
     { match: [['a'], ['b'], ['c']] }, { replace: { missing: 'other' } }])
     bad({ ...madina, rules: [{ ...madina.rules[0], ...override }] });
+});
+
+test('a narrower join keeps both forms, with positive costs based on the measured reduction', () => {
+  const [small, large] = opportunities(join, madina, width, true);
+  assert.equal(small.kind, 'shrink');
+  assert.deepEqual(small.edits.map(e => [e.from, e.to, e.left || 0, e.right || 0]), [
+    ['meem.init', 'meem.init', -0.125, 0], ['alef.fina', 'alef.fina', 0, -0.125],
+  ]);
+  assert.equal(small.length, -small.gain / madina.nuqta);
+  assert.ok(large.gain < small.gain && small.gain < 0 && large.cost > small.cost && small.cost > 0);
+  assert.equal(fitWords([[small, large]], -40, 1, madina, true).changes[0], large);
+  assert.equal(fitWords([[small, large]], -40, 0, madina, false), null);
+  assert.equal(fitWords([[small, large]], -75, 1, madina, false), null);
+  assert.equal(fitWords([[small], [large]], -75, 1, madina, false).changes.length, 2);
+});
+
+test('consider overfull candidates only if a real contraction passes full positioning', () => {
+  const text = 'a b c';
+  let rejected = false;
+  const shaper = fakeShaper((s, edits) => {
+    if (!edits.length) return 200 * s.length;
+    if (rejected && s === text) return -1;
+    return 200 * s.length - 31;
+  }, s => s.startsWith('a') ? [base('behshape.isol', 0)] : []);
+  const layout = (policy, width) => createPlanner(shaper, policy)({ text, firstWidth: width, lineWidth: 1300 });
+  const fit = layout(madina, 970);
+  assert.equal(fit.lines.length, 1);
+  assert.equal(fit.lines[0].naturalWidth, 1000);
+  assert.equal(fit.lines[0].width, 970);
+  assert.equal(fit.lines[0].extraSpace, 1);
+  assert.equal(fit.lines[0].changes[0].edits[0].to, 'behshape.isol');
+  assert.equal(layout({ ...madina, maxShrink: 0 }, 970).lines.length, 2);
+  assert.equal(layout(madina, 950).lines.length, 2);
+  rejected = true;
+  assert.equal(layout(madina, 970).lines.length, 2);
+  shaper.trialWidths = (_, sites) => sites.flatMap(site => site.steps.map(() => -1));
+  assert.equal(layout(madina, 970).lines.length, 2);
+});
+
+test('never turn a short unfillable line into a single enormous gap', () => {
+  const plan = createPlanner(fakeShaper(s => s.length * 100, () => []));
+  const result = plan({ text: 'a b', firstWidth: 2500, lineWidth: 2500, justifyLast: true });
+  assert.equal(result.lines.length, 1);
+  assert.ok(result.lines[0].fallback);
+  assert.ok(result.lines[0].extraSpace <= madina.maxExtraSpace);
+  assert.ok(result.lines[0].width < result.lines[0].capacity);
+});
+
+test('preserve a supplied line and use only the residual horizontal scale', () => {
+  const text = 'a b c';
+  const shaper = fakeShaper((s, edits) => s.length * 200 + (edits[0]?.left ?? 0) * 100,
+    s => s.startsWith('a') ? [base('a.isol', 0)] : []);
+  shaper.prefixWidths = () => assert.fail('A prescribed line has no break candidates');
+  const rule = { id: 'tail', match: [['a.isol']], steps: [1], cost: [0.1, 0, 0] };
+  const plan = createPlanner(shaper, { ...madina, rules: [rule, { ...rule, shrink: true }] });
+  for (const [width, advance, extra, gain] of [[1100, 1100, 0, 100], [950, 950, 50, -100],
+    [700, 900, 0, -100], [2200, 1700, 600, 100]]) {
+    const result = plan({ text, firstWidth: width, lineWidth: width, singleLine: true });
+    assert.equal(result.lines.length, 1);
+    const [line] = result.lines;
+    assert.equal(line.text, text);
+    assert.equal(line.width, advance);
+    assert.equal(line.extraSpace, extra);
+    assert.equal(line.changes[0].gain, gain);
+    assert.equal(line.scaleX, width / advance);
+    assert.equal(line.fallback, width !== advance);
+  }
+});
+
+test('a fixed line handles a lone word and a rejected combined edit without adding gaps', () => {
+  const shaper = fakeShaper((s, edits) => edits.length && s === 'a b c' ? -1 : s.length * 100 + edits.length * 100,
+    s => s.startsWith('a') ? [base('a.isol', 0)] : []);
+  const plan = createPlanner(shaper, { ...madina, rules: [
+    { id: 'tail', match: [['a.isol']], steps: [1], cost: [0.1, 0, 0] },
+  ] });
+  const fixed = text => plan({ text, firstWidth: 600, lineWidth: 600, singleLine: true }).lines;
+  assert.deepEqual(fixed(''), []);
+  assert.equal(fixed('a')[0].scaleX, 3);
+  assert.equal(fixed('a')[0].extraSpace, 0);
+  const [line] = fixed('a b c');
+  assert.equal(line.applied, 0);
+  assert.equal(line.extraSpace, 100);
+  assert.equal(line.scaleX, 1);
 });
 
 test('resolve only competitive lines and let spacing win before measuring expensive sites', () => {
