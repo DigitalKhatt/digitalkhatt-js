@@ -49,14 +49,15 @@ export interface AyahLayout {
   lines: AyahLine[];
 }
 
-export default class AyahComponent extends HTMLElement {
+export default class TextComponent extends HTMLElement {
   readonly layout?: AyahLayout | null;
   drawText(): Promise<void>;
 }
 
 declare global {
   interface HTMLElementTagNameMap {
-    'dk-ayah': AyahComponent;
+    'dk-text': TextComponent;
+    'dk-ayah': TextComponent;
   }
   interface HTMLElementEventMap {
     'dk-layout': CustomEvent<AyahLayout>;

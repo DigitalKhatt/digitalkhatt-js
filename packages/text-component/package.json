@@ -1,13 +1,13 @@
 {
-  "name": "@digitalkhatt/ayah",
+  "name": "@digitalkhatt/text-component",
   "version": "0.1.0-beta.1",
-  "description": "Justified inline and block Quranic Arabic with the DigitalKhatt Madina font and the <dk-ayah> web component.",
+  "description": "Justified inline and block Quranic Arabic with the DigitalKhatt Madina font and the <dk-text> web component.",
   "type": "module",
   "license": "(MIT AND OFL-1.1)",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/DigitalKhatt/digitalkhatt-js.git",
-    "directory": "packages/ayah"
+    "directory": "packages/text-component"
   },
   "keywords": ["quran", "arabic", "madina", "kashida", "web-component", "wasm"],
   "main": "./main.js",
@@ -23,7 +23,7 @@
     }
   },
   "bin": {
-    "dk-ayah-demo": "serve.mjs"
+    "dk-text-demo": "serve.mjs"
   },
   "files": [
     "main.js",
@@ -32,7 +32,7 @@
     "policy.d.ts",
     "renderer.js",
     "render-text.js",
-    "ayah.worker.js",
+    "text.worker.js",
     "load.js",
     "madina-policy.js",
     "opportunities.js",

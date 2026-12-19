@@ -15,7 +15,7 @@
     const policy = { ...madina, stretchWeight: 0, spaceWeight: 7, spaceAllowance: 120, rules: [] };
     configureGlyphPolicy(policy);
     policy.spaceWeight = 100;
-    const element = document.createElement('dk-ayah');
+    const element = document.createElement('dk-text');
     element.textContent = 'ٱللَّهُ لَا͏ٓ إ͏ِلَٰهَ إ͏ِلَّا هُوَ ٱلْحَيُّ ٱلْقَيُّومُۚ لَا تَا͏ٔ͏ْخُذُهُۥ سِنَةࣱ وَلَا نَوْمࣱۚ';
     element.setAttribute('justify-last', '');
     document.querySelector('#sample').append(element);

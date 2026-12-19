@@ -18,5 +18,5 @@ export interface GlyphPolicy {
 }
 
 export const madina: GlyphPolicy;
-/** Call before connecting the first dk-ayah element. */
+/** Call before connecting the first dk-text element. */
 export function configureGlyphPolicy(policy: GlyphPolicy): void;

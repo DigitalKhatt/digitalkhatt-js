@@ -8,7 +8,7 @@ import { extname } from 'node:path';
 import { brotliCompressSync, constants } from 'node:zlib';
 
 const root = new URL('./', import.meta.url);
-const prefix = '/packages/ayah/';
+const prefix = '/packages/text-component/';
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',

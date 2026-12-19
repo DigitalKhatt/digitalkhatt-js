@@ -5,14 +5,14 @@ const width = byId('width');
 const size = byId('size');
 const current = byId('current');
 const cpp = byId('cpp');
-cpp.onchange = () => current.querySelector('dk-ayah').setAttribute('planner', cpp.checked ? 'cpp' : 'hybrid');
+cpp.onchange = () => current.querySelector('dk-text').setAttribute('planner', cpp.checked ? 'cpp' : 'hybrid');
 const previous = current.cloneNode(true);
 previous.id = 'previous';
 previous.querySelector('h2').textContent = byId('experimental').textContent;
 previous.querySelector('details').remove();
 previous.querySelector('p').removeAttribute('id');
 previous.querySelector('footer').removeAttribute('id');
-previous.querySelector('dk-ayah').setAttribute('policy', 'experimental');
+previous.querySelector('dk-text').setAttribute('policy', 'experimental');
 const examples = [current, previous];
 let preferredWidth = width.valueAsNumber;
 
@@ -26,7 +26,7 @@ function update() {
   byId('em').value = size.value + ' px';
   for (const panel of examples) {
     const paragraph = panel.querySelector('p');
-    const ayah = panel.querySelector('dk-ayah');
+    const ayah = panel.querySelector('dk-text');
     paragraph.style.width = width.value + 'px';
     ayah.style.fontSize = size.value + 'px';
     ayah.toggleAttribute('justify-last', byId('justify').checked);
@@ -49,7 +49,7 @@ for (const button of document.querySelectorAll('.switch button')) {
     } else {
       for (const panel of examples) {
         panel.querySelector('p').classList.toggle('block', button.id === 'block');
-        panel.querySelector('dk-ayah').toggleAttribute('block', button.id === 'block');
+        panel.querySelector('dk-text').toggleAttribute('block', button.id === 'block');
       }
     }
     update();
@@ -85,7 +85,7 @@ function showChanges(lines) {
 }
 
 for (const panel of examples) {
-  panel.querySelector('dk-ayah').addEventListener('dk-layout', ({ detail }) => {
+  panel.querySelector('dk-text').addEventListener('dk-layout', ({ detail }) => {
     const px = units => (units * size.valueAsNumber / 1000).toFixed(1) + ' px';
     const first = detail.startsOnNewLine ? 'Starts on a new line' : 'First line ' + px(detail.lines[0].capacity);
     panel.querySelector('footer').textContent = [first, 'Full width ' + width.value + ' px',
@@ -99,7 +99,7 @@ for (const panel of examples) {
 }
 // The first layout reports whether the loaded WASM build includes the comparison policy.
 if (new URLSearchParams(location.search).get('policy') === 'experimental') {
-  current.querySelector('dk-ayah').addEventListener('dk-layout', ({ detail }) => {
+  current.querySelector('dk-text').addEventListener('dk-layout', ({ detail }) => {
     if (detail.comparisonAvailable) byId('experimental').click();
   }, { once: true });
 }

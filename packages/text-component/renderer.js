@@ -5,7 +5,7 @@ let madina, policy;
 
 // All elements share one font and planner. Configure it before the first render.
 export function configureGlyphPolicy(data) {
-  if (madina) throw new Error('Configure the glyph policy before connecting dk-ayah');
+  if (madina) throw new Error('Configure the glyph policy before connecting dk-text');
   policy = structuredClone(data);
 }
 
@@ -75,8 +75,8 @@ async function start() {
   if (typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined') return localRenderer(await prepare(policy));
   let worker;
   try {
-    worker = new Worker(new URL('./ayah.worker.js', import.meta.url),
-      { type: 'module', name: 'dk-ayah' });
+    worker = new Worker(new URL('./text.worker.js', import.meta.url),
+      { type: 'module', name: 'dk-text' });
   } catch {
     return localRenderer(await prepare(policy));
   }

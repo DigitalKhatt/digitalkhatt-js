@@ -128,7 +128,7 @@ function separateInk(canvases) {
   }
 }
 
-class AyahComponent extends HTMLElement {
+class TextComponent extends HTMLElement {
   #output;
   #source;
   #container;
@@ -283,5 +283,6 @@ class AyahComponent extends HTMLElement {
   }
 }
 
-customElements.define('dk-ayah', AyahComponent);
-export default AyahComponent;
+customElements.define('dk-text', TextComponent);
+customElements.define('dk-ayah', class extends TextComponent {});
+export default TextComponent;

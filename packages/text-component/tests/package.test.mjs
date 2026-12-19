@@ -15,7 +15,7 @@ function npm(cwd, ...args) {
 }
 
 test('the beta installs offline with its worker, runtime, types and notices', t => {
-  const dir = mkdtempSync(join(tmpdir(), 'dk-ayah-'));
+  const dir = mkdtempSync(join(tmpdir(), 'dk-text-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const [pack] = JSON.parse(npm(root, 'pack', '--json', '--pack-destination', dir));
   const files = new Set(pack.files.map(file => file.path));
@@ -30,9 +30,11 @@ test('the beta installs offline with its worker, runtime, types and notices', t 
   const { loader, pack: font, fonts: { madina } } = runtime;
   for (const file of ['LICENSE', 'assets/LICENSE', 'assets/MPLib-NOTICES.txt',
     'assets/fonts/madina/LICENSE', 'THIRD-PARTY-NOTICES.txt', 'main.d.ts', 'policy.d.ts',
-    pkg.bin['dk-ayah-demo'], 'demo.js', 'index.html', 'ayah.worker.js', 'assets/' + loader])
+    'serve.mjs', 'demo.js', 'index.html', 'text.worker.js', 'assets/' + loader])
     assert(read(file).length, file);
 
+  assert.equal(pkg.name, '@digitalkhatt/text-component');
+  assert.equal(pkg.bin['dk-text-demo'], 'serve.mjs');
   assert.equal(read('assets/' + font.url).length, font.files.reduce((sum, [, n]) => sum + n, 0));
   const wasm = 'assets/' + loader.replace(/\.js$/, '.wasm');
   assert.deepEqual([...files].filter(file => file.endsWith('.wasm')), [wasm]);
@@ -44,11 +46,13 @@ test('the beta installs offline with its worker, runtime, types and notices', t 
 
   // Resolve through the consumer's node_modules, not the repository.
   execFileSync(process.execPath, ['--input-type=module', '-e', `
-    import { madina, configureGlyphPolicy } from '@digitalkhatt/ayah/policy';
+    import { madina, configureGlyphPolicy } from '@digitalkhatt/text-component/policy';
     configureGlyphPolicy(madina);
     globalThis.HTMLElement = class {};
     globalThis.customElements = { define(name, type) { this[name] = type; } };
-    const { default: Ayah } = await import('@digitalkhatt/ayah');
-    if (customElements['dk-ayah'] !== Ayah) throw Error('Registration failed');
+    const { default: TextComponent } = await import('@digitalkhatt/text-component');
+    if (customElements['dk-text'] !== TextComponent) throw Error('Registration failed');
+    if (!(customElements['dk-ayah'].prototype instanceof TextComponent))
+      throw Error('The legacy tag must use the same component');
   `], { cwd: dir });
 });

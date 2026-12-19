@@ -8,11 +8,11 @@
   .scrollable #sample { margin-inline: auto }
   #sample { padding: 8px 16px; border: 2px solid #ccc; font-size: 22px; line-height: 1.35 }
   #prefix { display: inline-block; white-space: nowrap; overflow: hidden }
-  dk-ayah { font-size: 32px }
+  dk-text { font-size: 32px }
 </style>
 <p id="status">Running…</p>
 <div id="viewport">
-<div id="sample" dir="rtl"><span id="prefix">قال تعالى</span><dk-ayah>إ͏ِنَّ ٱلَّذِينَ كَفَرُوا۟ سَوَا͏ٓءٌ عَلَيْهِمْ ءَا͏ٔ͏َنذَرْتَهُمْ ا͏ٔ͏َمْ لَمْ تُنذِرْهُمْ لَا يُو͏ٔ͏ْمِنُونَ ۝٦</dk-ayah><span id="tail"> هنا</span></div>
+<div id="sample" dir="rtl"><span id="prefix">قال تعالى</span><dk-text>إ͏ِنَّ ٱلَّذِينَ كَفَرُوا۟ سَوَا͏ٓءٌ عَلَيْهِمْ ءَا͏ٔ͏َنذَرْتَهُمْ ا͏ٔ͏َمْ لَمْ تُنذِرْهُمْ لَا يُو͏ٔ͏ْمِنُونَ ۝٦</dk-text><span id="tail"> هنا</span></div>
 </div>
 <script type="module">
   import '../main.js';
@@ -22,7 +22,7 @@
   const sample = document.querySelector('#sample');
   const prefix = document.querySelector('#prefix');
   const tail = document.querySelector('#tail');
-  const component = document.querySelector('dk-ayah');
+  const component = document.querySelector('dk-text');
   const verse = component.textContent;
   const rect = element => element.getBoundingClientRect();
   const canvases = () => [...component.shadowRoot.querySelectorAll('canvas')];

@@ -1,4 +1,4 @@
-# Independent Madina component. The Mushaf build and dk-text do not link this target.
+# Independent Madina component. The shared Mushaf build uses a separate target.
 add_subdirectory(glyphtex EXCLUDE_FROM_ALL)
 set_target_properties(glyphtex PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_compile_options(glyphtex PRIVATE -fexceptions)
@@ -14,7 +14,7 @@ target_link_options(dkayahwasm PRIVATE --bind -sDISABLE_EXCEPTION_CATCHING=0
   -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=1048576 "-sEXPORTED_RUNTIME_METHODS=FS,getExceptionMessage"
   -sMODULARIZE=1 -sEXPORT_ES6=1 -sENVIRONMENT=web,worker $<$<CONFIG:Debug>:-g>)
 
-set(DKAYAH_FONT_PROJECT "${CMAKE_SOURCE_DIR}/madinafont/madina.mp" CACHE FILEPATH "Madina project for dk-ayah")
+set(DKAYAH_FONT_PROJECT "${CMAKE_SOURCE_DIR}/madinafont/madina.mp" CACHE FILEPATH "Madina project for dk-text")
 get_target_property(resources digitalkhatt::otlayout DIGITALKHATT_RESOURCE_DIR)
 if(DKAYAH_STANDALONE)
   find_program(DKAYAH_TERSER terser HINTS "${EMSCRIPTEN_ROOT_PATH}/node_modules/.bin"

@@ -1,21 +1,28 @@
-# @digitalkhatt/ayah
+# @digitalkhatt/text-component
 
-`<dk-ayah>` justifies Quranic Arabic in the Madina font. Place an ayah
+`<dk-text>` justifies Quranic Arabic in the Madina font. Place an ayah
 inside ordinary prose or add `block` for a separate paragraph. The beta
 ships the font, WebAssembly engine, worker and TypeScript declarations.
 It requires no external font service or native build.
 
 ## Try the beta
 
-In an npm project, install the supplied archive and start the local demo.
-Use Node.js 22 or newer for the demo command.
+Once the beta is published, install it from npm in your project directory.
 
 ```sh
-npm install ./digitalkhatt-ayah-0.1.0-beta.1.tgz
-npx dk-ayah-demo 8140
+npm install @digitalkhatt/text-component@beta
 ```
 
-Open [the demo](http://127.0.0.1:8140/packages/ayah/). Change the width,
+If you have the local beta archive, you can install it before publication
+with `npm install ./digitalkhatt-text-component-0.1.0-beta.1.tgz`.
+
+Start the demo with Node.js 22 or newer.
+
+```sh
+npx dk-text-demo 8140
+```
+
+Open [the demo](http://127.0.0.1:8140/packages/text-component/). Change the width,
 font size or justification policy. The server listens on the loopback
 interface. Stop it with Ctrl+C.
 
@@ -25,13 +32,13 @@ Import the package once in your browser entry point. For server-rendered
 apps, import it on the client after mounting.
 
 ```js
-import '@digitalkhatt/ayah';
+import '@digitalkhatt/text-component';
 ```
 
 ```html
 <p dir="rtl" lang="ar">
   قال تعالى
-  <dk-ayah style="font-size:32px">ذَٰلِكَ ٱلْكِتَٰبُ لَا رَيْبَۛ فِيهِۛ هُدࣰى لِّلْمُتَّقِينَ ۝٢</dk-ayah>
+  <dk-text style="font-size:32px">ذَٰلِكَ ٱلْكِتَٰبُ لَا رَيْبَۛ فِيهِۛ هُدࣰى لِّلْمُتَّقِينَ ۝٢</dk-text>
 </p>
 ```
 
@@ -43,7 +50,7 @@ modules. Vite copies and versions the assets in production builds.
 
 ```js
 export default {
-  optimizeDeps: { exclude: ['@digitalkhatt/ayah'] },
+  optimizeDeps: { exclude: ['@digitalkhatt/text-component'] },
 };
 ```
 
@@ -51,11 +58,11 @@ export default {
 
 You can also copy the installed package directory into a static public
 directory, keeping the files together. For example, with
-`node_modules/@digitalkhatt/ayah` copied to `public/dk-ayah`, use the
+`node_modules/@digitalkhatt/text-component` copied to `public/dk-text`, use the
 following script in place of the package import.
 
 ```html
-<script type="module" src="/dk-ayah/main.js"></script>
+<script type="module" src="/dk-text/main.js"></script>
 ```
 
 Serve over HTTP or HTTPS from the same origin, with JavaScript modules
@@ -86,6 +93,12 @@ The **Feature-based** policy uses a different cost scale. Add `?policy=experimen
 | `tajweed` | Apply Tajweed across the selected lines. |
 | `highlight-justification` | Override Tajweed on selected bases using `--dk-justification-color` (default `#e00080`). |
 
+Existing `<dk-ayah>` markup also works with this package. To migrate a
+fixed-width example from the original `<dk-text>` demo, use
+`<dk-text block justify-last style="width:700px">` to fit the final line to
+the requested width. The current planners use the attributes in the table
+above. The old `just` and `expansion` switches no longer apply.
+
 The component handles a single plain-text paragraph in horizontal flow.
 It collapses ASCII layout whitespace and preserves CGJs and marks. It assumes
 a constant continuation width. A group too wide for the remaining space starts
@@ -103,11 +116,11 @@ line-relative UTF-16 offsets.
 
 The default rules are data in [madina-policy.js](madina-policy.js). You can
 also pass a plain object, including one loaded from JSON, before connecting
-the first element. For a page with existing `<dk-ayah>` markup, configure
+the first element. For a page with existing `<dk-text>` markup, configure
 the renderer before importing the module that registers the element.
 
 ```js
-import { configureGlyphPolicy, madina } from '@digitalkhatt/ayah/policy';
+import { configureGlyphPolicy, madina } from '@digitalkhatt/text-component/policy';
 
 configureGlyphPolicy({
   ...madina,
@@ -116,13 +129,13 @@ configureGlyphPolicy({
     ? { ...rule, steps: [0.5, 1, 1.5], cost: [0.3, 0.55, 0.18] }
     : rule),
 });
-await import('@digitalkhatt/ayah');
+await import('@digitalkhatt/text-component');
 ```
 
 The worker and local fallback use the same configuration. All elements
 share a snapshot of the policy and reuse the same planner for each mode. Configuration after the
 renderer starts throws. To use the default configuration, just import
-`@digitalkhatt/ayah`. No WebAssembly rebuild is needed to change the data.
+`@digitalkhatt/text-component`. No WebAssembly rebuild is needed to change the data.
 
 Each rule has an `id`, one or two lists of glyph names in `match`, a list of
 axis `steps`, and three `cost` coefficients. The optional `replace` object
@@ -204,7 +217,7 @@ feasibility and breaks are recomputed for every new measure.
 
 ## Package development
 
-From `packages/ayah` in the JavaScript repository, run `npm start` for
+From `packages/text-component` in the JavaScript repository, run `npm start` for
 the demo, `npm test` for the planner and package tests, and `npm pack`
 to create a shareable archive. The checked-in runtime is ready to pack.
 The package is configured for the `beta` distribution tag.
@@ -220,7 +233,7 @@ widths in font units at 1,000 units per em. Create a new planner to change
 the font or policy. The library has no browser or DigitalKhatt dependency.
 
 ```sh
-src=digitalkhatt-js/packages/ayah/glyphtex
+src=digitalkhatt-js/packages/text-component/glyphtex
 out=tools/font_validation/output/ayah/glyphtex
 cmake -S "$src" -B "$out" -DCMAKE_BUILD_TYPE=Release
 cmake --build "$out"
@@ -258,10 +271,10 @@ Serve the JavaScript modules and the complete `assets/` folder together,
 including the licenses. The worker loads the Madina-only WebAssembly module.
 Browsers without worker support use the local renderer. Restart the preview
 server after rebuilding because it compresses a snapshot at startup.
-Open the [layout tests](http://127.0.0.1:8140/packages/ayah/tests/paragraph.html),
-[configuration tests](http://127.0.0.1:8140/packages/ayah/tests/policy.html),
-[measurement tests](http://127.0.0.1:8140/packages/ayah/tests/measurements.html)
-and [loading tests](http://127.0.0.1:8140/packages/ayah/tests/loading.html)
+Open the [layout tests](http://127.0.0.1:8140/packages/text-component/tests/paragraph.html),
+[configuration tests](http://127.0.0.1:8140/packages/text-component/tests/policy.html),
+[measurement tests](http://127.0.0.1:8140/packages/text-component/tests/measurements.html)
+and [loading tests](http://127.0.0.1:8140/packages/text-component/tests/loading.html)
 in a browser.
 
 ## Licenses

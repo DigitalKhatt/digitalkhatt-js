@@ -17,7 +17,7 @@
   if (window.Worker && window.OffscreenCanvas) {
     window.Worker = class extends Worker {
       constructor(url, options) {
-        check(url.href === new URL('../ayah.worker.js', import.meta.url).href, 'Start the text worker');
+        check(url.href === new URL('../text.worker.js', import.meta.url).href, 'Start the text worker');
         super(new URL('./observed-worker.js', import.meta.url), options);
         workers++;
         this.addEventListener('message', event => {
@@ -35,8 +35,8 @@
   }
 
   try {
-    const elements = ['ٱللَّهُ', 'ٱلْحَيُّ'].map(text => {
-      const element = document.createElement('dk-ayah');
+    const elements = [['dk-text', 'ٱللَّهُ'], ['dk-ayah', 'ٱلْحَيُّ']].map(([tag, text]) => {
+      const element = document.createElement(tag);
       element.textContent = text;
       return element;
     });
@@ -46,7 +46,7 @@
     await Promise.all(ready);
     const [first, second] = elements;
     check(first.renderer && first.renderer === second.renderer,
-      'Concurrent elements must share one engine');
+      'Both tags must share one engine');
     const count = resources().length;
     if (window.Worker && window.OffscreenCanvas) {
       check(workers === 1 && first.renderer.mode === 'worker', 'Use one dedicated worker');
