@@ -3,8 +3,6 @@
   "fonts": {
     "madina": {
       "project": "madina.mp",
-      "module": "libmadina.wasm",
-      "url": "fonts/madina/libmadina.wasm",
       "files": []
     }
   },
@@ -62,5 +60,5 @@
       ]
     ]
   },
-  "version": "8060f3cd82a7fb89"
+  "version": "fe039c87a35280ea"
 }

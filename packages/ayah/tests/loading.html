@@ -54,7 +54,7 @@
     check(elements.every(e => e.layout.lines[0].text === e.textContent), 'Route each render to its own element');
     const files = resources().map(name => new URL(name).pathname.slice(new URL(root).pathname.length));
     const expected = ['runtime.json', 'dkayahwasm.js', 'dkayahwasm.wasm',
-      'dkayahwasm.data', 'fonts/madina/libmadina.wasm'];
+      'dkayahwasm.data'];
     check(files.sort().join() === expected.sort().join(), 'Expected one request per asset');
     first.remove();
     const again = rendered(first);
@@ -83,7 +83,7 @@
       await detached;
       check(updates.length === 1, 'Discard a reply after disconnection');
     }
-    status.textContent = 'Passed lazy loading, five runtime requests, sharing, reconnection and updates (' +
+    status.textContent = 'Passed lazy loading, four runtime requests, sharing, reconnection and updates (' +
       first.renderer.mode + ').';
   } catch (error) {
     status.textContent = 'Failed — ' + error.message;

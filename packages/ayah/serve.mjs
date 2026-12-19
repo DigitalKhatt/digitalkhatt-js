@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 // Local preview of the component's production HTTP settings. Serve one
 // consistent build and do the compression before the first request.
 import { createHash } from 'node:crypto';
@@ -6,7 +7,8 @@ import { createServer } from 'node:http';
 import { extname } from 'node:path';
 import { brotliCompressSync, constants } from 'node:zlib';
 
-const root = new URL('../', import.meta.url);
+const root = new URL('./', import.meta.url);
+const prefix = '/packages/ayah/';
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -22,17 +24,17 @@ function store(path) {
   const body = readFileSync(new URL(path, root));
   const br = brotliCompressSync(body, { params: { [constants.BROTLI_PARAM_QUALITY]: 5 } });
   const hash = createHash('sha256').update(body).digest('hex');
-  files.set('/packages/' + path, { body, br, type, etag: 'W/"' + hash + '"' });
+  files.set(prefix + path, { body, br, type, etag: 'W/"' + hash + '"' });
 }
 function collect(directory) {
   for (const file of readdirSync(new URL(directory, root), { withFileTypes: true })) {
     const path = directory + file.name;
-    if (file.isDirectory()) collect(path + '/');
+    if (file.isDirectory() && (path === 'assets' || path === 'tests' || path.startsWith('assets/')))
+      collect(path + '/');
     if (file.isFile()) store(path);
   }
 }
-collect('ayah/');
-const prefix = '/packages/ayah/';
+collect('');
 const { version } = JSON.parse(files.get(prefix + 'assets/runtime.json').body);
 
 const server = createServer((req, res) => {

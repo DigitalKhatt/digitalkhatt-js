@@ -1,17 +1,72 @@
-# Madina Ayah paragraphs
+# @digitalkhatt/ayah
 
-Import the component once. Use it inline within ordinary prose or add `block` for a separate paragraph.
+`<dk-ayah>` justifies Quranic Arabic in the Madina font. Place an ayah
+inside ordinary prose or add `block` for a separate paragraph. The beta
+ships the font, WebAssembly engine, worker and TypeScript declarations.
+It requires no external font service or native build.
+
+## Try the beta
+
+In an npm project, install the supplied archive and start the local demo.
+Use Node.js 22 or newer for the demo command.
+
+```sh
+npm install ./digitalkhatt-ayah-0.1.0-beta.1.tgz
+npx dk-ayah-demo 8140
+```
+
+Open [the demo](http://127.0.0.1:8140/packages/ayah/). Change the width,
+font size or justification policy. The server listens on the loopback
+interface. Stop it with Ctrl+C.
+
+## Use in a browser app
+
+Import the package once in your browser entry point. For server-rendered
+apps, import it on the client after mounting.
+
+```js
+import '@digitalkhatt/ayah';
+```
 
 ```html
-<script type="module" src="./packages/ayah/main.js"></script>
 <p dir="rtl" lang="ar">
   قال تعالى
   <dk-ayah style="font-size:32px">ذَٰلِكَ ٱلْكِتَٰبُ لَا رَيْبَۛ فِيهِۛ هُدࣰى لِّلْمُتَّقِينَ ۝٢</dk-ayah>
 </p>
 ```
 
-From the JavaScript repository run `node packages/ayah/serve.mjs 8140` and open
-[the demo](http://127.0.0.1:8140/packages/ayah/). **Compare** uses the same
+### Vite
+
+In `vite.config.js`, exclude this package from development dependency
+prebundling. This keeps the worker and runtime URLs relative to their
+modules. Vite copies and versions the assets in production builds.
+
+```js
+export default {
+  optimizeDeps: { exclude: ['@digitalkhatt/ayah'] },
+};
+```
+
+### Plain HTML and other bundlers
+
+You can also copy the installed package directory into a static public
+directory, keeping the files together. For example, with
+`node_modules/@digitalkhatt/ayah` copied to `public/dk-ayah`, use the
+following script in place of the package import.
+
+```html
+<script type="module" src="/dk-ayah/main.js"></script>
+```
+
+Serve over HTTP or HTTPS from the same origin, with JavaScript modules
+served as `text/javascript` and WASM as `application/wasm`. Enable Brotli
+or gzip for the runtime files. The first connected element loads the
+runtime. Further elements share it. The renderer uses a module worker
+with OffscreenCanvas and falls back to the main thread when unavailable.
+
+## Demo and attributes
+
+**Compare** uses the same
 text, font, dimensions and rendering options in both panels. **Highlight kashidas**
 colors the selected alternate or both halves of a join. Open **Inspect line costs
 and selected glyphs** to see the substitutions, axis increments, measured
@@ -52,8 +107,7 @@ the first element. For a page with existing `<dk-ayah>` markup, configure
 the renderer before importing the module that registers the element.
 
 ```js
-import { configureGlyphPolicy } from './packages/ayah/renderer.js';
-import { madina } from './packages/ayah/madina-policy.js';
+import { configureGlyphPolicy, madina } from '@digitalkhatt/ayah/policy';
 
 configureGlyphPolicy({
   ...madina,
@@ -62,13 +116,13 @@ configureGlyphPolicy({
     ? { ...rule, steps: [0.5, 1, 1.5], cost: [0.3, 0.55, 0.18] }
     : rule),
 });
-await import('./packages/ayah/main.js');
+await import('@digitalkhatt/ayah');
 ```
 
 The worker and local fallback use the same configuration. All elements
 share a snapshot of the policy and reuse the same planner for each mode. Configuration after the
 renderer starts throws. To use the default configuration, just import
-`main.js`. No WebAssembly rebuild is needed to change the data.
+`@digitalkhatt/ayah`. No WebAssembly rebuild is needed to change the data.
 
 Each rule has an `id`, one or two lists of glyph names in `match`, a list of
 axis `steps`, and three `cost` coefficients. The optional `replace` object
@@ -148,13 +202,14 @@ candidate lines and 2,048 fully positioned advances. The last cache uses
 the complete line and all edits, including both axis deltas. Spacing,
 feasibility and breaks are recomputed for every new measure.
 
-## Build and test
+## Package development
 
-Run the JavaScript planner tests from the workspace root.
+From `packages/ayah` in the JavaScript repository, run `npm start` for
+the demo, `npm test` for the planner and package tests, and `npm pack`
+to create a shareable archive. The checked-in runtime is ready to pack.
+The package is configured for the `beta` distribution tag.
 
-```sh
-node --test digitalkhatt-js/packages/ayah/tests/policy.test.mjs
-```
+### Rebuild the runtime
 
 The reference [C++20 library](glyphtex/include/glyphtex/planner.h) builds on its own
 with the standard library. Implement `glyphtex::Shaper` for a stable shaping
@@ -175,9 +230,22 @@ ctest --test-dir "$out" --output-on-failure
 From the DigitalKhatt workspace with the engine and Madina checkouts run
 
 ```sh
-cmake --preset emscripten -DDKAYAH_COMPARE=ON
-cmake --build --preset release-dkayah
+cmake --preset emscripten-ayah
+cmake --build --preset release-dkayah-npm
 ```
+
+The npm preset sets `DKAYAH_STANDALONE=ON` and compiles the engine and
+Madina with `-Oz -flto` in a separate build directory. Madina's factory
+is statically linked into `dkayahwasm.wasm`. This build disables HarfBuzz
+outline drawing, embedded color fonts and Apple Advanced Typography.
+The component draws Madina outlines and applies Tajweed colors on canvas.
+The shared Mushaf build retains its own HarfBuzz configuration and plugins.
+
+Release builds with this preset use Terser to minify the JavaScript loader
+before computing the asset version. CMake looks for Terser in Emscripten's
+`node_modules/.bin` and on the host PATH. Set `-DDKAYAH_TERSER=/path/to/terser`
+to select a different installation. The four runtime downloads are the
+manifest, JavaScript loader, WASM module and packed font data.
 
 The default project is `madinafont/madina.mp`. Set `DKAYAH_FONT_PROJECT`
 to select another Madina source snapshot. The optional [comparison](comparison/)
@@ -195,3 +263,10 @@ Open the [layout tests](http://127.0.0.1:8140/packages/ayah/tests/paragraph.html
 [measurement tests](http://127.0.0.1:8140/packages/ayah/tests/measurements.html)
 and [loading tests](http://127.0.0.1:8140/packages/ayah/tests/loading.html)
 in a browser.
+
+## Licenses
+
+The component and engine ship with their respective MIT licenses in
+`LICENSE` and `assets/LICENSE`. The Madina font includes the SIL Open Font
+License 1.1 in `assets/fonts/madina/LICENSE`. See `assets/MPLib-NOTICES.txt`
+and `THIRD-PARTY-NOTICES.txt` for additional notices.

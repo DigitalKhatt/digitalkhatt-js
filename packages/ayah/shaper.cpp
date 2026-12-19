@@ -17,6 +17,9 @@
 #include "comparison/ExperimentalLine.h"
 #endif
 
+// Madina's existing plugin entry point is linked into this module.
+extern "C" Automedina* font_create(OtLayout*, MPFont*, bool);
+
 namespace {
 using emscripten::val;
 using Buffer = std::unique_ptr<hb_buffer_t, decltype(&hb_buffer_destroy)>;
@@ -203,7 +206,7 @@ public:
     };
     source.initialize("MPGUI:=1;" + read("mfplain.mp") + read("mpost.mp") + read("vmf.mp") + read(project), project);
     digitalkhatt::project::ProjectGlyphSources::load(project).registerWith(source);
-    layout = std::make_unique<OtLayout>(&source, true);
+    layout = std::make_unique<OtLayout>(&source, true, false, font_create);
     layout->useNormAxisValues = false;
     layout->complexChainFormat = feayy::complex_chain::checkedOutputFormat(2);
     layout->loadLookupFile("features.fea");
