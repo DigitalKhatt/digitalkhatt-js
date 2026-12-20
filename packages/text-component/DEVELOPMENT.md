@@ -274,6 +274,12 @@ Use `-DDKAYAH_COMPARE=OFF` and rebuild to exclude both the C++ reference
 planner and the Experimental implementation. The demo hides the comparison
 controls for that build. The hybrid planner still uses the live Madina shaper.
 
+The browser's `policy="experimental"` calls the comparison code in this
+package. It shares width measurement helpers with the engine. Retiring
+the native Mushaf `JustType::Experimental` entry leaves this separate
+paragraph implementation in the module. For a smaller distribution, build
+with `DKAYAH_COMPARE=OFF` and keep a comparison build for development.
+
 Serve the JavaScript modules and the complete `assets/` folder together,
 including the licenses. The worker loads the Madina-only WebAssembly module.
 Browsers without worker support use the local renderer. Restart the preview

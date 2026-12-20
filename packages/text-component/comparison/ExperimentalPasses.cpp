@@ -629,27 +629,6 @@ static void applyExperimentalJust(const LineTextInfo& lineTextInfo, Trial& justI
       applyKashidasSubWords(lineTextInfo, justInfo, StretchType::SecondKashidaNotSameSubWord, 2) ||
       applyKashidasSubWords(lineTextInfo, justInfo, StretchType::SecondKashidaSameSubWord, 2);
 }
-static std::vector<runtime::StretchWindow> stretchWindows(const std::vector<WordInfo>& words) {
-  // The adjacent glyph can itself be a contextual alternate, e.g. feh before yeh.
-  constexpr std::size_t neighborBases = 2;
-  std::vector<runtime::StretchWindow> windows;
-  windows.reserve(words.size());
-  for (std::size_t i = 0; i < words.size(); ++i) {
-    int start = words[i].startIndex;
-    int end = words[i].endIndex + 1;
-    if (i > 0) {
-      const auto& previous = words[i - 1];
-      const auto count = previous.baseIndexes.size();
-      start = previous.startIndex + (count > neighborBases ? previous.baseIndexes[count - neighborBases] : 0);
-    }
-    if (i + 1 < words.size()) {
-      const auto& next = words[i + 1];
-      end = next.baseIndexes.size() > neighborBases ? next.startIndex + next.baseIndexes[neighborBases] : next.endIndex + 1;
-    }
-    windows.push_back({start, end, {}});
-  }
-  return windows;
-}
 
 } // namespace
 
@@ -671,7 +650,7 @@ ExperimentalFit fitExperimentalCandidate(hb_font_t* font, TextString text, int n
   info.textLineWidth = initial;
   if (initial < info.desiredWidth) {
     info.layoutResult.resize(line.wordInfos.size());
-    info.stretchWindows = stretchWindows(line.wordInfos);
+    info.stretchWindows = runtime::stretchWindows(line.wordInfos);
     applyExperimentalJust(line, info);
   }
   auto& result = info.fit;
