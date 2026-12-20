@@ -268,17 +268,16 @@ The default project is `madinafont/madina.mp`. Set `DKAYAH_FONT_PROJECT`
 to select another Madina source snapshot. If that directory contains
 `madina.cpp`, the build links its matching plugin. The packed font sources
 for beta.1 come from Madina revision `8e0e086` on `assisted-positioning`.
-The optional [comparison](comparison/)
-code keeps the previous pass order, cost model and paragraph search.
-Use `-DDKAYAH_COMPARE=OFF` and rebuild to exclude both the C++ reference
-planner and the Experimental implementation. The demo hides the comparison
-controls for that build. The hybrid planner still uses the live Madina shaper.
+The npm preset sets `DKAYAH_COMPARE=OFF`. It omits the C++ reference
+planner and the earlier Experimental paragraph implementation. The demo
+hides their comparison controls. The default JavaScript planner continues
+to use the live Madina shaper.
 
-The browser's `policy="experimental"` calls the comparison code in this
-package. It shares width measurement helpers with the engine. Retiring
-the native Mushaf `JustType::Experimental` entry leaves this separate
-paragraph implementation in the module. For a smaller distribution, build
-with `DKAYAH_COMPARE=OFF` and keep a comparison build for development.
+For development, configure with `cmake --preset emscripten-ayah
+-DDKAYAH_COMPARE=ON` and rebuild. This enables the browser's
+`policy="experimental"` using the [comparison](comparison/) source in
+this package. It shares width measurement helpers with the engine and
+works independently of `DIGITALKHATT_ENABLE_LEGACY_JUSTIFIERS`.
 
 Serve the JavaScript modules and the complete `assets/` folder together,
 including the licenses. The worker loads the Madina-only WebAssembly module.
