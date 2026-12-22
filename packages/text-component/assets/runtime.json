@@ -28,15 +28,15 @@
       ],
       [
         "fonts/madina/features.fea",
-        4846
+        4891
       ],
       [
         "fonts/madina/parameters.json",
-        127732
+        127851
       ],
       [
         "fonts/madina/font-project.json",
-        17093
+        17260
       ],
       [
         "fonts/madina/joining.fea",
@@ -64,11 +64,11 @@
       ],
       [
         "fonts/madina/kerning.fea",
-        19563
+        20170
       ],
       [
         "fonts/madina/marks.fea",
-        18505
+        18633
       ],
       [
         "fonts/madina/mark-stacking.fea",
@@ -84,7 +84,7 @@
       ],
       [
         "fonts/madina/justification.fea",
-        19463
+        19656
       ],
       [
         "fonts/madina/kashida.fea",
@@ -92,15 +92,15 @@
       ],
       [
         "fonts/madina/justification-policy.fea",
-        7782
+        14953
       ],
       [
         "fonts/madina/glyphs.mp",
-        295635
+        295634
       ],
       [
         "fonts/madina/glyphs-general.mp",
-        14381
+        17816
       ],
       [
         "fonts/madina/glyphs-tracing.mp",
@@ -108,5 +108,5 @@
       ]
     ]
   },
-  "version": "1cd88ef80b3c3d75"
+  "version": "57cf052ccf5e0c74"
 }
