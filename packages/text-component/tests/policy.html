@@ -23,9 +23,9 @@
     for (const line of lines) {
       const expected = (Math.max(0, line.spaceWidth - 100) / 80) ** 3;
       check(Math.abs(line.spaceCost - expected) < 1e-8, 'Custom spacing cost');
-      if (line.capacity > line.naturalWidth)
-        check(Math.abs(line.stretchCost - ((1 - line.naturalWidth / line.capacity) / .2) ** 2) < 1e-8,
-          'Configured stretch cost');
+      const actual = line.width - line.naturalWidth;
+      const unit = (actual < 0 ? .06 : .2) * line.capacity;
+      check(Math.abs(line.stretchCost - (actual / unit) ** 2) < 1e-8, 'Configured fit cost');
     }
     let failed = false;
     try { configureLineCosts({}); } catch { failed = true; }

@@ -10,6 +10,7 @@
 #include <fstream>
 #include <list>
 #include <memory>
+#include <optional>
 #include <set>
 #include <stdexcept>
 
@@ -182,9 +183,13 @@ class Madina final {
     static const std::map<std::string, std::string> palette = {
       {"green","#00a650"}, {"tafkim","#006694"}, {"lgray","#b4b4b4"}, {"lkalkala","#00adef"},
       {"red1","#c38a08"}, {"red2","#f47216"}, {"red3","#ec008c"}, {"red4","#8c0000"}};
-    const auto& result = fitted(text, line["target"].as<int>());
-    const auto sites = line["target"].as<int>() ? adjusted(text, result) : std::set<unsigned>{};
-    line.set("applied", unsigned(sites.size()));
+    const int target = line["target"].as<int>();
+    const auto& result = fitted(text, target);
+    std::set<unsigned> sites;
+    if (!highlight.isUndefined()) {
+      if (target) sites = adjusted(text, result);
+      line.set("applied", unsigned(sites.size()));
+    }
     double ascent = 0, descent = 0;
     for (const auto& g : result.glyphs) {
       auto* glyph = layout->getGlyph(g);
@@ -201,7 +206,7 @@ class Madina final {
       if (!glyph || !glyph->mpPath()) continue;
       ctx.call<void>("save");
       ctx.call<void>("translate", g.x_offset - advance, g.y_offset);
-      if (!highlight.isUndefined() && g.x_advance > 0 && sites.contains(g.cluster))
+      if (!sites.empty() && g.x_advance > 0 && sites.contains(g.cluster))
         ctx.set("fillStyle", highlight);
       else if (const auto color = colors.find(g.cluster); color != colors.end() && palette.contains(color->second))
         ctx.set("fillStyle", palette.at(color->second));
@@ -249,10 +254,18 @@ public:
     return metrics;
   }
 
-  // Shape a batch once. In logical order, the cluster at the first
-  // discarded space tells us whether the run can be split there. If a
-  // lookup crosses that boundary, measure the isolated prefix instead.
+  // A paragraph measurement can be sliced only at safe cluster boundaries.
+  // A negative entry tells the planner to shape that span independently.
+  val boundaryWidths(const std::u16string& text, val offsets) {
+    return scanWidths(text, offsets, std::nullopt);
+  }
+
   val prefixWidths(const std::u16string& text, val ends, int limit) {
+    return scanWidths(text, ends, limit);
+  }
+
+ private:
+  val scanWidths(const std::u16string& text, val ends, std::optional<int> limit) {
     const auto buffer = shape(text);
     unsigned i;
     const auto* infos = hb_buffer_get_glyph_infos(buffer.get(), &i);
@@ -262,15 +275,18 @@ public:
     for (unsigned end : emscripten::convertJSArrayToNumberVector<unsigned>(ends)) {
       if (end > text.size()) throw std::out_of_range("Invalid prefix end");
       while (i && infos[i-1].cluster < end) advance += pos[--i].x_advance;
-      const bool safe = end == text.size() ||
+      const bool safe = !end || end == text.size() ||
           (i && infos[i-1].cluster == end &&
            !(hb_glyph_info_get_glyph_flags(&infos[i-1]) & HB_GLYPH_FLAG_UNSAFE_TO_BREAK));
-      widths.push_back(safe ? advance : measure(std::u16string_view(text).substr(0, end)));
-      if (widths.back() > limit) break;
+      if (safe) widths.push_back(advance);
+      else if (limit) widths.push_back(measure(std::u16string_view(text).substr(0, end)));
+      else widths.push_back(-1);
+      if (limit && widths.back() > *limit) break;
     }
     return val::array(widths);
   }
 
+ public:
   val draw(val lines, val options, val contexts) {
     const auto n = lines["length"].as<unsigned>();
     std::vector<LineToJustify> inputs;
@@ -291,6 +307,7 @@ EMSCRIPTEN_BINDINGS(dkayah) {
   emscripten::class_<Madina>("Madina")
     .constructor<std::string>()
     .function("advance", &Madina::advance)
+    .function("boundaryWidths", &Madina::boundaryWidths)
     .function("prefixWidths", &Madina::prefixWidths)
     .function("fit", &Madina::fit)
     .function("draw", &Madina::draw);

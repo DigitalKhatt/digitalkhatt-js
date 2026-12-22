@@ -6,13 +6,17 @@ export interface AyahLine {
   end: number;
   /** All widths are in font units, with 1,000 units per em. */
   capacity: number;
-  naturalWidth: number;
+  /** Natural advance used for line breaking. Omitted for single-line. */
+  naturalWidth?: number;
+  /** Actual advance returned by the font before horizontal scaling. */
   width: number;
   renderedWidth: number;
   /** Final horizontal scale, omitted on natural or underfilled lines. */
   scaleX?: number;
+  /** Break cost, zero for prescribed lines. */
   cost: number;
-  applied: number;
+  /** Number of adjusted bases, reported only with highlight-justification. */
+  applied?: number;
   fallback: boolean;
   extraSpace: number;
   spaceWidth: number;

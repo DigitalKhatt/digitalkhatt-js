@@ -44,8 +44,13 @@ function showChanges(lines) {
     const text = document.createElement('bdi');
     text.lang = 'ar';
     text.textContent = line.text;
+    const natural = line.naturalWidth === undefined ? '' : line.naturalWidth + ' natural → ';
+    const change = line.width - (line.naturalWidth ?? line.width);
+    const adjustment = line.cost === 0 ? '' :
+      ' · ' + line.capacity + ' target · ' + Math.abs(change) +
+      (change < 0 ? ' shrink' : ' stretch');
     row.append(document.createElement('br'), text, document.createElement('br'),
-      line.naturalWidth + ' natural → ' + line.renderedWidth + ' fitted · ' +
+      natural + line.renderedWidth + ' fitted' + adjustment + ' · ' +
       (line.scaleX === undefined ? 'natural ending' : fixed(100 * line.scaleX) + '% horizontal scale') +
       (line.spaceWidth ? ' · ' + fixed(line.spaceWidth) + ' units per space' : ''));
     return row;

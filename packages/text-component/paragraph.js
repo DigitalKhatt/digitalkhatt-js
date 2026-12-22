@@ -1,4 +1,4 @@
-import { costSettings, measureCost, scoreFit } from './line-cost.js';
+import { costSettings, lowerBound, scoreFit } from './line-cost.js';
 
 // U+0020 is the only breakable separator. Keep an ayah marker or sajda
 // with the preceding word, and a rub el hizb with the following word.
@@ -35,15 +35,39 @@ export function createPlanner(shaper, overrides) {
   const fittedLines = new Cache(512);
   const width = text => widths.get(text) ?? widths.remember(text, shaper.advance(text));
 
-  // Send only consecutive cache misses. Bound the lookahead so a narrow
-  // column never requires copying the whole remaining paragraph into WASM.
-  function measurePrefixes(text, groups, i, capacity, batchSize) {
+  // One RTL run gives cumulative advances at all safe break boundaries.
+  // Defer it until the first cache miss. A warm resize may need no shaping.
+  function paragraphMeasure(text, groups) {
+    let positions;
+    return (i, j) => {
+      positions ??= shaper.boundaryWidths(text, groups.flatMap(g => [g.start, g.end]));
+      const left = positions[2 * i];
+      if (left < 0) return; // An unsafe start needs its own prefix run.
+      const end = 2 * j + 1;
+      if (positions[end] < 0) {
+        // A lookup crosses the end. Shape only the tail after the last
+        // safe start, then reuse its corrected end for all earlier starts.
+        let k = j;
+        while (k > i && positions[2 * k] < 0) --k;
+        const tail = text.slice(groups[k].start, groups[j].end);
+        positions[end] = positions[2 * k] + (widths.get(tail) ?? shaper.advance(tail));
+      }
+      return positions[end] - left;
+    };
+  }
+
+  // Batch consecutive misses when the paragraph cannot be sliced safely.
+  function measurePrefixes(text, groups, i, capacity, batchSize, measureRun) {
     const start = groups[i].start;
     const maximum = limit(capacity);
     const spans = [];
     for (let j = i; j < groups.length; ++j) {
       const end = groups[j].end;
       const span = text.slice(start, end);
+      if (!widths.has(span) && measureRun) {
+        const measured = measureRun(i, j);
+        if (measured !== undefined) widths.remember(span, measured);
+      }
       if (!widths.has(span)) {
         const ends = [end - start];
         for (let k = j + 1; k < groups.length && ends.length < batchSize; ++k) {
@@ -63,32 +87,40 @@ export function createPlanner(shaper, overrides) {
     return spans;
   }
 
+  function unscored(line) {
+    return Object.assign(line, { stretchCost: 0,
+      spaceCost: 0, scaleCost: 0, cost: 0, fallback: false });
+  }
+
   function fit(line, prescribed = false) {
     const { text, capacity } = line;
     const key = capacity + ':' + text;
     const metrics = fittedLines.get(key) ?? fittedLines.remember(key, shaper.fit(text, capacity));
     Object.assign(line, metrics, { target: capacity });
-    // Fixed rows fill the measure. For reflow, allow modest compression
-    // after standard shrinking. Do not inflate a lone word to fill a row.
     const ratio = capacity / (metrics.width || capacity);
+    // A prescribed row has no competing break. Apply only the target fit.
+    if (prescribed) {
+      line.scaleX = ratio;
+      return unscored(line);
+    }
+    // Allow modest compression after standard shrinking. Do not inflate
+    // a lone word to fill a flowing row.
     const fits = ratio <= 1 || (metrics.spaces > 0 && ratio <= 1.03);
-    if (prescribed || fits) line.scaleX = ratio;
-    line.fallback = !prescribed && (ratio < 0.94 || !fits);
+    if (fits) line.scaleX = ratio;
+    line.fallback = ratio < 0.94 || !fits;
     scoreFit(line, costs);
     return line;
   }
 
   function natural(line) {
-    return Object.assign(line, { width: line.naturalWidth, target: 0, extraSpace: 0,
-      spaceWidth: 0, stretchCost: 0, spaceCost: 0, scaleCost: 0, cost: 0, fallback: false });
+    return Object.assign(unscored(line), { width: line.naturalWidth, target: 0,
+      extraSpace: 0, spaceWidth: 0 });
   }
 
   return function plan({ text, firstWidth, lineWidth, justifyLast = false, singleLine = false }) {
     if (!(lineWidth > 0 && firstWidth >= 0 && firstWidth <= lineWidth)) throw new RangeError('Invalid paragraph widths');
     if (singleLine && text) {
-      const naturalWidth = width(text);
-      const line = fit({ text, start: 0, end: text.length, capacity: lineWidth, naturalWidth,
-        stretchCost: measureCost(naturalWidth, lineWidth, costs) }, true);
+      const line = fit({ text, start: 0, end: text.length, capacity: lineWidth }, true);
       return { startsOnNewLine: false, cost: line.cost, lines: [line] };
     }
     const groups = groupsFor(text);
@@ -98,28 +130,27 @@ export function createPlanner(shaper, overrides) {
       const first = text.slice(groups[0].start, groups[0].end);
       const naturalWidth = width(first);
       startsOnNewLine = !firstWidth || naturalWidth > limit(firstWidth) || (naturalWidth > firstWidth &&
-        fit({ text: first, capacity: firstWidth, naturalWidth, stretchCost: 0 }).fallback);
+        fit({ text: first, capacity: firstWidth, naturalWidth }).fallback);
     }
     const initial = startsOnNewLine ? lineWidth : firstWidth;
     if (n && !justifyLast && (n === 1 || text.length <= 128) && width(text) <= initial) {
       return { startsOnNewLine, cost: 0, lines: [natural({ text, start: 0, end: text.length,
         capacity: initial, naturalWidth: width(text) })] };
     }
-    // Use stretch alone as the initial lower bound on each legal line.
-    // A line needing justification has an unknown fit until it is selected.
+    const measureRun = shaper.boundaryWidths && n > 2 ? paragraphMeasure(text, groups) : null;
     const rows = new Array(n);
     for (let i = n - 1; i >= 0; --i) {
       const capacity = i === 0 && !startsOnNewLine ? firstWidth : lineWidth;
       // The adjacent start predicts a useful batch length on narrow rows.
       // This is a batching hint only. Keep measuring until actual overflow.
       const batchSize = Math.min(16, (rows[i + 1]?.length ?? 0) + 2);
-      rows[i] = measurePrefixes(text, groups, i, capacity, batchSize);
+      rows[i] = measurePrefixes(text, groups, i, capacity, batchSize, measureRun);
       for (const line of rows[i]) {
         const gap = capacity - line.naturalWidth;
         const justify = gap < 0 || (gap > 0 && (line.end !== groups[n - 1].end || justifyLast));
         if (!justify) natural(line);
         else {
-          line.cost = line.stretchCost = measureCost(line.naturalWidth, capacity, costs);
+          line.cost = lowerBound(line.naturalWidth, capacity, costs);
           line.fallback = line.naturalWidth > limit(capacity);
           line.needsFit = true;
         }
@@ -149,13 +180,23 @@ export function createPlanner(shaper, overrides) {
         }
         best[i] = current;
       }
-      dirty = -1;
+      // Check the most expensive candidate first. A single increase
+      // can invalidate the rest of the prospective path.
+      const pending = [];
       for (let i = 0; i < n; i = best[i].next) {
         const { line } = best[i];
-        if (!line.needsFit) continue;
+        if (line.needsFit) pending.push({ i, line });
+      }
+      pending.sort((a, b) => b.line.cost - a.line.cost);
+      dirty = -1;
+      for (const { i, line } of pending) {
+        const estimate = line.cost;
         line.needsFit = false;
         fit(line);
-        if (line.fallback || line.cost > line.stretchCost) dirty = i;
+        if (line.fallback || line.cost !== estimate) {
+          dirty = i;
+          break;
+        }
       }
     }
     const lines = [];

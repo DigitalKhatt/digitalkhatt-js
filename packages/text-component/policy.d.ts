@@ -1,5 +1,7 @@
 export interface LineCosts {
+  /** Fraction of the target width that costs one unit of stretch. */
   stretch: number;
+  /** Fraction of the target width that costs one unit of shrink. */
   shrink: number;
   space: number;
   spaceExcess: number;

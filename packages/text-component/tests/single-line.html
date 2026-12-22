@@ -27,11 +27,16 @@
           const [line] = lines;
           const canvas = element.shadowRoot.querySelector('canvas');
           const measure = index ? width / 2 : width;
+          if ('naturalWidth' in line || 'applied' in line)
+            throw new Error('Unexpected measurement on a fixed row');
           if (lines.length !== 1 || line.text !== element.textContent || line.width !== line.renderedWidth ||
               Math.abs(line.renderedWidth * line.scaleX - line.capacity) > 0.001 ||
               Math.abs(line.capacity * size / 1000 - measure) > 0.06 ||
               line.extraSpace > 300 * (line.text.split(' ').length - 1))
             throw new Error('Prescribed line failed at ' + width + ' × ' + size);
+          if (element.layout.cost !== 0 || line.cost !== 0 || 'adjustmentCapacity' in line ||
+              line.stretchCost !== 0 || line.spaceCost !== 0 || line.scaleCost !== 0)
+            throw new Error('A prescribed line received a break cost');
           const style = getComputedStyle(canvas);
           const advance = canvas.getBoundingClientRect().width + parseFloat(style.marginLeft) + parseFloat(style.marginRight);
           if (Math.abs(advance - measure) > 0.1) throw new Error('Canvas missed its measure');
@@ -39,6 +44,14 @@
       }
     }
     const [first, second] = elements;
+    first.setAttribute('highlight-justification', '');
+    await first.drawText();
+    const [highlighted] = first.layout.lines;
+    if (!Number.isInteger(highlighted.applied) || 'naturalWidth' in highlighted)
+      throw new Error('Fixed-line highlighting should only add the adjustment count');
+    first.removeAttribute('highlight-justification');
+    await first.drawText();
+    if ('applied' in first.layout.lines[0]) throw new Error('Stale highlight count');
     const canvasTop = el => el.shadowRoot.querySelector('canvas').getBoundingClientRect().top;
     second.textContent = first.textContent;
     second.style.width = '100%';
@@ -52,6 +65,8 @@
     page.style.width = '200px';
     await first.drawText();
     if (first.layout.lines.length < 2) throw new Error('Reflow did not resume');
+    if (!first.layout.lines.every(line => Number.isFinite(line.naturalWidth)))
+      throw new Error('Reflow lost its natural widths');
     const restored = new Promise(resolve => first.addEventListener('dk-layout', resolve, { once: true }));
     first.setAttribute('single-line', '');
     await restored;

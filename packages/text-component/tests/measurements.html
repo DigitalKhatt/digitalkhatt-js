@@ -4,6 +4,7 @@
 <title>Madina measurement tests</title>
 <p id="status">Running…</p>
 <script type="module">
+  import { lineCosts } from '../line-cost.js';
   import { load } from '../load.js';
 
   const status = document.querySelector('#status');
@@ -29,13 +30,38 @@
     const stretch = shaper.fit(text, natural + 1400);
     if (stretch.width !== natural + 1400 || stretch.extraSpace >= 1400)
       throw new Error('The font must stretch the lettering as well as the space');
+    const fit = shaper.fit.bind(shaper);
+    for (const [lineWidth, expected, rate] of [
+      [natural - 100, shrink, lineCosts.shrink], [natural + 1400, stretch, lineCosts.stretch],
+    ]) {
+      shaper.fit = (candidate, target) => {
+        if (target !== lineWidth) throw new Error('Unexpected probe at ' + target);
+        return fit(candidate, target);
+      };
+      const [line] = engine.plan({ text, lineWidth, firstWidth: lineWidth, justifyLast: true }).lines;
+      if (line.width !== expected.width || line.stretchCost !== ((expected.width - natural) / (rate * lineWidth)) ** 2 ||
+          line.scaleCost !== ((expected.width - lineWidth) / (lineCosts.scale * lineWidth)) ** 2)
+        throw new Error('Score must use the actual fit before scaling');
+    }
+    shaper.fit = fit;
     for (const text of samples) {
-      const ends = [...text.matchAll(/[^ ]+/g)].map(m => m.index + m[0].length);
+      const words = [...text.matchAll(/[^ ]+/g)];
+      const ends = words.map(m => m.index + m[0].length);
       const widths = ends.map(end => shaper.advance(text.slice(0, end)));
       equal(shaper.prefixWidths(text, ends, widths.at(-1)), widths, 'Prefix width');
       equal(shaper.prefixWidths(text, ends, widths[1] - 1), widths.slice(0, 2), 'First overflow');
+      const boundaries = shaper.boundaryWidths(text, words.flatMap((m, i) => [m.index, ends[i]]));
+      for (let i = 0; i < words.length; ++i) {
+        for (let j = i; j < words.length; ++j) {
+          const span = text.slice(words[i].index, ends[j]);
+          const width = shaper.advance(span);
+          const left = boundaries[2 * i], right = boundaries[2 * j + 1];
+          if (left >= 0 && right >= 0 && right - left !== width)
+            throw new Error('Unsafe paragraph measurement for ' + span);
+        }
+      }
     }
-    status.textContent = 'Passed prefix, overflow and declarative stretch and shrink checks.';
+    status.textContent = 'Passed paragraph boundaries, prefix, overflow and declarative stretch and shrink checks.';
   } catch (error) {
     status.textContent = 'Failed ' + error;
     throw error;

@@ -185,15 +185,18 @@
     check(lines.every(l => l.capacity === lines[0].capacity && Math.abs(l.width * (l.scaleX ?? 1) - l.capacity) < .01), 'Full-width block');
     check(lines.every(l => l.width === l.renderedWidth), 'Planned and rendered advances agree');
     const original = canvases().map(canvas => canvas.toDataURL());
+    check(lines.every(line => !('applied' in line)), 'Skip adjustment counts without highlighting');
     component.setAttribute('highlight-justification', '');
     await reflow();
-    check(JSON.stringify(component.layout.lines) === JSON.stringify(lines), 'Highlighting preserves the layout');
-    check(lines.some(line => line.applied), 'Exercise letter justification');
+    const highlighted = component.layout.lines;
+    check(JSON.stringify(highlighted.map(({ applied, ...line }) => line)) === JSON.stringify(lines),
+      'Highlighting preserves the layout');
+    check(highlighted.some(line => line.applied), 'Exercise letter justification');
     canvases().forEach((canvas, i) => {
       const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
       const pink = pixels.some((v, j) => j % 4 === 0 && v === 224 && pixels[j + 1] === 0 &&
         pixels[j + 2] === 128 && pixels[j + 3] === 255);
-      check(pink === (lines[i].applied > 0), 'Highlight only lines with accepted letter changes');
+      check(pink === (highlighted[i].applied > 0), 'Highlight only lines with accepted letter changes');
     });
     component.removeAttribute('highlight-justification');
     await reflow();

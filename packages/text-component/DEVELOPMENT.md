@@ -59,8 +59,11 @@ a constant continuation width. A group too wide for the remaining space starts
 on the next row. A single unfillable word keeps its natural width. The canvas
 scales down when an indivisible group is wider than the full row.
 
-For a prescribed line, `single-line` skips the break search. It applies the
-same font policy and spacing limit to the whole line. If the
+For a prescribed line, `single-line` sends the text and target width directly
+to the Madina justifier. It skips separate natural-width measurement,
+break search and scoring. The line and paragraph costs and all their
+components are zero. The component applies
+the same font policy and spacing limit to the whole line. If the
 permitted edits cannot reach the target, it keeps the closest adjustment
 and scales only the horizontal axis. The displayed advance in font units
 is `line.renderedWidth * line.scaleX`. A value of 1 for `line.scaleX` means
@@ -79,9 +82,11 @@ break already chosen by the surrounding HTML or an earlier component.
 Use `await element.drawText()` after external layout changes. The `dk-layout`
 event and `element.layout` expose the chosen lines. Each line has a half-open
 UTF-16 range in the collapsed text and widths in font units (1,000 per em).
-The public policy identifier is `standard`. A line reports its natural
-width, unscaled fitted width, final horizontal scale when applied,
-adjusted base count and the three parts of its break cost.
+The public policy identifier is `standard`. A line reports its unscaled fitted
+width, final horizontal scale when applied, and the three parts of its break
+cost. Reflow also reports `naturalWidth`. Fixed lines omit this field.
+Only `highlight-justification` requests the comparison with the original
+glyphs and includes the adjusted base count in `line.applied`.
 
 ## Configure line costs
 
@@ -89,33 +94,52 @@ The planner uses a nonnegative cost per candidate. A natural last line
 costs zero unless `justify-last` is set. For a fitted line the cost is the sum
 of the following terms, with all widths measured in font units.
 
-- **Fit** squares the difference between target and natural width as a
-  fraction of the target, divided before squaring by 0.18 for stretching
-  or 0.06 for shrinking.
-- **Spacing** charges the cube of the average space advance above 160,
-  divided by 65 before cubing. Smaller spaces incur no charge.
-- **Residual** squares the difference between unscaled fitted width and
-  target as a fraction of 3% of the target.
+Let `N` be the natural width, `T` the target (`line.capacity`) and `F` the
+advance returned by the font before horizontal scaling (`line.width`).
+For an inline first line, `T` is the space available after the prefix.
+
+- **Fit** charges `((F - N) / (rate * T))²`. The rate is 0.30 for actual
+  stretching and 0.06 for actual shrinking. The change in advance includes
+  spaces. If the font cannot change the advance, this term is zero.
+- **Spacing** adds `(max(0, line.spaceWidth - 160) / 65)³` for wide gaps.
+- **Residual** adds `((F - T) / (0.015 * T))²`. A remaining error of 1.5%
+  of the target costs one unit. This also covers underfilled lines that
+  cannot be scaled to fill the row.
+
+The planner requests only the target fit. Two lines with the same natural
+width, target, fitted width and average space advance have the same cost,
+regardless of how much farther the font could stretch or shrink them.
 
 These defaults are tuning parameters. They do not charge for glyphs or
 kashidas. Adjust them before connecting the first component.
 
 ```js
 import { configureLineCosts } from '@digitalkhatt/text-component/policy';
-configureLineCosts({ stretch: 0.18, shrink: 0.06, space: 160, spaceExcess: 65, scale: 0.03 });
+configureLineCosts({ stretch: 0.30, shrink: 0.06, space: 160, spaceExcess: 65, scale: 0.015 });
 await import('@digitalkhatt/text-component');
 ```
 
 ## How the planner works
 
 [The JavaScript planner](paragraph.js) groups the text at spaces while keeping
-ayah and sajda signs attached. It measures prefixes in batches and considers
-lines up to 12% wider than the target so the font has room to shrink them.
-It always considers the first indivisible group. The lazy Knuth–Plass search
-uses the fit cost as a lower bound. It gets actual spacing and residual costs
-from [the native shaper](shaper.cpp) on the best prospective path and repeats
-until the winning path is fully measured. It prefers fewer fallback lines
-before comparing total costs.
+ayah and sajda signs attached. On the first width cache miss it shapes the
+paragraph once and reuses advances between safe HarfBuzz cluster boundaries.
+At an unsafe end it reshapes the tail from the last safe word start.
+At an unsafe start it measures a separate batch of prefixes. The planner
+considers lines up to 12% wider than the target so the font can shrink them.
+It always considers the first indivisible group.
+
+The lazy Knuth–Plass search starts each candidate with a lower bound.
+For a relative gap `g = (T - N) / T`, the best possible split between
+adjustment and residual costs `g² / (rate² + scale²)`. This is the minimum
+of `(a / rate)² + ((g - a) / scale)²` over relative adjustments `a` in
+the direction of the gap. Adjustments in the other direction increase
+the residual, and spacing can only add cost.
+
+The planner fits the highest-cost unmeasured line on the cheapest path
+at its actual target width. When the score increases, it revisits the
+affected prefixes. The search prefers fewer fallback lines before comparing
+total costs and stops when the winning path is fully measured.
 
 The shaper uses the engine’s declarative justifier with XScale, inherited
 stretch, named standard shrinking and legacy shrinking off. It keeps the
@@ -125,7 +149,8 @@ on multiword rows. An unavoidable oversized word can still scale down to fit.
 Prescribed rows always fill their requested width. The final canvas draws
 the positioned outlines from the same fit used for scoring.
 
-JavaScript caches 2,048 natural widths and 512 fit measurements. The WASM
+JavaScript caches 2,048 natural widths and 512 fits by text and target
+width. The WASM
 module keeps up to 96 positioned lines and clears temporary glyph variants
 every 128 new fits. It reuses neutral paths across font sizes.
 
