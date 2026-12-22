@@ -46,8 +46,8 @@ test('the beta installs offline with its worker, runtime, types and notices', t 
 
   // Resolve through the consumer's node_modules, not the repository.
   execFileSync(process.execPath, ['--input-type=module', '-e', `
-    import { madina, configureGlyphPolicy } from '@digitalkhatt/text-component/policy';
-    configureGlyphPolicy(madina);
+    import { lineCosts, configureLineCosts } from '@digitalkhatt/text-component/policy';
+    configureLineCosts(lineCosts);
     globalThis.HTMLElement = class {};
     globalThis.customElements = { define(name, type) { this[name] = type; } };
     const { default: TextComponent } = await import('@digitalkhatt/text-component');

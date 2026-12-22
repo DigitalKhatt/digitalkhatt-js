@@ -1,21 +1,17 @@
 // SPDX-License-Identifier: MIT
-// Shared live Madina shaping for measurement, comparison and drawing.
-#include "glyph-bindings.h"
+// Live Madina shaping for paragraph measurement and drawing.
 #include "GlyphVis.h"
 #include "MPFont.h"
 #include "OtLayout.h"
 #include <digitalkhatt/core/tajweed/tajweed_service.h>
 #include <digitalkhatt/project/GlyphSources.h>
 #include <emscripten/bind.h>
-#include <hb-ot.h>
 #include <algorithm>
 #include <fstream>
+#include <list>
 #include <memory>
 #include <set>
 #include <stdexcept>
-#ifdef DKAYAH_COMPARE
-#include "comparison/ExperimentalLine.h"
-#endif
 
 // Madina's existing plugin entry point is linked into this module.
 extern "C" Automedina* font_create(OtLayout*, MPFont*, bool);
@@ -24,65 +20,12 @@ namespace {
 using emscripten::val;
 using Buffer = std::unique_ptr<hb_buffer_t, decltype(&hb_buffer_destroy)>;
 
-using glyphtex::Edit;
-
 // Madina's mark and mkmk lookups position ink without changing advances.
-// As in the Experimental measurement path, keep GSUB, cursive and kerning
-// enabled. Final verification and drawing still use full positioning.
+// Keep GSUB, cursive and kerning in the prefix scan. The final lines use
+// the full positioning pass, including all mark attachment lookups.
 constexpr hb_feature_t measureFeatures[] = {
   {HB_TAG('m','a','r','k'), 0, HB_FEATURE_GLOBAL_START, HB_FEATURE_GLOBAL_END},
   {HB_TAG('m','k','m','k'), 0, HB_FEATURE_GLOBAL_START, HB_FEATURE_GLOBAL_END},
-};
-
-std::vector<Edit> editsFrom(val array) {
-  std::vector<Edit> edits;
-  for (unsigned i = 0, n = array["length"].as<unsigned>(); i < n; ++i) {
-    const auto e = array[i];
-    edits.push_back({e["cluster"].as<unsigned>(), e["from"].as<std::string>(),
-                     e["to"].as<std::string>(), e["left"].as<double>(), e["right"].as<double>()});
-  }
-  return edits;
-}
-
-// Apply the same edits in trials and output. A cluster locates the slot, but
-// its post-GSUB identity must still match, including contextual suffixes.
-struct Changes {
-  OtLayout& layout;
-  std::span<const Edit> edits;
-  bool complete = false;
-  std::exception_ptr error;
-
-  bool apply(hb_buffer_t* buffer) const {
-    unsigned count;
-    auto* glyphs = hb_buffer_get_glyph_infos(buffer, &count);
-    for (const auto& e : edits) {
-      const auto original = layout.glyphCodePerName.find(e.from);
-      const auto target = layout.glyphCodePerName.find(e.to);
-      if (original == layout.glyphCodePerName.end() || target == layout.glyphCodePerName.end()) return false;
-      hb_glyph_info_t* match = nullptr;
-      for (unsigned i = 0; i < count; ++i) {
-        if (glyphs[i].cluster != e.cluster || glyphs[i].codepoint != original->second) continue;
-        if (match) return false;
-        match = &glyphs[i];
-      }
-      if (!match) return false;
-      auto parameters = layout.glyphParameters(*match);
-      const auto range = layout.expandableGlyphs.find(e.to);
-      if (e.left || e.right) {
-        if (range == layout.expandableGlyphs.end()) return false;
-        const auto& limits = range->second;
-        const auto left = parameters.lefttatweel + e.left;
-        const auto right = parameters.righttatweel + e.right;
-        if (e.left && !(left >= limits.minLeft && left <= limits.maxLeft)) return false;
-        if (e.right && !(right >= limits.minRight && right <= limits.maxRight)) return false;
-      }
-      parameters.lefttatweel += e.left;
-      parameters.righttatweel += e.right;
-      match->codepoint = target->second;
-      layout.setGlyphParameters(*match, parameters);
-    }
-    return true;
-  }
 };
 
 void traceOutline(const MPGraphic* body, const val& ctx) {
@@ -99,7 +42,7 @@ void traceOutline(const MPGraphic* body, const val& ctx) {
   }
 }
 
-class Madina final : public glyphtex::Shaper {
+class Madina final {
   MPFont source;
   std::unique_ptr<OtLayout> layout;
   std::unique_ptr<hb_font_t, decltype(&hb_font_destroy)> font{nullptr, hb_font_destroy};
@@ -108,10 +51,20 @@ class Madina final : public glyphtex::Shaper {
   // remain temporary and never keep a reference into the layout cache.
   val pathType = val::global("Path2D");
   std::map<hb_codepoint_t, val> paths;
-  size_t editCount = 0, renderCount = 0;
+  int standard;
+  int spaceWidth;
+  unsigned trials = 0;
+  // Keep positions, never pointers to temporary glyph outlines. Drawing a
+  // chosen line reuses exactly the shaping result scored by the planner.
+  struct Entry {
+    std::u16string text;
+    int target;
+    LineLayoutInfo line;
+  };
+  std::list<Entry> cache;
 
-  void drawOutline(const hb_glyph_info_t& info, const GlyphVis& glyph, const val& ctx) {
-    if (pathType.isUndefined() || !layout->glyphParameters(info).isDefault()) {
+  void drawOutline(const GlyphLayoutInfo& info, const GlyphVis& glyph, const val& ctx) {
+    if (pathType.isUndefined() || !info.parameters.isDefault()) {
       ctx.call<void>("beginPath");
       traceOutline(glyph.mpPath(), ctx);
       ctx.call<void>("fill");
@@ -125,8 +78,7 @@ class Madina final : public glyphtex::Shaper {
     ctx.call<void>("fill", path->second);
   }
 
-  Buffer shape(std::u16string_view text, std::span<const Edit> edits,
-               std::span<const hb_feature_t> features = {}) {
+  Buffer shape(std::u16string_view text, bool measuring = true) {
     Buffer buffer(hb_buffer_create(), hb_buffer_destroy);
     auto* b = buffer.get();
     hb_buffer_set_direction(b, HB_DIRECTION_RTL);
@@ -134,26 +86,13 @@ class Madina final : public glyphtex::Shaper {
     hb_buffer_set_language(b, hb_language_from_string("ar", -1));
     hb_buffer_set_cluster_level(b, HB_BUFFER_CLUSTER_LEVEL_MONOTONE_CHARACTERS);
     hb_buffer_add_utf16(b, reinterpret_cast<const uint16_t*>(text.data()), text.size(), 0, text.size());
-    Changes changes{*layout, edits};
-    editCount += edits.size();
-    if (!edits.empty()) {
-      hb_buffer_set_post_gsub_func(b, [](hb_buffer_t* b, hb_font_t*, void* data) {
-        auto& changes = *static_cast<Changes*>(data);
-        try { changes.complete = changes.apply(b); }
-        catch (...) { changes.error = std::current_exception(); }
-      }, &changes, nullptr);
-    }
-    hb_shape(font.get(), b, features.data(), features.size());
-    hb_buffer_set_post_gsub_func(b, nullptr, nullptr, nullptr);
-    if (changes.error) std::rethrow_exception(changes.error);
-    if (!edits.empty() && !changes.complete) buffer.reset();
+    if (measuring) hb_shape(font.get(), b, measureFeatures, std::size(measureFeatures));
+    else hb_shape(font.get(), b, nullptr, 0);
     return buffer;
   }
 
-  int measure(std::u16string_view text, std::span<const Edit> edits,
-              std::span<const hb_feature_t> features) {
-    const auto b = shape(text, edits, features);
-    if (!b) return -1;
+  int measure(std::u16string_view text) {
+    const auto b = shape(text);
     unsigned count;
     const auto* pos = hb_buffer_get_glyph_positions(b.get(), &count);
     int total = 0;
@@ -161,60 +100,112 @@ class Madina final : public glyphtex::Shaper {
     return total;
   }
 
+  const LineLayoutInfo& fitted(const std::u16string& text, int target) {
+    if (target < 0) throw std::invalid_argument("Invalid line measure");
+    for (auto it = cache.begin(); it != cache.end(); ++it) {
+      if (it->target != target || it->text != text) continue;
+      cache.splice(cache.begin(), cache, it);
+      return cache.front().line;
+    }
+    if (++trials == 128) {
+      layout->clearAlternates();
+      trials = 0;
+    }
+    if (cache.size() >= 96) cache.pop_back();
+    // A zero target means a natural (ragged) last line. Going through the
+    // justification policy at the measured width can trigger rounding or
+    // optional shrink features even when no adjustment was requested.
+    if (!target) {
+      LineLayoutInfo line{};
+      const auto b = shape(text, false);
+      unsigned n;
+      const auto* info = hb_buffer_get_glyph_infos(b.get(), &n);
+      const auto* pos = hb_buffer_get_glyph_positions(b.get(), nullptr);
+      while (n > 0) {
+        --n;
+        GlyphLayoutInfo g{};
+        g.codepoint = info[n].codepoint;
+        g.cluster = info[n].cluster;
+        g.parameters = layout->glyphParameters(info[n]);
+        g.x_advance = pos[n].x_advance;
+        g.x_offset = pos[n].x_offset;
+        g.y_offset = pos[n].y_offset;
+        line.currentLineWidth += g.x_advance;
+        line.glyphs.push_back(std::move(g));
+      }
+      cache.push_front({text, target, std::move(line)});
+      return cache.front().line;
+    }
+    const LineToJustify input{text, target, LineJustification::Distribute, LineType::Line};
+    // Inherit the font's stretch policy. "standard" is a named declarative
+    // shrink policy, independent of the legacy ShrinkType selector.
+    auto page = layout->justifyPage(1, target, {input}, false, false,
+        HB_BUFFER_CLUSTER_LEVEL_MONOTONE_CHARACTERS,
+        {JustType::DeclPolicy, JustStyle::XScale, ShrinkType::None, -1, standard}, "");
+    // Preserve the component's safeguard on very sparse lines. The caller
+    // can leave the remainder ragged, or scale a prescribed single line.
+    auto& line = page.front();
+    for (auto& g : line.glyphs) {
+      if (text[g.cluster] == u' ' && g.x_advance > spaceWidth + 300) {
+        line.currentLineWidth -= g.x_advance - spaceWidth - 300;
+        g.x_advance = spaceWidth + 300;
+      }
+    }
+    cache.push_front({text, target, std::move(line)});
+    return cache.front().line;
+  }
+
+  // Highlight changed bases by comparing against the unadjusted shape.
+  // Kerning, distributed spaces and dependent vowel marks are not sites.
+  std::set<unsigned> adjusted(const std::u16string& text, const LineLayoutInfo& line) {
+    auto original = shape(text);
+    unsigned n;
+    auto* info = hb_buffer_get_glyph_infos(original.get(), &n);
+    auto* pos = hb_buffer_get_glyph_positions(original.get(), nullptr);
+    std::set<unsigned> sites;
+    for (const auto& g : line.glyphs) {
+      if (!g.x_advance || text[g.cluster] == u' ') continue;
+      while (n && (info[n-1].cluster < unsigned(g.cluster) || !pos[n-1].x_advance)) --n;
+      if (!n || info[n-1].cluster != unsigned(g.cluster)) {
+        sites.insert(g.cluster);
+        continue;
+      }
+      const auto& base = info[--n];
+      if (base.codepoint != unsigned(g.codepoint) || layout->glyphParameters(base) != g.parameters)
+        sites.insert(g.cluster);
+    }
+    return sites;
+  }
+
   int drawLine(const std::u16string& text, val line, val context, val highlight,
                const digitalkhatt::TajweedMap& colors) {
     static const std::map<std::string, std::string> palette = {
       {"green","#00a650"}, {"tafkim","#006694"}, {"lgray","#b4b4b4"}, {"lkalkala","#00adef"},
       {"red1","#c38a08"}, {"red2","#f47216"}, {"red3","#ec008c"}, {"red4","#8c0000"}};
-    const auto edits = editsFrom(line["edits"]);
-    std::set<unsigned> sites;
-    for (const auto& e : edits) sites.insert(e.cluster);
-    std::vector<hb_feature_t> features;
-#ifdef DKAYAH_COMPARE
-    if (!line["features"].isUndefined()) {
-      const auto values = emscripten::convertJSArrayToNumberVector<unsigned>(line["features"]);
-      for (size_t i = 0; i + 2 < values.size(); i += 3)
-        features.push_back({values[i], values[i+1], values[i+2], values[i+2]+1});
-      for (auto site : emscripten::convertJSArrayToNumberVector<unsigned>(line["sites"])) sites.insert(site);
-    }
-#endif
-    const auto b = shape(text, edits, features);
-    if (!b) throw std::runtime_error("The selected glyph context changed during rendering");
-    unsigned count;
-    const auto* infos = hb_buffer_get_glyph_infos(b.get(), &count);
-    auto* pos = hb_buffer_get_glyph_positions(b.get(), nullptr);
-    int width = 0;
+    const auto& result = fitted(text, line["target"].as<int>());
+    const auto sites = line["target"].as<int>() ? adjusted(text, result) : std::set<unsigned>{};
+    line.set("applied", unsigned(sites.size()));
     double ascent = 0, descent = 0;
-    std::vector<unsigned> spaces;
-    std::vector<GlyphVis*> outlines(count);
-    for (unsigned i = count; i-- > 0;) {
-      width += pos[i].x_advance;
-      if (text[infos[i].cluster] == u' ' && pos[i].x_advance > 0) spaces.push_back(i);
-      auto* g = layout->getGlyph(infos[i].codepoint, layout->glyphParameters(infos[i]));
-      if (!g || !g->mpPath()) continue;
-      outlines[i] = g;
-      ascent = std::max(ascent, double(pos[i].y_offset + g->bbox.ury));
-      descent = std::max(descent, double(-pos[i].y_offset - g->bbox.lly));
+    for (const auto& g : result.glyphs) {
+      auto* glyph = layout->getGlyph(g);
+      if (!glyph || !glyph->mpPath()) continue;
+      ascent = std::max(ascent, double(g.y_offset + glyph->bbox.ury));
+      descent = std::max(descent, double(-g.y_offset - glyph->bbox.lly));
     }
-    const int target = line["width"].as<int>();
-    // Round cumulative advances, spreading fractional units across the line.
-    const int64_t extra = target - width;
-    for (int i = 0, n = spaces.size(); i < n; ++i)
-      pos[spaces[i]].x_advance += int((i + 1) * extra / n - i * extra / n);
-    auto ctx = context(ascent, descent, target);
+    auto ctx = context(ascent, descent, result.currentLineWidth);
     ctx.call<void>("scale", 1, -1);
     int advance = 0;
-    for (unsigned i = count; i-- > 0;) {
-      advance += pos[i].x_advance;
-      if (!outlines[i]) continue;
+    for (const auto& g : result.glyphs) {
+      advance += g.x_advance;
+      auto* glyph = layout->getGlyph(g);
+      if (!glyph || !glyph->mpPath()) continue;
       ctx.call<void>("save");
-      ctx.call<void>("translate", pos[i].x_offset - advance, pos[i].y_offset);
-      const auto cluster = infos[i].cluster;
-      if (!highlight.isUndefined() && pos[i].x_advance > 0 && sites.contains(cluster))
+      ctx.call<void>("translate", g.x_offset - advance, g.y_offset);
+      if (!highlight.isUndefined() && g.x_advance > 0 && sites.contains(g.cluster))
         ctx.set("fillStyle", highlight);
-      else if (const auto color = colors.find(cluster); color != colors.end() && palette.contains(color->second))
+      else if (const auto color = colors.find(g.cluster); color != colors.end() && palette.contains(color->second))
         ctx.set("fillStyle", palette.at(color->second));
-      drawOutline(infos[i], *outlines[i], ctx);
+      drawOutline(g, *glyph, ctx);
       ctx.call<void>("restore");
     }
     return advance;
@@ -234,50 +225,35 @@ public:
     layout->complexChainFormat = feayy::complex_chain::checkedOutputFormat(2);
     layout->loadLookupFile("features.fea");
     font.reset(layout->createFont(1, true, true));
+    standard = layout->compiledJustificationCatalog.value().shrinkPolicyIndex("standard");
+    if (standard < 0) throw std::runtime_error("Missing Madina standard shrink policy");
+    spaceWidth = measure(u" ");
   }
 
-  std::vector<glyphtex::Base> inspect(std::u16string_view text) override {
-    std::vector<glyphtex::Base> bases;
-    const auto b = shape(text, {}, measureFeatures);
-    unsigned count;
-    const auto* infos = hb_buffer_get_glyph_infos(b.get(), &count);
-    const auto* pos = hb_buffer_get_glyph_positions(b.get(), nullptr);
-    for (unsigned i = count; i-- > 0;) {
-      const auto& info = infos[i];
-      if (!pos[i].x_advance || hb_ot_layout_get_glyph_class(hb_font_get_face(font.get()), info.codepoint) == HB_OT_LAYOUT_GLYPH_CLASS_MARK) continue;
-      const auto parameters = layout->glyphParameters(info);
-      bases.push_back({layout->glyphNamePerCode.at(info.codepoint), info.cluster,
-                       parameters.lefttatweel, parameters.righttatweel});
+  int advance(const std::u16string& text) { return measure(text); }
+
+  val fit(const std::u16string& text, int target) {
+    const auto& line = fitted(text, target);
+    int spaces = 0, total = 0;
+    for (const auto& glyph : line.glyphs) {
+      if (text[glyph.cluster] == u' ' && glyph.x_advance > 0) {
+        ++spaces;
+        total += glyph.x_advance;
+      }
     }
-    return bases;
-  }
-
-  int width(std::u16string_view text, std::span<const Edit> edits) override {
-    return measure(text, edits, {});
-  }
-
-  val bases(const std::u16string& text) {
-    auto result = val::array();
-    for (const auto& base : inspect(text)) {
-      auto item = val::object();
-      item.set("name", base.name);
-      item.set("cluster", base.cluster);
-      item.set("left", base.left);
-      item.set("right", base.right);
-      result.call<void>("push", item);
-    }
-    return result;
-  }
-
-  int advance(const std::u16string& text, val edits) {
-    return width(text, editsFrom(edits));
+    auto metrics = val::object();
+    metrics.set("width", line.currentLineWidth);
+    metrics.set("spaces", spaces);
+    metrics.set("extraSpace", total - spaces * spaceWidth);
+    metrics.set("spaceWidth", spaces ? double(total) / spaces : 0);
+    return metrics;
   }
 
   // Shape a batch once. In logical order, the cluster at the first
   // discarded space tells us whether the run can be split there. If a
   // lookup crosses that boundary, measure the isolated prefix instead.
   val prefixWidths(const std::u16string& text, val ends, int limit) {
-    const auto buffer = shape(text, {}, measureFeatures);
+    const auto buffer = shape(text);
     unsigned i;
     const auto* infos = hb_buffer_get_glyph_infos(buffer.get(), &i);
     const auto* pos = hb_buffer_get_glyph_positions(buffer.get(), nullptr);
@@ -289,28 +265,8 @@ public:
       const bool safe = end == text.size() ||
           (i && infos[i-1].cluster == end &&
            !(hb_glyph_info_get_glyph_flags(&infos[i-1]) & HB_GLYPH_FLAG_UNSAFE_TO_BREAK));
-      widths.push_back(safe ? advance : measure(std::u16string_view(text).substr(0, end), {}, measureFeatures));
+      widths.push_back(safe ? advance : measure(std::u16string_view(text).substr(0, end)));
       if (widths.back() > limit) break;
-    }
-    return val::array(widths);
-  }
-
-  // One call for all sites and steps of a word in its neighbour window.
-  // Decode glyph identities once per site. Each step starts with the
-  // original GSUB output, including zero-step substitutions.
-  val trialWidths(const std::u16string& text, val sites) {
-    std::vector<int> widths;
-    for (unsigned i = 0, n = sites["length"].as<unsigned>(); i < n; ++i) {
-      const auto site = sites[i];
-      const auto unit = editsFrom(site["edits"]);
-      auto edits = unit;
-      for (double step : emscripten::convertJSArrayToNumberVector<double>(site["steps"])) {
-        for (size_t j = 0; j < unit.size(); ++j) {
-          edits[j].left = step * unit[j].left;
-          edits[j].right = step * unit[j].right;
-        }
-        widths.push_back(measure(text, edits, measureFeatures));
-      }
     }
     return val::array(widths);
   }
@@ -326,69 +282,16 @@ public:
     auto widths = val::array();
     for (unsigned i = 0; i < n; ++i)
       widths.set(i, drawLine(inputs[i].text, lines[i], contexts[i], options["highlightColor"], colors[i]));
-    // Reuse the font's own temporary outlines across nearby resizes or
-    // page turns. Only clear between renders, after releasing glyph pointers.
-    if (++renderCount >= 32 || editCount >= 8192) {
-      layout->clearAlternates();
-      renderCount = editCount = 0;
-    }
     return widths;
   }
-
-#ifdef DKAYAH_COMPARE
-private:
-  std::unique_ptr<glyphtex::Planner> planner;
-
-public:
-  val plan(const std::u16string& text, int first, int full, val options, val policy) {
-    // One immutable policy per renderer. Leave the reference planner and
-    // its caches unallocated until a comparison actually requests them.
-    if (!planner) planner = std::make_unique<glyphtex::Planner>(*this, bindings::policyFrom(policy));
-    return bindings::toJS(planner->plan(text, first, full, options["justifyLast"].isTrue(),
-                                        options["spacesFirst"].isTrue()), text);
-  }
-
-  val previous(const std::u16string& text, int first, int full, val options) {
-    const auto plan = digitalkhatt::justify::breakExperimentalParagraph(font.get(), text, first, full,
-        options["justifyLast"].isTrue(), options["spacesFirst"].isTrue());
-    auto result = val::object(), lines = val::array();
-    result.set("startsOnNewLine", plan.startsOnNewLine);
-    result.set("cost", plan.cost);
-    for (const auto& line : plan.lines) {
-      auto item = val::object();
-      item.set("start", unsigned(line.start));
-      item.set("end", unsigned(line.end));
-      item.set("text", text.substr(line.start, line.end - line.start));
-      item.set("capacity", line.capacity);
-      item.set("naturalWidth", line.naturalWidth);
-      item.set("width", line.width);
-      item.set("fallback", line.fallback);
-      item.set("cost", line.fit.cost());
-      item.set("applied", line.fit.applied);
-      item.set("sites", val::array(line.fit.stretchSites));
-      std::vector<unsigned> features;
-      for (const auto& f : line.fit.features) features.insert(features.end(), {f.tag, f.value, f.start});
-      item.set("features", val::array(features));
-      item.set("edits", val::array());
-      lines.call<void>("push", item);
-    }
-    result.set("lines", lines);
-    return result;
-  }
-#endif
 };
 } // namespace
 
 EMSCRIPTEN_BINDINGS(dkayah) {
   emscripten::class_<Madina>("Madina")
     .constructor<std::string>()
-    .function("bases", &Madina::bases)
     .function("advance", &Madina::advance)
     .function("prefixWidths", &Madina::prefixWidths)
-    .function("trialWidths", &Madina::trialWidths)
-#ifdef DKAYAH_COMPARE
-    .function("plan", &Madina::plan)
-    .function("previous", &Madina::previous)
-#endif
+    .function("fit", &Madina::fit)
     .function("draw", &Madina::draw);
 }

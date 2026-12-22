@@ -1,1 +1,1 @@
-export { default, configureGlyphPolicy } from './main.js';
+export { default, configureLineCosts } from './main.js';

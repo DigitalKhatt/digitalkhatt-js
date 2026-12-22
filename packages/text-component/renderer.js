@@ -1,12 +1,13 @@
 import { load, prepare } from './load.js';
 import { renderText } from './render-text.js';
+import { costSettings } from './line-cost.js';
 
-let madina, policy;
+let madina, costs;
 
 // All elements share one font and planner. Configure it before the first render.
-export function configureGlyphPolicy(data) {
-  if (madina) throw new Error('Configure the glyph policy before connecting dk-text');
-  policy = structuredClone(data);
+export function configureLineCosts(data) {
+  if (madina) throw new Error('Configure line costs before connecting dk-text');
+  costs = costSettings(data);
 }
 
 function createCanvas(width, height) {
@@ -72,15 +73,15 @@ function workerRenderer(worker, preparation) {
 }
 
 async function start() {
-  if (typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined') return localRenderer(await prepare(policy));
+  if (typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined') return localRenderer(await prepare(costs));
   let worker;
   try {
     worker = new Worker(new URL('./text.worker.js', import.meta.url),
       { type: 'module', name: 'dk-text' });
   } catch {
-    return localRenderer(await prepare(policy));
+    return localRenderer(await prepare(costs));
   }
-  const preparation = prepare(policy);
+  const preparation = prepare(costs);
   const renderer = await workerRenderer(worker, preparation);
   return renderer ?? localRenderer(await preparation);
 }

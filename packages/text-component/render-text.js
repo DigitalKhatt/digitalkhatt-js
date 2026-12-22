@@ -2,8 +2,8 @@ export const unitsPerEm = 1000;
 
 // Both the worker and the local fallback draw at the destination pixel density.
 // Only the main thread needs to know where the browser places each canvas.
-export function renderText({ shaper, hybrid, glyphPolicy }, options, createCanvas) {
-  const { text, firstWidth, lineWidth, size, color, pad, dpr, policy } = options;
+export function renderText({ shaper, plan: breakLines }, options, createCanvas) {
+  const { size, color, pad, dpr } = options;
   const lines = [];
   let plan;
   // The renderer calls each factory after shaping, when positioned marks
@@ -29,19 +29,8 @@ export function renderText({ shaper, hybrid, glyphPolicy }, options, createCanva
     return ctx;
   };
 
-  if (options.singleLine && (policy === 'experimental' || options.planner === 'cpp'))
-    throw new Error('single-line requires the default glyph planner');
-  if (policy === 'experimental') {
-    if (!shaper.previous) throw new Error('Build with DKAYAH_COMPARE to use the previous policy');
-    plan = shaper.previous(text, firstWidth, lineWidth, options);
-  } else if (options.planner === 'cpp') {
-    if (!shaper.plan) throw new Error('Build with DKAYAH_COMPARE to use the C++ glyph planner');
-    plan = shaper.plan(text, firstWidth, lineWidth, options, glyphPolicy);
-  } else {
-    plan = hybrid(options);
-  }
-  plan.policy = policy;
-  plan.comparisonAvailable = typeof shaper.previous === 'function';
+  plan = breakLines(options);
+  plan.policy = 'standard';
   const contexts = plan.lines.map((line, i) => {
     if (line.scaleX !== undefined) {
       const scale = size / unitsPerEm;
@@ -53,9 +42,7 @@ export function renderText({ shaper, hybrid, glyphPolicy }, options, createCanva
   if (contexts.length) {
     const advances = shaper.draw(plan.lines, options, contexts);
     plan.lines.forEach((line, i) => {
-      delete line.features;
-      delete line.sites;
-      delete line.edits;
+      delete line.target;
       line.renderedWidth = advances[i];
     });
   }

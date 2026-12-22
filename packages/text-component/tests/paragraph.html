@@ -59,7 +59,7 @@
     for (const [i, box] of ink.entries()) {
       const line = lines[i];
       check(box.left >= left - 0.1 && box.right <= right + 0.1, 'Respect content edges');
-      check(Math.abs(box.right - box.left - Math.min(line.width, line.capacity) * size / 1000) < 0.2, 'Canvas advance');
+      check(Math.abs(box.right - box.left - line.width * (line.scaleX ?? 1) * size / 1000) < 0.2, 'Canvas advance');
       if (i) check(Math.abs(box.top - ink[i - 1].bottom) < 1.1, 'No extra browser wrap');
     }
   }
@@ -116,13 +116,16 @@
       () => { component.style.fontSize = '37px'; }, Math.floor(548 * 1000 / 37));
     component.style.fontSize = '52px';
 
-    // Removing the canvases during measurement can hide the scrollbar
-    // and move the centered paragraph by half the gutter width.
+    // A width change must preserve the scroll offset while measuring the prefix.
     const viewport = document.querySelector('#viewport');
     viewport.classList.add('scrollable');
+    sample.style.width = '470px';
+    await reflow();
+    viewport.scrollTop = 32;
+    check(viewport.scrollTop === 32, 'Exercise a scrolled paragraph');
     sample.style.width = '469px';
     await reflow();
-    check(viewport.scrollHeight > viewport.clientHeight, 'Exercise a scrolling paragraph');
+    check(viewport.scrollTop === 32, 'Keep the scroll position when the width changes');
     const [narrow, next] = component.layout.lines;
     check(narrow.capacity === Math.floor((469 - rect(prefix).width - 1) * 1000 / 52),
       'Exclude the scrollbar shift from the first line at 469 px and 52 px');
@@ -179,7 +182,7 @@
     component.setAttribute('tajweed', '');
     await reflow();
     const { lines } = component.layout;
-    check(lines.every(l => l.capacity === lines[0].capacity && l.width === l.capacity), 'Full-width block');
+    check(lines.every(l => l.capacity === lines[0].capacity && Math.abs(l.width * (l.scaleX ?? 1) - l.capacity) < .01), 'Full-width block');
     check(lines.every(l => l.width === l.renderedWidth), 'Planned and rendered advances agree');
     const original = canvases().map(canvas => canvas.toDataURL());
     component.setAttribute('highlight-justification', '');
@@ -195,46 +198,10 @@
     component.removeAttribute('highlight-justification');
     await reflow();
     check(canvases().every((canvas, i) => canvas.toDataURL() === original[i]), 'Restore Tajweed exactly');
-    component.setAttribute('spaces-first', '');
-    await reflow();
-    const spaced = component.layout.lines;
-    check(spaced.every(l => l.extraSpace >= Math.min(l.capacity - l.naturalWidth,
-      (l.text.split(' ').length - 1) * 150)), 'Reserve 150 units per space before stretching glyphs');
-    check(spaced[1].applied < lines[1].applied, 'Fewer glyph changes with spaces first');
-    check(canvases()[1].toDataURL() !== original[1], 'The renderer follows the spacing order');
-    check(spaced.every(l => l.width === l.renderedWidth), 'Spaces-first advances agree');
-    component.removeAttribute('spaces-first');
-    await reflow();
-    check(canvases().every((canvas, i) => canvas.toDataURL() === original[i]), 'Restore letters-first rendering');
-    check(component.layout.policy === 'glyph', 'Glyph policy by default');
+    check(component.layout.policy === 'standard', 'Only the font policy is active');
     for (const line of lines) {
-      const words = new Set(line.changes.map(c => c.word));
-      check(words.size === line.applied, 'At most one change per word, including across subwords');
-      check(line.changes.every(c => c.edits.length === (c.kind === 'kashida' ? 2 : 1)),
-        'Keep both endpoints of each join');
-      check(line.cost === line.glyphCost + line.spaceCost + line.stretchCost, 'Costs add up');
-    }
-    if (component.layout.comparisonAvailable) {
-      component.setAttribute('planner', 'cpp');
-      await reflow();
-      const cpp = component.layout.lines;
-      check(cpp.length === lines.length && cpp.every((l, i) =>
-        l.end === lines[i].end && l.renderedWidth === lines[i].renderedWidth &&
-        l.applied === lines[i].applied && Math.abs(l.cost - lines[i].cost) < 1e-8),
-        'C++ and hybrid glyph planners agree');
-      check(canvases().every((canvas, i) => canvas.toDataURL() === original[i]), 'C++ glyph pixels');
-      component.removeAttribute('planner');
-      component.setAttribute('policy', 'experimental');
-      await reflow();
-      const previous = component.layout;
-      check(previous.policy === 'experimental' && previous.lines[1].applied > 0, 'Previous TeX mode');
-      component.setAttribute('spaces-first', '');
-      await reflow();
-      check(component.layout.lines[1].applied === 0, 'Previous TeX fills its second line with spaces');
-      component.removeAttribute('spaces-first');
-      component.removeAttribute('policy');
-      await reflow();
-      check(canvases().every((canvas, i) => canvas.toDataURL() === original[i]), 'Restore glyph policy exactly');
+      check(!('glyphCost' in line), 'No glyph costs');
+      check(line.cost === line.stretchCost + line.spaceCost + line.scaleCost, 'Costs add up');
     }
     component.textContent = ' ';
     await reflow();
@@ -245,7 +212,7 @@
     sample.style.cssText = 'border: 0; padding: 0; width: 100%';
     await reflow();
     check(document.documentElement.scrollWidth === document.documentElement.clientWidth, 'No scroll at the viewport edge');
-    status.textContent = 'Passed the 469 px scrollbar and 621 px resize tests, width and font size drags, 48 inline configurations, waqf clearance, block layout, justification highlighting, Tajweed, policy switching and content updates.';
+    status.textContent = 'Passed the 469 px scrollbar and 621 px resize tests, width and font size drags, 48 inline configurations, waqf clearance, block layout, justification highlighting, Tajweed, declarative line costs and content updates.';
   } catch (error) {
     status.textContent = 'Failed — ' + error.message;
     throw error;

@@ -1,4 +1,4 @@
-export { configureGlyphPolicy } from './renderer.js';
+export { configureLineCosts } from './renderer.js';
 import renderer from './renderer.js';
 import { unitsPerEm } from './render-text.js';
 
@@ -27,17 +27,17 @@ function contentBox(element) {
   return { left, width, rtl: style.direction === 'rtl', centered: style.textAlign === 'center' };
 }
 
-// Measure with a zero-width inline box. Isolate the prefix from following
-// prose while measuring, then replace the probe in the same animation frame.
+// Isolate the prefix with a temporary line break. Keep the rendered lines
+// in flow so measuring cannot collapse the page and reset its scroll position.
 function measure(output, container, inline, fontSize) {
   const box = contentBox(container);
   let remaining = box.width;
   if (inline) {
     const marker = document.createElement('span');
     marker.style.display = 'inline-block';
-    const previous = Array.from(output.childNodes);
-    output.replaceChildren(marker, document.createElement('br'));
-    // Removing the canvases can hide a scrollbar, moving or widening the
+    const br = document.createElement('br');
+    output.prepend(marker, br);
+    // Adding a line can show a scrollbar, moving or narrowing the
     // paragraph. Measure the prefix relative to the probe's own content box,
     // then subtract it from the original width used for continuation lines.
     const probeBox = contentBox(container);
@@ -46,7 +46,8 @@ function measure(output, container, inline, fontSize) {
     // In a centered row the marker sits half a prefix beyond the midpoint.
     const occupied = probeBox.centered ? Math.max(0, 2 * distance - probeBox.width) : distance;
     remaining = box.width - occupied;
-    output.replaceChildren(...previous);
+    marker.remove();
+    br.remove();
   }
   const units = px => Math.floor(px * unitsPerEm / fontSize);
   const lineWidth = units(box.width);
@@ -229,7 +230,7 @@ class TextComponent extends HTMLElement {
     this.#changes.observe(container, {
       childList: true, subtree: true, characterData: true, attributes: true,
       attributeFilter: ['style', 'class', 'dir', 'block', 'single-line', 'justify-last', 'tajweed',
-                        'spaces-first', 'highlight-justification', 'policy', 'planner', 'hidden'],
+                        'highlight-justification', 'hidden'],
     });
   }
 
@@ -247,9 +248,6 @@ class TextComponent extends HTMLElement {
       : undefined;
     const justifyLast = enabled(this, 'justify-last');
     const singleLine = enabled(this, 'single-line');
-    const spacesFirst = enabled(this, 'spaces-first');
-    const policy = this.getAttribute('policy') === 'experimental' ? 'experimental' : 'glyph';
-    const planner = this.getAttribute('planner') === 'cpp' ? 'cpp' : 'hybrid';
     // Keep the source visible until the worker returns the first bitmap.
     const previous = this.#source.className;
     this.#source.className = 'source';
@@ -258,7 +256,7 @@ class TextComponent extends HTMLElement {
       const dimensions = measure(this.#output, container, inline, size);
       if (!(dimensions.lineWidth > 0)) return;
       return { text, inline, ...dimensions, size, color: style.color, highlightColor,
-        dpr: window.devicePixelRatio, tajweed, justifyLast, singleLine, spacesFirst, policy, planner };
+        dpr: window.devicePixelRatio, tajweed, justifyLast, singleLine };
     } finally {
       this.#source.className = previous;
     }

@@ -1,4 +1,3 @@
-import { madina as defaultPolicy } from './madina-policy.js';
 import { createPlanner } from './paragraph.js';
 
 // Literal module-relative paths let bundlers emit each file with a hashed
@@ -25,17 +24,17 @@ async function fetchAsset(path) {
 }
 
 // Compile while the worker starts. One transferable module also serves the local fallback.
-export async function prepare(policy = defaultPolicy) {
+export async function prepare(costs) {
   const manifest = await (await fetchAsset(manifestURL)).json();
   const response = await fetchAsset(url(manifest.loader.replace(/\.js$/, '.wasm'), manifest.version));
   const wasm = WebAssembly.compileStreaming && response.headers.get('content-type') === 'application/wasm'
     ? await WebAssembly.compileStreaming(response)
     : await WebAssembly.compile(await response.arrayBuffer());
-  return { manifest, wasm, policy };
+  return { manifest, wasm, costs };
 }
 
 export async function load(prepared) {
-  const { manifest, wasm, policy } = prepared ?? await prepare();
+  const { manifest, wasm, costs } = prepared ?? await prepare();
   const { version, loader, pack, fonts: { madina } } = manifest;
   const [module, bytes] = await Promise.all([
     import(/* @vite-ignore */ /* webpackIgnore: true */ url(loader, version)).then(({ default: create }) => create({
@@ -58,7 +57,7 @@ export async function load(prepared) {
   let shaper;
   try {
     shaper = new module.Madina('fonts/madina/' + madina.project);
-    return { shaper, hybrid: createPlanner(shaper, policy), glyphPolicy: policy };
+    return { shaper, plan: createPlanner(shaper, costs) };
   } catch (error) {
     shaper?.delete();
     if (typeof error?.excPtr === 'number') throw new Error(module.getExceptionMessage(error).join(': '));

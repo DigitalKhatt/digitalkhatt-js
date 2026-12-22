@@ -5,7 +5,6 @@
 <p id="status">Running…</p>
 <script type="module">
   import { load } from '../load.js';
-  import { opportunities } from '../opportunities.js';
 
   const status = document.querySelector('#status');
   const samples = [
@@ -21,56 +20,22 @@
   let engine;
   try {
     engine = await load();
-    const { shaper, glyphPolicy } = engine;
-    let trials = 0;
-    // Check both axes with the actual plugin, including the design limits.
-    const word = 'مَا';
-    const original = shaper.advance(word, []);
-    for (const [index, base] of shaper.bases(word).entries()) {
-      for (const step of [-0.625, -0.5, -0.25, -0.125, 0, 0.25, 1, 10, 20, 20.125]) {
-        const value = shaper.advance(word, [{ from: base.name, to: base.name, cluster: base.cluster,
-          left: index ? 0 : step, right: index ? step : 0 }]);
-        const allowed = step >= -0.5 && step <= 20;
-        if (allowed ? Math.abs(value - original - step * 123.2) > 1 : value !== -1)
-          throw new Error('Unexpected width at ' + base.name + ' step ' + step);
-      }
-    }
-    const options = { text: 'مَا مَا', justifyLast: false, spacesFirst: false };
-    const capacity = shaper.advance(options.text, []) - 19;
-    const result = engine.hybrid({ ...options, firstWidth: capacity, lineWidth: capacity + 200 });
-    if (result.lines.length !== 1 || result.lines[0].changes[0]?.kind !== 'shrink')
-      throw new Error('Missing inline contraction');
-    if (shaper.plan) {
-      const cpp = shaper.plan(options.text, capacity, capacity + 200, options, glyphPolicy);
-      if (cpp.lines.length !== 1 || cpp.lines[0].changes[0]?.kind !== 'shrink' ||
-          cpp.lines[0].extraSpace !== result.lines[0].extraSpace || Math.abs(cpp.cost - result.cost) > 1e-8)
-        throw new Error('C++ and hybrid contractions disagree');
-    }
+    const { shaper } = engine;
+    const text = 'بِمَا كَانُوا۟';
+    const natural = shaper.advance(text);
+    const shrink = shaper.fit(text, natural - 100);
+    if (shrink.width >= natural || shrink.width < natural - 100)
+      throw new Error('The standard shrink policy must contract this line before scaling');
+    const stretch = shaper.fit(text, natural + 1400);
+    if (stretch.width !== natural + 1400 || stretch.extraSpace >= 1400)
+      throw new Error('The font must stretch the lettering as well as the space');
     for (const text of samples) {
       const ends = [...text.matchAll(/[^ ]+/g)].map(m => m.index + m[0].length);
-      const widths = ends.map(end => shaper.advance(text.slice(0, end), []));
+      const widths = ends.map(end => shaper.advance(text.slice(0, end)));
       equal(shaper.prefixWidths(text, ends, widths.at(-1)), widths, 'Prefix width');
       equal(shaper.prefixWidths(text, ends, widths[1] - 1), widths.slice(0, 2), 'First overflow');
-
-      // Scalar advances include mark attachment. Every fast measurement
-      // must agree, including substitutions and unavailable axis values.
-      const bases = shaper.bases(text);
-      for (const [i, end] of ends.entries()) {
-        const start = i ? ends[i - 1] + 1 : 0;
-        const measure = sites => {
-          const actual = shaper.trialWidths(text, sites);
-          const expected = sites.flatMap(({ steps, edits }) => steps.map(step =>
-            shaper.advance(text, edits.map(e => ({ ...e, left: step * e.left, right: step * e.right })))));
-          equal(actual, expected, 'Glyph trial');
-          trials += actual.length;
-          return actual.map(width => width < 0 ? null : width - widths.at(-1));
-        };
-        const wordBases = bases.filter(b => b.cluster >= start && b.cluster < end);
-        for (const shrink of [false, true]) opportunities(wordBases, glyphPolicy, measure, shrink);
-      }
     }
-    if (!trials) throw new Error('No sites measured');
-    status.textContent = 'Passed prefix and overflow checks and ' + trials + ' glyph measurements.';
+    status.textContent = 'Passed prefix, overflow and declarative stretch and shrink checks.';
   } catch (error) {
     status.textContent = 'Failed ' + error;
     throw error;

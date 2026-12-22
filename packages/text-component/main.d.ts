@@ -1,27 +1,4 @@
-export { configureGlyphPolicy, type GlyphRule, type GlyphPolicy } from './policy.js';
-
-export interface GlyphEdit {
-  /** UTF-16 offset relative to the start of the line. */
-  cluster: number;
-  from: string;
-  to: string;
-  left: number;
-  right: number;
-}
-
-export interface GlyphChange {
-  kind: 'kashida' | 'alternate' | 'shrink';
-  rule: string;
-  word: number;
-  subword: number;
-  step: number;
-  /** Signed change in advance. A narrower form has a negative gain. */
-  gain: number;
-  length: number;
-  cost: number;
-  contextCost: number;
-  edits: GlyphEdit[];
-}
+export { configureLineCosts, type LineCosts } from './policy.js';
 
 export interface AyahLine {
   text: string;
@@ -32,21 +9,20 @@ export interface AyahLine {
   naturalWidth: number;
   width: number;
   renderedWidth: number;
-  /** In single-line mode, the final horizontal scale applied after shaping. */
+  /** Final horizontal scale, omitted on natural or underfilled lines. */
   scaleX?: number;
   cost: number;
   applied: number;
   fallback: boolean;
-  changes?: GlyphChange[];
-  extraSpace?: number;
-  glyphCost?: number;
-  spaceCost?: number;
-  stretchCost?: number;
+  extraSpace: number;
+  spaceWidth: number;
+  spaceCost: number;
+  stretchCost: number;
+  scaleCost: number;
 }
 
 export interface AyahLayout {
-  policy: 'glyph' | 'experimental';
-  comparisonAvailable: boolean;
+  policy: 'standard';
   startsOnNewLine: boolean;
   cost: number;
   lines: AyahLine[];

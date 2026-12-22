@@ -12,7 +12,6 @@ endif()
 add_executable(dkayahwasm shaper.cpp "${madina_dir}/madina.cpp" "${madina_dir}/shared.cpp")
 target_compile_options(dkayahwasm PRIVATE -fexceptions)
 target_compile_definitions(dkayahwasm PRIVATE HB_NO_PRAGMA_GCC_DIAGNOSTIC_ERROR COMPILING_DLL)
-target_include_directories(dkayahwasm PRIVATE glyphtex/include)
 target_link_libraries(dkayahwasm PRIVATE digitalkhatt::otlayout)
 target_link_options(dkayahwasm PRIVATE --bind -sDISABLE_EXCEPTION_CATCHING=0
   -sALLOW_MEMORY_GROWTH=1 -sSTACK_SIZE=1048576 "-sEXPORTED_RUNTIME_METHODS=FS,getExceptionMessage"
@@ -34,11 +33,3 @@ add_custom_target(dkayah_web_assets
   DEPENDS dkayahwasm
   COMMAND_EXPAND_LISTS
   VERBATIM)
-
-option(DKAYAH_COMPARE "Include the C++ glyph planner and previous Experimental TeX for comparison" ON)
-if(DKAYAH_COMPARE)
-  target_link_libraries(dkayahwasm PRIVATE glyphtex)
-  target_sources(dkayahwasm PRIVATE comparison/ExperimentalParagraph.cpp comparison/ExperimentalPasses.cpp)
-  target_include_directories(dkayahwasm PRIVATE "${DIGITALKHATT_ENGINE_SOURCE_DIR}/engine/src/justify")
-  target_compile_definitions(dkayahwasm PRIVATE DKAYAH_COMPARE)
-endif()

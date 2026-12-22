@@ -1,20 +1,18 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<title>External glyph policy tests</title>
+<title>Line cost configuration tests</title>
 <p id="status">Running…</p>
 <div id="sample" dir="rtl" style="width:621px;font-size:52px"></div>
 <script type="module">
-  import { configureGlyphPolicy } from '../main.js';
-  import { madina } from '../madina-policy.js';
+  import { configureLineCosts } from '../main.js';
 
   const status = document.querySelector('#status');
   const check = (value, message) => { if (!value) throw new Error(message); };
   try {
-    // A space-only policy gives an independent, deterministic cost check.
-    const policy = { ...madina, stretchWeight: 0, spaceWeight: 7, spaceAllowance: 120, rules: [] };
-    configureGlyphPolicy(policy);
-    policy.spaceWeight = 100;
+    const options = { stretch: 0.2, space: 100, spaceExcess: 80 };
+    configureLineCosts(options);
+    options.stretch = 100;
     const element = document.createElement('dk-text');
     element.textContent = 'ٱللَّهُ لَا͏ٓ إ͏ِلَٰهَ إ͏ِلَّا هُوَ ٱلْحَيُّ ٱلْقَيُّومُۚ لَا تَا͏ٔ͏ْخُذُهُۥ سِنَةࣱ وَلَا نَوْمࣱۚ';
     element.setAttribute('justify-last', '');
@@ -23,21 +21,16 @@
     const lines = element.layout.lines;
     check(lines.length > 1 && lines.some(l => l.extraSpace > 0), 'Exercise spacing on a paragraph');
     for (const line of lines) {
-      const spaces = line.text.split(' ').length - 1;
-      const expected = spaces ? 7 * spaces * (line.extraSpace / (spaces * 120)) ** 3 : 0;
-      check(!line.applied && !line.glyphCost && !line.stretchCost, 'Disabled glyphs and stretch weight');
-      check(Math.abs(line.cost - expected) < 1e-8, 'Custom spacing cost');
+      const expected = (Math.max(0, line.spaceWidth - 100) / 80) ** 3;
+      check(Math.abs(line.spaceCost - expected) < 1e-8, 'Custom spacing cost');
+      if (line.capacity > line.naturalWidth)
+        check(Math.abs(line.stretchCost - ((1 - line.naturalWidth / line.capacity) / .2) ** 2) < 1e-8,
+          'Configured stretch cost');
     }
-    if (element.layout.comparisonAvailable) {
-      element.setAttribute('planner', 'cpp');
-      await element.drawText();
-      check(element.layout.lines.length === lines.length && element.layout.lines.every((line, i) =>
-        !line.applied && Math.abs(line.cost - lines[i].cost) < 1e-8), 'Shared custom policy in C++');
-    }
-    let rejected = false;
-    try { configureGlyphPolicy(madina); } catch { rejected = true; }
-    check(rejected, 'Prevent a late policy change on the shared planner');
-    status.textContent = 'Passed external policy and shared configuration tests (' + element.renderer.mode + ').';
+    let failed = false;
+    try { configureLineCosts({}); } catch { failed = true; }
+    check(failed, 'Configuration freezes on first render');
+    status.textContent = 'Passed line cost configuration.';
   } catch (error) {
     status.textContent = 'Failed ' + error;
     throw error;

@@ -1929,6 +1929,36 @@ boolean axes[]justificationOnly;
 axes[number_of_axes-1].justificationOnly := true;
 boolean useColoredAya;useColoredAya:=false;
 
+% Quantize the body displacement before solving the curves. The entry
+% stroke has its own grid-aligned righttatweel. Positive growth moves left.
+def bodyMasters(expr narrow,wide) =
+  save minA,maxA,params,bodyNarrowX,bodyWideX;
+  bodyNarrowX := -round(narrow);
+  bodyWideX := -round(wide);
+  minA0 := -bodyNarrowX / nuqta;
+  maxA0 := -bodyWideX / nuqta;
+  params0 := round(lefttatweel * nuqta) / nuqta;
+enddef;
+
+% Optional override in nuqtas after bodyWidths, e.g. bodyRange(-1,1).
+% Keep the fitted knots fixed. Nested drawings follow the outer range.
+def bodyRange(expr lo,hi) =
+  glyphParamRange[0] := (lo,hi);
+  if vmfGlyphDepth = 1:
+    params0 := round(max(lo,min(hi,lefttatweel)) * nuqta) / nuqta;
+  fi
+enddef;
+
+def bodyWidths(expr narrow,wide) =
+  bodyMasters(narrow,wide);
+  bodyRange(minA0,maxA0);
+enddef;
+
+% Place a composite head and its cursive anchor with the same horizontal shift.
+vardef joinShift(expr offset) =
+  (round(xpart offset), ypart offset)
+enddef;
+
 % Drawing coordinates before endchar aligns the glyph. For a joined form
 % the advance ends at the entry join, which can be inside the ink.
 vardef bodyRight =
@@ -1961,12 +1991,13 @@ def bodyLandmark =
   fi
 enddef;
 
-% The join ends at the glyph origin after endchar. Measure the midpoint
-% from that end, including on composites whose neutral join is off zero.
+% endchar moves the connection to x = 0. Ordinary small letters stay
+% there. Uneven joins use the midpoint of the left extension instead.
 smallLetterHeight := 250;
 def smallLetterAnchor(expr neutralJoinX) =
   if vmfGlyphDepth = 1:
-    setMarkAnchor(smallletter,(0.5[neutralJoinX,xpart leftanchor], smallLetterHeight));
+    setMarkAnchor(smallletter,(xpart leftanchor, smallLetterHeight));
+    setMarkAnchor(joinmidpoint,(0.5[neutralJoinX,xpart leftanchor], smallLetterHeight));
   fi
 enddef;
 
@@ -2084,11 +2115,16 @@ feature rclt {
   lookup tatweels;
 } rclt;
 
+feature basm { lookup basmala.meemWidth; } basm;
+feature bism { lookup basmala.meemWidth; } bism;
+
 # Resolve explicit width alternates before choosing a stroke for plain fatha.
 if isJustificationProfile {
   feature cv01 {
     lookup glyphalternates;
   } cv01;
+  feature sk01 { lookup shrink.joins; } sk01;
+  feature sk02 { lookup shrink.bodies; } sk02;
 }
 
 feature mark { lookup fatha.width; } mark;
@@ -2180,6 +2216,8 @@ table(just) {
     lookup markexpansion;
   }
 };
+
+include(justification-policy.fea);
 {
     "adjustlowmarks.l1": {
         "subtable1": {
@@ -2218,7 +2256,7 @@ table(just) {
             "kasra": {
                 "baseparameters": {
                     "reh.isol": [
-                        138,
+                        105,
                         45
                     ]
                 }
@@ -2519,13 +2557,25 @@ table(just) {
                         83,
                         0
                     ],
+                    "kaf.isol": [
+                        80,
+                        -220
+                    ],
+                    "lam.fina": [
+                        50,
+                        -50
+                    ],
                     "lam.init.lamalef": [
                         67,
                         0
                     ],
+                    "lam.isol": [
+                        75,
+                        -85
+                    ],
                     "reh.fina": [
-                        72,
-                        28
+                        207,
+                        -47
                     ],
                     "reh.fina.afterbehshape": [
                         97,
@@ -2874,22 +2924,6 @@ table(just) {
                     "noon.isol.expa": [
                         37,
                         -206
-                    ],
-                    "reh.fina": [
-                        127,
-                        17
-                    ],
-                    "reh.fina.afterbehshape": [
-                        77,
-                        130
-                    ],
-                    "reh.fina.afterseen": [
-                        58,
-                        115
-                    ],
-                    "reh.isol": [
-                        152,
-                        40
                     ],
                     "sad.fina": [
                         378,
@@ -3363,6 +3397,12 @@ table(just) {
                         77,
                         -95
                     ]
+                },
+                "markparameters": {
+                    "hamzaabove.joined": [
+                        -123,
+                        0
+                    ]
                 }
             }
         },
@@ -3426,7 +3466,7 @@ table(just) {
                         -173
                     ],
                     "dal.isol": [
-                        33,
+                        -7,
                         11
                     ],
                     "feh.isol": [
@@ -3767,6 +3807,10 @@ table(just) {
         "roundedfilledhigh": {
             "roundedfilledhigh": {
                 "baseparameters": {
+                    "meem.init": [
+                        123,
+                        0
+                    ],
                     "alef.isol": [
                         51,
                         583
@@ -3777,6 +3821,10 @@ table(just) {
         "shadda": {
             "shadda": {
                 "baseparameters": {
+                    "dal.isol": [
+                        15,
+                        0
+                    ],
                     "behshape.init.beforehah": [
                         41,
                         27
@@ -4085,6 +4133,12 @@ table(just) {
                         48,
                         -81
                     ]
+                },
+                "markparameters": {
+                    "smallhighnoon": [
+                        -123,
+                        0
+                    ]
                 }
             }
         },
@@ -4136,6 +4190,12 @@ table(just) {
                     "lam.init": [
                         -56,
                         -136
+                    ]
+                },
+                "markparameters": {
+                    "smallhighyeh": [
+                        -123,
+                        0
                     ]
                 }
             }
@@ -4230,6 +4290,16 @@ table(just) {
                     "seen.medi": [
                         100,
                         -114
+                    ]
+                },
+                "markparameters": {
+                    "smallalef.joined": [
+                        -61,
+                        0
+                    ],
+                    "smallhighwaw": [
+                        -31,
+                        0
                     ]
                 }
             }
@@ -4957,6 +5027,22 @@ table(just) {
             }
         }
     },
+    "joinedsmallletters.l2": {
+        "subtable1": {
+            "beforeheh": {
+                "markparameters": {
+                    "hamzaabove.joined": [
+                        -53,
+                        50
+                    ],
+                    "smallalef.joined": [
+                        -115,
+                        50
+                    ]
+                }
+            }
+        }
+    },
     "joinedsmallletters.l3": {
         "subtable1": {
             "beforewaw": {
@@ -5008,7 +5094,27 @@ table(just) {
                 },
                 "markparameters": {
                     "hamzaabove.joined": [
-                        -16,
+                        38,
+                        100
+                    ],
+                    "smallalef.joined": [
+                        -8,
+                        50
+                    ]
+                }
+            }
+        }
+    },
+    "joinedsmallletters.l4": {
+        "subtable1": {
+            "beforesad": {
+                "markparameters": {
+                    "hamzaabove.joined": [
+                        -112,
+                        50
+                    ],
+                    "smallalef.joined": [
+                        -174,
                         50
                     ]
                 }
@@ -5066,6 +5172,48 @@ table(just) {
                     "seen.init": [
                         125,
                         -13
+                    ]
+                },
+                "markparameters": {
+                    "hamzaabove.joined": [
+                        83,
+                        50
+                    ],
+                    "smallalef.joined": [
+                        21,
+                        50
+                    ]
+                }
+            }
+        }
+    },
+    "joinedsmallletters.pairBeforeAlef": {
+        "subtable1": {
+            "joinedPair": {
+                "markparameters": {
+                    "hamzaabove.joined": [
+                        46,
+                        107
+                    ],
+                    "smallalef.joined": [
+                        -111,
+                        -40
+                    ]
+                }
+            }
+        }
+    },
+    "joinedsmallletters.pairBeforeWaw": {
+        "subtable1": {
+            "joinedPair": {
+                "markparameters": {
+                    "hamzaabove.joined": [
+                        -5,
+                        100
+                    ],
+                    "smallalef.joined": [
+                        -282,
+                        40
                     ]
                 }
             }
@@ -6310,6 +6458,22 @@ table(just) {
                     "behshape.init.beforeyeh": [
                         -55,
                         -130
+                    ]
+                }
+            }
+        }
+    },
+    "fatha.beforeJoinedPair": {
+        "subtable1": {
+            "fatha": {
+                "baseparameters": {
+                    "behshape.init": [
+                        83,
+                        -17
+                    ],
+                    "seen.init": [
+                        110,
+                        0
                     ]
                 }
             }
@@ -8146,91 +8310,79 @@ lookup kashida.standard.fina {
 
 } kashida.standard.fina;
 
-lookup leftexpand {
+@medialHeh = [/^heh.medi/];
 
-  lookup forsmallhighwawfea {
+lookup leftexpand {
+  lookup leftexpand.addHalf {
+    sub @haslefttatweel add 0.5 0;
+  } leftexpand.addHalf;
+
+  lookup leftexpand.addOne {
+    sub @haslefttatweel add 1 0;
+  } leftexpand.addOne;
+
+  lookup leftexpand.addTwo {
+    sub @haslefttatweel add 2 0;
+  } leftexpand.addTwo;
+
+  lookup leftexpand.addTwoAndHalf {
+    sub @haslefttatweel add 2.5 0;
+  } leftexpand.addTwoAndHalf;
+
+  lookup leftexpand.addThree {
+    sub @haslefttatweel add 3 0;
+  } leftexpand.addThree;
+
+  lookup leftexpand.smallWaw {
 
     feature rclt;
     lookupflag UseMarkFilteringSet [smallhighwaw];
 
-    sub @haslefttatweel'lookup forwawfea.l1 smallhighwaw';
+    sub @haslefttatweel'lookup leftexpand.addHalf smallhighwaw';
 
-  } forsmallhighwawfea;
+  } leftexpand.smallWaw;
 
-  lookup forhamzafea {
+  lookup leftexpand.upperMarks {
 
     feature rclt;
 
     lookupflag UseMarkFilteringSet [hamzaabove.joined smallhighyeh smallhighnoon roundedfilledhigh meemiqlab];
 
-     lookup forhamzafea.l1 {
-      sub @haslefttatweel add 2.5 0;
-    } forhamzafea.l1;
+    sub behshape.medi'lookup leftexpand.addTwoAndHalf hamzaabove.joined meemiqlab;
 
-    sub behshape.medi'lookup forhamzafea.l1 hamzaabove.joined meemiqlab;
+    sub @haslefttatweel'lookup leftexpand.addTwo [hamzaabove.joined smallhighyeh smallhighnoon roundedfilledhigh];
 
-    sub @haslefttatweel'lookup forwawfea.l2 [hamzaabove.joined smallhighyeh smallhighnoon];
+  } leftexpand.upperMarks;
 
-    sub @haslefttatweel'lookup forwawfea.l2 roundedfilledhigh;
-
-  } forhamzafea;
-
-  lookup forwawheh {
+  lookup leftexpand.followingBase {
 
     feature rclt;
     lookupflag IgnoreMarks;
 
-    lookup forwawfea.l1 {
-      sub @haslefttatweel add 0.5 0;
-    } forwawfea.l1;
+    sub @haslefttatweel'lookup leftexpand.addHalf [waw.fina qaf.fina qaf.fina.expa];
 
-    lookup forwawfea.l2 {
-      sub @haslefttatweel add 2 0;
-    } forwawfea.l2;
+    sub @haslefttatweel'lookup leftexpand.addTwo @medialHeh;
 
-    lookup forwawfea.l3 {
-      sub @haslefttatweel add 3 0;
-    } forwawfea.l3;
+    sub @haslefttatweel'lookup leftexpand.addThree [sad.medi sad.medi.beforereh sad.medi.beforeyeh sad.fina sad.fina.expa tah.fina /^tah.medi/];
 
-    lookup forwawfea.l4 {
-      sub @haslefttatweel add 3 0;
-    } forwawfea.l4;
+  } leftexpand.followingBase;
 
-    sub @haslefttatweel'lookup forwawfea.l1 [waw.fina qaf.fina qaf.fina.expa];
-
-    sub @haslefttatweel'lookup forwawfea.l2 [/^heh.medi/ ];
-
-    sub @haslefttatweel'lookup forwawfea.l3 [sad.medi sad.medi.beforereh sad.medi.beforeyeh sad.fina sad.fina.expa tah.fina];
-
-    sub @haslefttatweel'lookup forwawfea.l4 [/^tah.medi/];
-
-  } forwawheh;
-
-  lookup forsmalllaleffea {
+  lookup leftexpand.smallAlef {
 
     feature rclt;
 
     lookupflag UseMarkFilteringSet [smallalef maddahabove smallalef.joined];
 
-    lookup forsmalllaleffea.smallalef {
+    lookup leftexpand.joinSmallAlef {
       sub smallalef by smallalef.joined;
-    } forsmalllaleffea.smallalef;
+    } leftexpand.joinSmallAlef;
 
-    #sub @haslefttatweel'lookup forwawfea.add1 tatweel'lookup forsmalllaleffea_lig lookup forsmalllaleffea.smallalef smallalef';
+    sub @haslefttatweel'lookup leftexpand.addTwo [smallalef smallalef.joined]'lookup leftexpand.joinSmallAlef maddahabove;
 
-    lookup forwawfea.add2 {
-      sub @haslefttatweel add 2 0;
-    } forwawfea.add2;
+    sub @haslefttatweel'lookup leftexpand.addOne [smallalef smallalef.joined]'lookup leftexpand.joinSmallAlef;
+    sub @haslefttatweel'lookup leftexpand.addOne maddahabove' [smallalef smallalef.joined]'lookup leftexpand.joinSmallAlef;
 
-    sub @haslefttatweel'lookup forwawfea.add2 [smallalef smallalef.joined]'lookup forsmalllaleffea.smallalef maddahabove;
-    lookup forwawfea.add1 {
-      sub @haslefttatweel add 1 0;
-    } forwawfea.add1;
-
-    sub @haslefttatweel'lookup forwawfea.add1 [smallalef smallalef.joined]'lookup forsmalllaleffea.smallalef;
-    sub @haslefttatweel'lookup forwawfea.add1 maddahabove' [smallalef smallalef.joined]'lookup forsmalllaleffea.smallalef;
-
-  } forsmalllaleffea;
+  } leftexpand.smallAlef;
 
 } leftexpand;
 
@@ -8268,45 +8420,51 @@ lookup fatha.width {
   sub [meem.medi.afterhah] fatha'lookup fatha.medium smallalef.joined;
   sub [behshape.medi.afterlam] onedotup fatha'lookup fatha.medium smallalef.joined;
   sub fatha' [meemiqlab smallalef.joined];
-  sub /[.]basmala/ (@dotmarks?) fatha';
-  sub [kaf.isol /[.]expa/] (@fathaStack{0,2}) fatha';
-  sub [hah.medi.afterlam.beforeyeh] fatha';
-  sub [lam.init.beforebeh] fatha' behshape.medi.afterlam onedotup;
-  sub [hamzaabove.lamalef] fatha'lookup fatha.short;
-  sub [behshape.medi.afterlam] onedotup fatha'lookup fatha.short alef.fina;
-  sub [ain.init.finjani] onedotup fatha'lookup fatha.medium;
 
-  # Use the smaller widths in narrow openings before the broader classes below.
-  sub [tah.init] onedotup fatha'lookup fatha.medium;
-  sub [lam.init.beforedal] fatha'lookup fatha.short heh.fina.afterlam;
-  sub [reh.isol reh.fina reh.fina.afterbehshape waw.fina] fatha'lookup fatha.medium kaf.init.beforemeem;
-  sub [lam.init] shadda fatha'lookup fatha.medium kaf.medi.beforemeem;
-  sub [behshape.init] twodotsup fatha'lookup fatha.medium fehshape.medi;
-  sub [wasla] [behshape.init behshape.init.beforebeh] twodotsup shadda fatha'lookup fatha.medium;
-
-  # Open bowls and joins with room over the base or its dots take a full nuqta.
+  # Open bowls and joins take a full nuqta, directly or over a stack.
   sub [ain.init hah.medi heh.init kaf.fina kaf.fina.afterlam kaf.init kaf.medi lam.init.beforeyeh
     lam.init.lamalef lam.medi.beforeyeh meem.fina meem.isol meem.medi sad.init sad.medi seen.fina seen.init
     seen.init.beforeyeh] fatha'lookup marks.addwidth.1;
   sub [behshape.fina behshape.isol dal.fina hah.medi hah.medi.afterbeh heh.fina lam.init.beforebeh
     lam.init.lamalef meem.fina meem.medi noon.fina noon.isol qaf.fina qaf.isol sad.init sad.isol sad.medi
     seen.init seen.init.beforeyeh] @fathaStack fatha'lookup marks.addwidth.1;
-  sub [shadda lam.medi] fatha'lookup marks.addwidth.1 [behshape.medi.beforeyeh dal.fina.afterlam hah.init
-    meem.fina yehshape.fina.afterbeh];
-  sub [alef.fina alef.isol kasra onedotup space] [dal.fina hah.init hamza.isol lam.init.beforebeh lam.isol
-    meem.init seen.medi] fatha'lookup marks.addwidth.1;
 
-  # An upper component or a tall neighbour leaves less room on the right.
+  # An upper component or a tall neighbour leaves room for a medium stroke.
   sub [alef.isol] hamzaabove fatha'lookup fatha.medium [ain.init ain.init.finjani behshape.init
     behshape.init.beforebeh hah.init hah.init.ii heh.init meem.init meem.isol sad.init seen.init tah.init
     waw.isol /^noon[.]isol/];
   sub [waw.isol reh.isol reh.fina reh.fina.afterbehshape dal.isol heh.fina.allah] fatha'lookup fatha.medium
     [ain.init.finjani alef.isol alef.isol.ii behshape.isol dal.isol hah.init hah.init.beforemeem hah.init.ii
     heh.isol kaf.init kaf.init.beforelam lam.init.beforebeh sad.init seen.init space waw.isol];
-  sub [ain.init ain.medi feh.fina fehshape.medi.beforeyeh hah.init heh.init meem.medi.afterhah
-    noon.fina.afterbeh seen.medi] @fathaStack fatha'lookup fatha.medium;
   sub [behshape.medi fehshape.medi] [twodotsup twodotsdown three_dots] fatha'lookup fatha.medium;
   sub [ain.medi lam.medi] fatha'lookup fatha.medium [behshape.medi dal.fina heh.medi lam.medi meem.medi];
+
+  # Keep the tight lam join ahead of the broader full-width rule.
+  sub [lam.init.beforebeh] fatha' behshape.medi.afterlam onedotup;
+  sub [alef.fina alef.isol kasra onedotup space] [dal.fina hah.init hamza.isol lam.init.beforebeh lam.isol
+    meem.init seen.medi] fatha'lookup marks.addwidth.1;
+
+  # Keep the compact and medium exceptions ahead of the full stroke over shadda.
+  sub [ain.fina hah.init heh.fina.allah heh.medi kaf.medi.beforelam lam.fina] fatha'lookup fatha.medium;
+  sub [kaf.isol /[.]expa/] (@fathaStack{0,2}) fatha';
+  sub [wasla] [behshape.init behshape.init.beforebeh] twodotsup shadda fatha'lookup fatha.medium;
+  sub [shadda lam.medi] fatha'lookup marks.addwidth.1 [behshape.medi.beforeyeh dal.fina.afterlam hah.init
+    meem.fina yehshape.fina.afterbeh];
+  sub [ain.init ain.medi feh.fina fehshape.medi.beforeyeh hah.init heh.init meem.medi.afterhah
+    noon.fina.afterbeh seen.medi] @fathaStack fatha'lookup fatha.medium;
+
+  # Preserve compact strokes before applying the remaining width choices.
+  sub /[.]basmala/ (@dotmarks?) fatha';
+  sub [hah.medi.afterlam.beforeyeh] fatha';
+  sub [hamzaabove.lamalef] fatha'lookup fatha.short;
+  sub [behshape.medi.afterlam] onedotup fatha'lookup fatha.short alef.fina;
+  sub [ain.init.finjani tah.init] onedotup fatha'lookup fatha.medium;
+  sub [lam.init.beforedal] fatha'lookup fatha.short heh.fina.afterlam;
+  sub [reh.isol reh.fina reh.fina.afterbehshape waw.fina] fatha'lookup fatha.medium kaf.init.beforemeem;
+  sub [lam.init] shadda fatha'lookup fatha.medium kaf.medi.beforemeem;
+  sub [behshape.init] twodotsup fatha'lookup fatha.medium fehshape.medi;
+
+  # Choose the stroke from the following letter or space.
   sub fatha'lookup fatha.medium [ain.init.finjani alef.fina.afterkaf behshape.init.beforeseen
     behshape.init.beforeyeh hah.init.beforemeem meem.medi.afterhah reh.fina.afterseen];
   sub [behshape.medi hah.init.ii] onedotup fatha'lookup fatha.medium [alef.fina behshape.medi.beforereh
@@ -8317,7 +8475,6 @@ lookup fatha.width {
   sub [waw.fina onedotdown] fatha'lookup fatha.medium space;
 
   # Keep a shorter stroke over narrow joins and between two ascenders.
-  sub [ain.fina hah.init heh.fina.allah heh.medi kaf.medi.beforelam lam.fina] fatha'lookup fatha.medium;
   sub [ain.init.finjani dal.isol hah.init.ii lam.init.beforebeh seen.medi dal.fina hamza.isol] fatha'lookup fatha.short;
   sub [behshape.medi.beforeseen hah.init.ii] @dotmarks fatha'lookup fatha.short;
   sub fatha'lookup fatha.short [hah.init.ii lam.medi.afterkaf tah.init yehshape.fina.ii];
@@ -8358,7 +8515,6 @@ lookup basmala {
       sub meem.fina by meem.fina.basmala add 0 6;
       sub behshape.medi by behshape.medi.basmala add 9 0;
       sub hah.init by hah.init.basmala;
-      sub meem.medi.afterhah  add -0.7 0;
       sub noon.fina by noon.fina.basmala add 10 -0.5;
       sub lam.init  add -0.5 0;
       sub reh.fina  add 0 -0.5;
@@ -8416,7 +8572,6 @@ lookup basmalafatiha {
       sub meem.fina by meem.fina.basmala add 0 0;
       sub behshape.medi by behshape.medi.basmala add 0 0;
       sub hah.init by hah.init.basmala;
-      sub meem.medi.afterhah  add -0.7 0;
       sub noon.fina by noon.fina.basmala add 9 -0.5;
       sub lam.init  add -0.5 0;
       sub reh.fina  add 0 -0.5;
@@ -8447,6 +8602,13 @@ lookup basmalafatiha.kern {
     pos [noon.fina.basmala]'lookup kern.basmala.noon space' [alef.isol]';
 
 } basmalafatiha.kern ;
+
+# Apply the correction after leftexpand adds one unit for the joined alef.
+# The intermediate -0.7 would be outside the meem's range in OpenType.
+lookup basmala.meemWidth {
+  feature inherited;
+  sub meem.medi.afterhah add -0.7 0;
+} basmala.meemWidth;
 ## Copyright (c) 2020-2024 DigitalKhatt contributors
 ## SPDX-License-Identifier: OFL-1.1
 ## See LICENSE in this directory for the full license text.
@@ -8610,16 +8772,19 @@ lookup rehwawvertical {
   # Raise the intervening waw and the following terminal on their own turns.
   # Both glyphs remain available for horizontal corrections.
   @afterRaisedWaw = [alef.isol noon.isol noon.isol.expa hah.isol lam.isol];
+  # Justification can open the heh-meem ligature into a regular join.
+  @hehBeforeMeem = [heh.init.beforemeem heh.init];
+  @meemAfterHeh = [meem.fina.afterheh meem.fina];
   lookup rehwawvertical.raisedWaw {
-    pos [waw.isol @afterRaisedWaw meem.fina.afterheh] <0 62 0 0>;
+    pos [waw.isol @afterRaisedWaw @meemAfterHeh] <0 62 0 0>;
     pos alef.fina <0 37 0 0>;
   } rehwawvertical.raisedWaw;
   pos reh.fina.afterbehshape waw.isol'lookup rehwawvertical.raisedWaw @afterRaisedWaw;
   pos reh.fina.afterbehshape waw.isol @afterRaisedWaw'lookup rehwawvertical.raisedWaw;
   pos reh.fina.afterbehshape waw.isol'lookup rehwawvertical.raisedWaw
-      heh.init.beforemeem meem.fina.afterheh;
-  pos reh.fina.afterbehshape waw.isol heh.init.beforemeem
-      meem.fina.afterheh'lookup rehwawvertical.raisedWaw;
+      @hehBeforeMeem @meemAfterHeh;
+  pos reh.fina.afterbehshape waw.isol @hehBeforeMeem
+      @meemAfterHeh'lookup rehwawvertical.raisedWaw;
   pos reh.fina.afterbehshape waw.isol'lookup rehwawvertical.raisedWaw behshape.init heh.medi alef.fina;
   pos reh.fina.afterbehshape waw.isol behshape.init heh.medi alef.fina'lookup rehwawvertical.raisedWaw;
 
@@ -8864,14 +9029,14 @@ lookup rehwawhorizontal.entry {
   lookup rehwawhorizontal.corrections.rehisol {
     pos kaf.init.beforemeem <0 0 -155 0>;
     pos kaf.init.beforelam <0 0 -300 0>;
-    pos reh.isol <0 0 36 0>;
+    pos reh.isol <0 0 56 0>;
     pos waw.isol <0 0 64 0>;
     pos [fehshape.init qaf.isol qaf.isol.expa] <0 0 -5 0>;
   } rehwawhorizontal.corrections.rehisol;
 
   lookup rehwawhorizontal.corrections.rehafterbehshape {
     pos kaf.init.beforemeem <0 0 -155 0>;
-    pos reh.isol <0 0 85 0>;
+    pos reh.isol <0 0 110 0>;
     pos waw.isol <0 0 46 0>;
     pos behshape.init.beforereh <0 0 -53 0>;
   } rehwawhorizontal.corrections.rehafterbehshape;
@@ -9029,8 +9194,8 @@ lookup kern.context {
     pos alef.isol hamzaabove sukun space kaf.init'lookup alef.space.open;
     pos @alefSpaceExit (@marks?) @waqfmarks space @spaceKaf'lookup alef.space.open;
     pos alef.fina.lamalef (@marks{0,2}) space @spaceKaf'lookup lamAlef.space;
-    # Ordinary alef before kaf joined to lam keeps its natural spacing.
-    pos @alefSpaceExit (@marks{0,2}) space /^kaf[.]init(?![.]beforelam$)/'lookup kern.space;
+    # Keep natural spacing for wide kaf and kaf before lam, including their width variants.
+    pos @alefSpaceExit (@marks{0,2}) space /^kaf[.]init(?![.](beforelam|ii)([.]|$))/'lookup kern.space;
 
     pos @dottedHeh twodotsup @topmarks @waqfmarks space @spaceKaf'lookup kern.stackedSpace;
     pos @dottedHeh twodotsup @topmarks (@waqfmarks?) space @kafInitial'lookup kern.space;
@@ -9070,40 +9235,99 @@ lookup alef.hamzaBelow {
 ## SPDX-License-Identifier: OFL-1.1
 ## See LICENSE in this directory for the full license text.
 
+@joinedAbove = [smallalef.joined hamzaabove.joined];
+
 lookup joinedsmallletters {
   feature mark;
-  lookupflag UseMarkFilteringSet [hamzaabove.joined smallalef.joined maddahabove smallhighwaw];
+  lookupflag UseMarkFilteringSet [@joinedAbove maddahabove smallhighwaw meemiqlab];
 
   lookup joinedsmallletters.l1 {
     pos base  /^seen.medi/  <anchor function joinedsmalllettersbaseanchor>  markClass smallhighwaw <anchor function defaultopmarkanchor> @smallhighwaw ;
-    pos base  /init|medi/ <anchor function joinedsmalllettersbaseanchor> markClass [hamzaabove.joined smallalef.joined] <anchor function defaultopmarkanchor> @jsl;
+    pos base  /init|medi/ <anchor function joinedsmalllettersbaseanchor> markClass @joinedAbove <anchor function defaultopmarkanchor> @jsl;
   } joinedsmallletters.l1;
 
+  # Follow the left join, excluding the right join and the body. Each
+  # mark's origin compensates for its normal leftexpand width and the
+  # optical offset of the following letter.
   lookup joinedsmallletters.l2 {
-    pos base  /init|medi/ <anchor function joinedsmalllettersbaseanchor> markClass [smallalef.joined hamzaabove.joined] <anchor function defaultopmarkanchor> @beforeheh;
+    pos base  /init|medi/ <anchor function joinedMidpoint> markClass @joinedAbove <anchor function defaultopmarkanchor> @beforeheh;
   } joinedsmallletters.l2;
 
   lookup joinedsmallletters.l3 {
-    pos base  /init|medi/ <anchor function joinedsmalllettersbaseanchor> markClass [smallalef.joined hamzaabove.joined] <anchor function defaultopmarkanchor> @beforewaw;
+    pos base  /init|medi/ <anchor function joinedMidpoint> markClass @joinedAbove <anchor function defaultopmarkanchor> @beforewaw;
   } joinedsmallletters.l3;
 
   lookup joinedsmallletters.l4 {
-    pos base   /init|medi/ <anchor function joinedsmalllettersbaseanchor> markClass [smallalef.joined hamzaabove.joined] <anchor function defaultopmarkanchor> @beforesad;
+    pos base   /init|medi/ <anchor function joinedMidpoint> markClass @joinedAbove <anchor function defaultopmarkanchor> @beforesad;
   } joinedsmallletters.l4;
 
   lookup joinedsmallletters.l5 {
-    pos base   /init|medi/ <anchor function joinedsmalllettersbaseanchor> markClass [smallalef.joined hamzaabove.joined] <anchor function defaultopmarkanchor> @beforetah;
+    pos base   /init|medi/ <anchor function joinedMidpoint> markClass @joinedAbove <anchor function defaultopmarkanchor> @beforetah;
   } joinedsmallletters.l5;
+
+  # Both signs share a base anchor. Their incoming offsets set the
+  # separation, while the base adjustment moves the whole pair.
+  lookup joinedsmallletters.pairBeforeAlef {
+    pos base @haslefttatweel <anchor function joinedMidpoint>
+      markClass @joinedAbove <anchor function defaultopmarkanchor> @joinedPair;
+  } joinedsmallletters.pairBeforeAlef;
+
+  lookup joinedsmallletters.pairBeforeWaw {
+    pos base @haslefttatweel <anchor function joinedMidpoint>
+      markClass @joinedAbove <anchor function defaultopmarkanchor> @joinedPair;
+  } joinedsmallletters.pairBeforeWaw;
+
+  lookup joinedsmallletters.alefMaddah {
+    pos base @haslefttatweel <anchor function joinedMidpoint> markClass smallalef.joined <anchor -62 51> @beforeSadMaddah;
+  } joinedsmallletters.alefMaddah;
+
+  lookup joinedsmallletters.wawMaddah {
+    pos base @haslefttatweel <anchor function joinedMidpoint> markClass hamzaabove.joined <anchor 123 109> @afterWawMaddah;
+  } joinedsmallletters.wawMaddah;
+
+  # Keep the default base anchor editable. Only the incoming mark origin
+  # changes with the space left by leftexpand or the shortened basmala.
+  lookup joinedsmallletters.halfExtra {
+    pos base @haslefttatweel <anchor function joinedOrigin> markClass smallalef.joined <anchor -42 1> @smallletters;
+    pos base @haslefttatweel <anchor function joinedOrigin> markClass hamzaabove.joined <anchor -55 1> @hamzaabove;
+  } joinedsmallletters.halfExtra;
+
+  lookup joinedsmallletters.maddah {
+    pos base @haslefttatweel <anchor function joinedOrigin> markClass smallalef.joined <anchor -73 1> @smallletters;
+    pos base @haslefttatweel <anchor function joinedOrigin> markClass hamzaabove.joined <anchor -147 1> @hamzaabove;
+  } joinedsmallletters.maddah;
+
+  lookup joinedsmallletters.maddahHalfExtra {
+    pos base @haslefttatweel <anchor function joinedOrigin> markClass smallalef.joined <anchor -104 1> @smallletters;
+  } joinedsmallletters.maddahHalfExtra;
+
+  lookup joinedsmallletters.basmala {
+    pos base meem.medi.afterhah <anchor function joinedOrigin> markClass smallalef.joined <anchor 32 1> @smallletters;
+  } joinedsmallletters.basmala;
 
   pos hamzaabove.joined'lookup joinedsmallletters.l1 smallalef.joined;
 
+  pos smallalef.joined'lookup joinedsmallletters.pairBeforeAlef maddahabove'
+    hamzaabove.joined'lookup joinedsmallletters.pairBeforeAlef /^alef.fina/;
+  pos smallalef.joined'lookup joinedsmallletters.pairBeforeWaw maddahabove'
+    hamzaabove.joined'lookup joinedsmallletters.pairBeforeWaw /^waw.fina/;
   pos [smallalef.joined smallhighwaw]'lookup joinedsmallletters.l1 maddahabove hamzaabove.joined;
 
-  pos [smallalef.joined hamzaabove.joined]'lookup joinedsmallletters.l2 /^heh.medi/;
-  pos [smallalef.joined hamzaabove.joined]'lookup joinedsmallletters.l3 /^waw.fina/;
-  pos [smallalef.joined hamzaabove.joined]'lookup joinedsmallletters.l4 maddahabove [/^sad.medi/ /^sad.fina/];
-  pos [smallalef.joined hamzaabove.joined]'lookup joinedsmallletters.l4 [/^sad.medi/ /^sad.fina/];
-  pos [smallalef.joined hamzaabove.joined]'lookup joinedsmallletters.l5 [tah.medi /^tah.medi[.]added/ tah.medi.beforeyeh /^tah.fina/];
+  pos @joinedAbove'lookup joinedsmallletters.l2 @medialHeh;
+  pos smallhighwaw maddahabove hamzaabove.joined'lookup joinedsmallletters.wawMaddah /^waw.fina/;
+  pos @joinedAbove'lookup joinedsmallletters.l3 /^waw.fina/;
+  pos smallalef.joined'lookup joinedsmallletters.alefMaddah maddahabove [/^sad.medi/ /^sad.fina/];
+  pos hamzaabove.joined'lookup joinedsmallletters.l4 maddahabove [/^sad.medi/ /^sad.fina/];
+  pos @joinedAbove'lookup joinedsmallletters.l4 [/^sad.medi/ /^sad.fina/];
+  pos @joinedAbove'lookup joinedsmallletters.l5 [tah.medi /^tah.medi[.]added/ tah.medi.beforeyeh /^tah.fina/];
+
+  pos smallalef.joined'lookup joinedsmallletters.basmala noon.fina.basmala;
+  pos smallalef.joined'lookup joinedsmallletters.maddahHalfExtra maddahabove [waw.fina qaf.fina qaf.fina.expa];
+  pos smallalef.joined'lookup joinedsmallletters.maddah maddahabove;
+  pos smallalef.joined'lookup joinedsmallletters.halfExtra [qaf.fina qaf.fina.expa];
+  pos smallalef.joined maddahabove hamzaabove.joined'lookup joinedsmallletters.maddah;
+  pos behshape.medi hamzaabove.joined'lookup joinedsmallletters.halfExtra meemiqlab;
+  pos behshape.medi maddahabove hamzaabove.joined'lookup joinedsmallletters.halfExtra meemiqlab;
 
 } joinedsmallletters;
 
@@ -9137,6 +9361,13 @@ lookup adjusttopmarks {
       markClass maddahabove <anchor function defaultopmarkanchor> @maddahabove;
   } rehwaw.smallWawMaddah;
   pos @wawFinal damma smallwaw maddahabove'lookup rehwaw.smallWawMaddah;
+
+  # Keep the preceding fatha on its own letter as the pair moves.
+  lookup fatha.beforeJoinedPair {
+    pos base [behshape.init seen.init] <anchor function defaulbaseanchorfortop>
+      markClass fatha <anchor function defaultopmarkanchor> @fatha;
+  } fatha.beforeJoinedPair;
+  pos [behshape.init seen.init] fatha'lookup fatha.beforeJoinedPair smallalef.joined maddahabove hamzaabove.joined;
 
   # The tall neighbour leaves a separate opening for fatha. Resolve
   # the attachment on the body, before any dependent mark is placed.
@@ -9274,7 +9505,7 @@ lookup lowmarkafterwawandreh.mark {
   # Position the parent before defaultmkmksmalllowmeem attaches its child.
   # Before a space the stack can move left to clear the next line.
   pos @rehFinal kasra'lookup rehwaw.vowel.exceptions smalllowmeem space;
-  pos @rehWawExit @lowMeemBases' kasra'lookup rehwaw.vowel.exceptions smalllowmeem;
+  pos @rehWawExit @lowMeemBases kasra'lookup rehwaw.vowel.exceptions smalllowmeem;
 
   # Direct vowels use the preceding form. A dot below selects the stack rules instead.
   lookup rehwaw.vowel.isolated {
@@ -9290,13 +9521,13 @@ lookup lowmarkafterwawandreh.mark {
     pos heh.isol twodotsup kasratan' waqf.sad space alef.isol hamzabelow;
     pos kasratan'lookup rehwaw.vowel.isolated;
   } rehwaw.hehKasratan;
-  pos @isolatedTails (kasra?) heh.isol' kasratan'lookup rehwaw.hehKasratan;
-  pos @isolatedTails (kasra?) @disconnectedEntry' @kasras'lookup rehwaw.vowel.isolated;
+  pos @isolatedTails (kasra?) heh.isol kasratan'lookup rehwaw.hehKasratan;
+  pos @isolatedTails (kasra?) @disconnectedEntry @kasras'lookup rehwaw.vowel.isolated;
 
   # Tight pairs precede the plain final fallback. Jeem uses its
   # exceptional kasra after the dot is positioned in the stacking pass.
-  pos @rehFinal (kasra?) dal.isol' kasratanidgham'lookup rehwaw.vowel.exceptions;
-  pos @rehFinal (kasra?) sad.init.beforeyeh' kasra'lookup rehwaw.vowel.exceptions;
+  pos @rehFinal (kasra?) dal.isol kasratanidgham'lookup rehwaw.vowel.exceptions;
+  pos @rehFinal (kasra?) sad.init.beforeyeh kasra'lookup rehwaw.vowel.exceptions;
 
   lookup rehwaw.vowel.final {
     pos base @disconnectedEntry
@@ -9305,7 +9536,7 @@ lookup lowmarkafterwawandreh.mark {
       <anchor function defaultbaseanchorforlow> markClass [kasratanidgham] <anchor function defaullowmarkanchor> @lkasratanidgham;
   } rehwaw.vowel.final;
 
-  pos @plainFinalTails (kasra?) @disconnectedEntry' @kasras'lookup rehwaw.vowel.final;
+  pos @plainFinalTails (kasra?) @disconnectedEntry @kasras'lookup rehwaw.vowel.final;
 
   lookup rehwaw.vowel.afterBeh {
     pos base @disconnectedEntry
@@ -9314,7 +9545,7 @@ lookup lowmarkafterwawandreh.mark {
       <anchor function defaultbaseanchorforlow> markClass [kasratanidgham] <anchor function defaullowmarkanchor> @lkasratanidgham;
   } rehwaw.vowel.afterBeh;
 
-  pos reh.fina.afterbehshape (kasra?) @disconnectedEntry' @kasras'lookup rehwaw.vowel.afterBeh;
+  pos reh.fina.afterbehshape (kasra?) @disconnectedEntry @kasras'lookup rehwaw.vowel.afterBeh;
 
   lookup rehwaw.vowel.afterSeen {
     pos base @disconnectedEntry
@@ -9323,7 +9554,7 @@ lookup lowmarkafterwawandreh.mark {
       <anchor function defaultbaseanchorforlow> markClass [kasratanidgham] <anchor function defaullowmarkanchor> @lkasratanidgham;
   } rehwaw.vowel.afterSeen;
 
-  pos reh.fina.afterseen (kasra?) @disconnectedEntry' @kasras'lookup rehwaw.vowel.afterSeen;
+  pos reh.fina.afterseen (kasra?) @disconnectedEntry @kasras'lookup rehwaw.vowel.afterSeen;
 } lowmarkafterwawandreh.mark;
 
 # Complete dot corrections before mark-to-dot attachment.
@@ -10118,6 +10349,53 @@ lookup tajweedcolor {
 ## SPDX-License-Identifier: OFL-1.1
 ## See LICENSE in this directory for the full license text.
 
+if isJustificationProfile {
+  # Preserve the room reserved by leftexpand and the tall strokes of kaf
+  # and feh. The other vowel and dot marks follow the moving anchors.
+  @joinMarks = [@joinedAbove smallhighwaw smallhighyeh smallhighnoon roundedfilledhigh meemiqlab];
+  @keepJoin = [@joinMarks @medialHeh waw.fina qaf.fina /^sad[.](medi|fina)/ /^tah[.](medi|fina)/ /^kaf[.]medi/ fehshape.medi];
+
+  # Shorten joins first, including the bowl of final beh. Keep the incoming
+  # stroke of medial lam fixed where it forms part of a ligature.
+  @shortenLeft = [behshape.init lam.medi fehshape.init ain.init hah.init];
+  @shortenRight = [kaf.fina seen.fina];
+  @shortenJoins = [@shortenLeft @shortenRight lam.init behshape.fina];
+  lookup shrink.joins {
+    feature inherited;
+    lookupflag UseMarkFilteringSet [@joinMarks];
+    lookup shrink.joins.reduce {
+      sub lam.init add -0.375 0;
+      sub @shortenLeft add -0.25 0;
+      sub behshape.fina add -0.5 -0.5;
+      sub @shortenRight add 0 -0.25;
+    } shrink.joins.reduce;
+    sub @shortenJoins' @keepJoin;
+    sub @shortenJoins'lookup shrink.joins.reduce;
+  } shrink.joins;
+
+  # Only a line that still overflows reaches this second, disjoint set.
+  # Split medial contraction equally and keep low dots clear of long tails.
+  @compactBowls = [behshape.isol feh.isol feh.fina];
+  @compactWide = [@compactBowls kaf.isol kaf.init kaf.init.ascent kaf.medi];
+  @compactMedial = [behshape.medi behshape.medi.beforeseen meem.medi hah.medi];
+  @compactQuarter = [seen.isol reh.fina.afterbehshape meem.fina.afterheh meem.fina.afterkaf];
+  @compactBodies = [@compactWide @compactMedial @compactQuarter yehshape.fina.ii meem.fina];
+  lookup shrink.bodies {
+    feature inherited;
+    lookupflag UseMarkFilteringSet [@joinMarks];
+    lookup shrink.bodies.reduce {
+      sub @compactWide add -0.5 0;
+      sub @compactMedial add -0.125 -0.125;
+      sub @compactQuarter add -0.25 0;
+      sub yehshape.fina.ii add -0.125 0;
+      sub meem.fina add 0 -0.125;
+    } shrink.bodies.reduce;
+    sub @compactBodies' @keepJoin;
+    sub @rehWawExit @compactBowls';
+    sub @compactBodies'lookup shrink.bodies.reduce;
+  } shrink.bodies;
+}
+
 lookup shr1.ligatures {
 
   feature shr1;
@@ -10767,6 +11045,229 @@ lookup expa.kashida {
   };
 
 } expa.kashida;
+## Copyright (c) 2026 DigitalKhatt contributors
+## SPDX-License-Identifier: OFL-1.1
+
+table(justdfa) madina.experimental {
+  pagepolicy {
+    measure [Line Sura Bism];
+    sizing style SameSizeByPage { min_fit 1; }
+    # lower threshold, upper threshold, maximum shrink, maximum stretch
+    sizing style FontSizeXScale { bounded_fit 0.95 1.2 0.02 0.02; }
+    # Per-page width, allowing each nominal margin to decrease/increase by
+    # these physical font units. Headings/short lines do not choose the frame.
+    sizing style AdaptiveMargins {
+      margins decrease 150 increase 150;
+      bounded_fit 0.9 1.3 0.02 0.02;
+    }
+    sizing default { fixed_size 1; }
+
+    # First matching line rule wins. Features here affect final shaping only.
+    line type Bism when basm2 { natural; final_features [bism]; }
+    line type Bism { natural; final_features [basm]; }
+    line type Sura { natural; }
+    line default { use_line_policy; }
+
+    render style FontSize { font_scale; normal_output; }
+    render style FontSizeXScale { xscale_output; }
+    render style AdaptiveMargins { xscale_output; }
+    render style XScale { xscale_output; }
+    render default { normal_output; }
+  }
+
+  linepolicy {
+    stretch experimental;
+    shrink standard;
+  }
+
+  facts {
+    fact FirstBase position first;
+    fact LastBase position last;
+    fact FollowingBase position nonfirst;
+    fact BehFirst position interior chars ["بتثنيسشصض"];
+    fact BehSecond position interior chars ["بتثنيم"];
+    fact Waw chars ["وؤ"];
+    fact Kaf chars ["ك"];
+    fact CompactFinal position last chars ["بتثنق"];
+    fact Heh chars ["ه"];
+    fact Meem chars ["م"];
+    fact Hah chars ["جحخ"];
+    fact RehZay chars ["رز"];
+    fact Sinna chars ["بتثنيئ"];
+    fact YehGroup chars ["ئبتثنيى"];
+    fact TallFinal position last chars ["آادذٱأإلهة"];
+    fact FehQaf chars ["فق"];
+    fact Ain chars ["عغ"];
+    fact Alef chars ["آاٱأإ"];
+    fact Ascender chars ["آادذٱأإل"];
+    fact HehFinal position last chars ["هة"];
+    fact Seen chars ["سش"];
+    fact SeenSad chars ["سشصض"];
+    fact Tail position last chars ["رزن"];
+    fact Lam chars ["ل"];
+    fact Dal chars ["د"];
+    fact Alternate1 position last chars ["بتثكن"];
+    fact Alternate2 position last chars ["ىصضسشفقيئ"];
+    fact RightJoin chars ["بتثنيئجحخسشصضطظعغفقمه"];
+    fact RightOrLam chars ["بتثنيئجحخسشصضطظعغفقمهل"];
+    fact LeftJoin chars ["ئبتثنيجحخطظعغفقةلم"];
+  }
+
+  attachments {
+    attachment Fatha find [1614] skip [1617] within 2;
+  }
+
+  actions {
+    action IncrementAlternate {
+      prepare {
+        forbid $self:cv02 > 0;
+        add $self:cv01 1 clamp 12;
+        replace $self@Fatha { cv01 = sum(1, floordiv($self:cv01, 3)); }
+      }
+    }
+
+    action ApplyKafPair(bodyWidth) {
+      prepare {
+        # Keep the compact join before waw. Allow about six nuqtas for the long form.
+        forbid isfact($2, Waw);
+        forbid underfull() < 730;
+        update $1:cv03 = bodyWidth;
+        update $2:cv03 = 1;
+        replace $1@Fatha { cv01 = 1; }
+      }
+    }
+
+    action ExtendKaf {
+      prepare {
+        forbid $1:cv03 < 2;
+        add $1:cv03 1 clamp 5;
+      }
+    }
+
+    action StretchPair {
+      prepare {
+        forbid has($2:cv01);
+        # The 1441 artwork favors a wider terminal body over a longer
+        # incoming stroke here. Leave these forms to the alternate phases.
+        forbid isfact($2, CompactFinal);
+        forbid isfact($1, Meem) and isfact($2, Alef);
+        forbid isfact($1, Lam) and isfact($2, HehFinal);
+        forbid isfact($1, YehGroup) and not isfact($1, FirstBase) and isfact($2, RehZay);
+        add $1:cv01 1 clamp 6;
+        clear $2;
+        when isfact($1, Sinna) { update $1:cv10 = 1; }
+
+        # Open only the ligature that spans the selected connection.
+        when isfact($1, Heh) and isfact($2, Meem) and isfact($2, LastBase) {
+          update $1:cv11 = 1; update $2:cv11 = 1;
+        }
+        when isfact($1, FirstBase) and isfact($2, Hah) {
+          when isfact($1, Sinna) { update $1:cv12 = 1; update $2:cv12 = 1; }
+          when isfact($1, Meem) { update $1:cv13 = 1; update $2:cv13 = 1; }
+          when isfact($1, FehQaf) { update $1:cv14 = 1; update $2:cv14 = 1; }
+        }
+        when (isfact($1, Ain) and isfact($1, FirstBase) and
+              (isfact($2, Ascender) or (isfact($2, Sinna) and isfact($3, Seen))))
+          or (isfact($1, Hah) and (isfact($2, Ascender) or isfact($2, HehFinal)
+              or (isfact($2, Sinna) and isfact($3, Tail)))) {
+          update $1:cv16 = 1; update $2:cv16 = 1;
+        }
+        when isfact($1, SeenSad) and isfact($2, RehZay) {
+          update $1:cv17 = 1; update $2:cv17 = 1;
+        }
+        when isfact($1, Hah) and isfact($1, FirstBase) and isfact($2, Meem) {
+          update $1:cv18 = 1; update $2:cv18 = 1;
+        }
+        when isfact($1, Lam) and isfact($1, FirstBase) and isfact($2, Dal) {
+          update $1:cv19 = 1; update $2:cv19 = 1;
+        }
+        update $2:cv02 = select(isfact($2, TallFinal), $1:cv01, prod(2, $1:cv01));
+      }
+    }
+  }
+
+  opportunities {
+    opportunity ToothJoin { match [BehFirst BehSecond]; action StretchPair; }
+    opportunity MeemJoin { match [RightJoin Meem]; action StretchPair; }
+    opportunity RehJoin { match [RightJoin RehZay]; action StretchPair; }
+    opportunity PlainJoin { match [RightJoin LeftJoin]; action StretchPair; }
+    opportunity LongKaf {
+      match [Kaf FollowingBase];
+      # Prefer one nuqta below neutral. Retry with the narrowest body only
+      # after the other words have had a chance to take the preferred form.
+      action ApplyKafPair(2);
+      fallback ApplyKafPair(1);
+    }
+    opportunity TallJoin { match [RightOrLam TallFinal]; action StretchPair; }
+    opportunity KafBody { match [Kaf FollowingBase]; action ExtendKaf; }
+    opportunity AlternateGroup1 { match [Alternate1]; action IncrementAlternate; }
+    opportunity AlternateGroup2 { match [Alternate2]; action IncrementAlternate; }
+  }
+
+  selections {
+    selection Kaf {
+      choose LongKaf last selected_only;
+      record Kaf;
+    }
+    selection KafWidth {
+      choose KafBody last selected_only;
+      require_recorded [Kaf];
+    }
+    selection Terminal {
+      traversal reverse_best;
+      choose AlternateGroup1 last selected_only;
+    }
+    selection Bowls {
+      choose AlternateGroup2 last selected_only;
+    }
+    selection PriorityJoin {
+      choose ToothJoin first selected_only;
+      choose MeemJoin last selected_only;
+      forbid_recorded [Kaf];
+      record PriorityJoin;
+    }
+    selection Join {
+      traversal reverse_best;
+      choose RehJoin last selected_only;
+      choose TallJoin last selected_only;
+      choose PlainJoin last selected_only;
+      # Keep one stretched connection per word.
+      forbid_recorded [Kaf PriorityJoin];
+    }
+  }
+
+  stages {
+    stage Balanced {
+      phase Kaf 1;
+      # Start with tooth and meem joins in reading order. Fit the other
+      # joins and terminals from the end so early words do not take all
+      # the remaining width.
+      phase PriorityJoin 1;
+      phase Join 1;
+      phase KafWidth 1;
+      phase Terminal 3;
+      phase Join 1;
+      phase Bowls 2;
+      phase KafWidth 2;
+      # On loose lines, revisit joins only after widening the letter bodies.
+      phase PriorityJoin 1;
+      phase Join 1;
+    }
+  }
+
+  stretchpolicy experimental {
+    candidate_width source_context;
+    # Limit initial spacing. Share the remainder after fitting letter shapes.
+    cap_spaces 145 145;
+    stage Balanced;
+    fill_shaped_spaces;
+  }
+
+  shrinkpolicy standard {
+    fit_prefix [sk01 sk02];
+    balance;
+  }
+};
 defchar(allah,-1,-1,6,-1);
 %%backgroundimage:images/Allah.jpg,-82,-1107.77,1,0,0,1
 %%beginparams
@@ -10829,17 +11330,19 @@ z5 = (705,206);
 z6 = (671,79);
 
 %%beginverbatim
+% 1441 narrow, middle, wide: page432:l10-w9:c8, page056:l2-w8:c10, page196:l13-w1:c7
+bodyMasters(-31.02143,32.75872);
 z4 = z5 + (0,lineheight);;
 %%endverbatim
 
 %%beginpaths
 
 fill
-(26,42) .. tension 0.96197 and 3.85272 ..
- {right}(105.572,246.168) .. tension 1 and 1 ..
- {down}(110.991,234.764) .. tension 14.0978 and 0.75 ..
- {down}(62.6163,90.9197) .. tension 0.841317 and 1.17178 ..
- {right}(264.932,-77.4366) .. tension 0.895529 and 15.9574 ..
+liii0 ( (26,42), (bodyWideX,1.43111), (bodyNarrowX,2.04465) ) .. tension 0.96197 and 3.85272 ..
+ {right}liii0 ( (105.572,246.168), (-30.85793,0.72817), (30.47798,1.04035) ) .. tension 1 and 1 ..
+ {down}liii0 ( (110.991,234.764), (-29.97857,0.6803), (30.19477,0.97195) ) .. tension 14.0978 and 0.75 ..
+ {down}liii0 ( (62.6163,90.9197), (bodyWideX,1.10764), (bodyNarrowX,1.5825) ) .. tension 0.841317 and 1.17178 ..
+ {right}liii0 ( (264.932,-77.4366), (-8.69602,0), (14.71534,0) ) .. tension 0.895529 and 15.9574 ..
  {up}(622,60) .. tension 4.33999 and 1.01053 ..
  {left}z2 .. tension 0.75 and 1.23646 ..
  {up}z1 .. tension 1.10982 and 1 ..
@@ -10865,7 +11368,7 @@ fill
  {right}z3 .. tension 1 and 2.9362 ..
  {right}(605.161,146.703) .. tension 0.825468 and 1.26353 ..
  {down}z6 .. tension 2.06095 and 0.970873 ..
- {left}(243.127,-157.232) .. tension 0.907684 and 0.923566 ..
+ {left}liii0 ( (243.127,-157.232), (-11.27629,0), (17.78105,0) ) .. tension 0.907684 and 0.923566 ..
  {up} cycle
 ;
 
@@ -12754,39 +13257,48 @@ setCursiveAnchor(abovehah,z1, EntryAnchorRTL);
 abovehah.width := x2 - x1;
 smallLetterAnchor(0);
 enddefchar;
-beginchar(hamza.isol,1569,-1,-1,-1);
+defchar(hamza.isol,1569,-1,-1,-1);
 %%backgroundimage:images/hamza.jpg,-1468.7,-1046.21,1,0,0,1
+
+%%beginverbatim
+% 1441 body masters (narrow, natural, wide)  page507:l6-w2:c0, page003:l11-w4:c11, page092:l5-w4:c6
+minA0 := -8.37787560 / nuqta;
+maxA0 := 26.38311626 / nuqta;
+glyphParamRange[0] := (minA0,maxA0);
+glyphParamRange[1] := (0,0);
+save params;
+params0 := max(minA0,min(maxA0,lefttatweel));
+%%endverbatim
 
 %%beginpaths
 
 fill
-(65.6928,158.318) .. tension 1.54012 and 2.3355 ..
- {right}(202.622,303.965) .. tension 1.84143 and 2.81762 ..
- {down}(273.397,248.229) .. tension 6.3755 and 2.08549 ..
- {left}(243.587,195.503) .. tension 1.55216 and 2.09024 ..
-(220.985,210.003) .. tension 1 and 1.80754 ..
- {left}(180.337,238.641) .. tension 2.32588 and 7.34378 ..
- {down}(112.76,188.725) .. tension 3.44979 and 1.39868 ..
- {right}(236.167,127.138) .. tension 3.12162 and 1.61228 ..
- {right}(369.148,160.506) .. tension 1 and 1 ..
- {down}(372.769,153.697) .. tension 2.13549 and 3.64555 ..
-(352.842,103.572) .. tension 8.2392 and 0.75 ..
-(234.272,66.2967) .. tension 0.75 and 11.0243 ..
- {left}(103.815,7.18245) .. tension 0.75 and 1 ..
-(98.3796,11.8175) .. tension 2.69726 and 1.32937 ..
-(115.431,68.9927) .. tension 0.75 and 5.86084 ..
- {up}(137.445,81.8856) .. tension 12.0176 and 1 ..
-(93.6397,109.863) .. tension 0.928073 and 1.50368 ..
- {up} cycle
+liii0 ( (0,154.23006), (0,15.57236), (0,-0.63362) ){down} .. tension itens0 ( 1.02901, 1.03123, 1.02505 ) and itens0 ( 0.99567, 0.99754, 0.99061 ) ..
+ {dir iang0 ( -35.18776, -0.06444, -0.827 )}liii0 ( (15.27864,121.44689), (1.54671,12.18081), (-0.43002,-0.53592) ) .. tension itens0 ( 1.20367, 1.21736, 1.2002 ) and itens0 ( 1.1503, 1.15854, 1.14423 ) ..
+ {dir iang0 ( -25.9268, -0.20438, -0.75712 )}liii0 ( (77.97863,88.84288), (7.75072,8.8808), (-2.41002,-0.40392) ){dir iang0 ( -153.82622, 0.04479, 0.65076 )} .. tension itens0 ( 1.35265, 1.35111, 1.34266 ) and itens0 ( 1.34145, 1.33997, 1.34448 ) ..
+ {dir iang0 ( -134.97103, -0.07755, 1.04416 )}liii0 ( (25.90464,51.02488), (2.60271,5.11881), (-0.76002,-0.27191) ){dir iang0 ( -109.60725, -0.10756, 0.18412 )} .. tension itens0 ( 3.70538, 3.71101, 3.74445 ) and itens0 ( 2.5178, 2.47093, 2.5417 ) ..
+ {right}liii0 ( (17.25748,0), (1.78906,0), (-0.50244,0) ) .. tension itens0 ( 0.98572, 0.98987, 0.98949 ) and itens0 ( 1.006, 1.00773, 1.01086 ) ..
+ {dir iang0 ( 36.28771, 0.07359, 0.79323 )}liii0 ( (20.42664,1.19488), (2.07471,0.10281), (-0.62802,-0.00791) ) .. tension itens0 ( 1.02113, 1.0122, 1.01201 ) and itens0 ( 1.02115, 1.01226, 1.01211 ) ..
+ {dir iang0 ( 24.68291, -0.02369, 0.60213 )}liii0 ( (132.09864,66.86488), (13.22871,6.70281), (-4.12603,-0.33791) ) .. tension itens0 ( 1.0142, 1.00865, 1.00844 ) and itens0 ( 1.01033, 1.00255, 1.00224 ) ..
+ {dir iang0 ( 8.76519, 0.1444, 0.27036 )}liii0 ( (233.40864,101.77888), (23.4587,10.2668), (-7.29403,-0.46992) ){dir iang0 ( 41.15722, 0.01032, 1.525 )} .. tension itens0 ( 3.16509, 3.17624, 3.21452 ) and itens0 ( 4.64425, 4.6129, 4.54173 ) ..
+ {up}liii0 ( (263.48292,160.67749), (maxA0 * nuqta,16.02834), (minA0 * nuqta,-0.84231) ) .. tension itens0 ( 0.89252, 0.88697, 0.90446 ) and itens0 ( 0.98371, 0.98059, 0.96048 ) ..
+ {dir iang0 ( -173.7071, -0.31326, 0.11053 )}liii0 ( (259.36059,164.32842), (25.8422,16.4748), (-8.26254,-0.82586) ) .. tension itens0 ( 1.29893, 1.3564, 1.32671 ) and 0.75 ..
+ {dir iang0 ( 179.84557, -0.00701, -0.00137 )}liii0 ( (152.88864,145.40489), (15.3407,14.6228), (-4.85202,-0.73392) ) .. tension itens0 ( 1.53406, 1.53423, 1.50569 ) and itens0 ( 1.40534, 1.40093, 1.39473 ) ..
+ {dir iang0 ( 92.87633, -0.06883, -0.14912 )}liii0 ( (56.33064,197.01688), (5.63871,19.83681), (-1.75002,-0.93191) ) .. tension itens0 ( 1.9535, 1.95132, 1.93892 ) and itens0 ( 1.86053, 1.85353, 1.85259 ) ..
+ {dir iang0 ( 0.00767, -0.11852, -0.02528 )}liii0 ( (104.28844,235.05295), (10.51746,23.53703), (-3.28774,-1.19262) ) .. tension 0.75 and itens0 ( 4.49549, 4.5324, 4.33838 ) ..
+ {dir iang0 ( 0.23434, -0.26351, -0.2009 )}liii0 ( (158.27666,197.86901), (15.81201,19.90033), (-5.07364,-0.93352) ) .. tension itens0 ( 2.02684, 2.01371, 2.03035 ) and itens0 ( 2.55847, 2.56009, 2.58072 ) ..
+ {dir iang0 ( 90.36446, -0.07884, -0.02617 )}liii0 ( (193.68344,259.89173), (19.36776,26.01437), (-6.17179,-1.32797) ) .. tension itens0 ( 1.47869, 1.47596, 1.47454 ) and itens0 ( 1.36259, 1.35813, 1.35023 ) ..
+ {left}liii0 ( (138.86193,302.56618), (14.0125,30.26844), (-4.42351,-1.52582) ) .. tension itens0 ( 1.40445, 1.40197, 1.42071 ) and itens0 ( 1.56238, 1.55973, 1.58443 ) ..
+ {dir iang0 ( -117.77279, -0.03221, 0.55195 )}liii0 ( (4.91663,175.17088), (0.49071,17.59281), (-0.23202,-0.79991) ) .. tension itens0 ( 1.02242, 1.0219, 1.04605 ) and itens0 ( 1.02549, 1.02507, 1.04992 ) ..
+ {down} cycle
 ;
 
 %%endpaths
 %%beginbody
-
 currentpicture := currentpicture shifted (0,-ypart llcorner currentpicture);
 % Use the same reference for all signs beside a preceding alef and maddah.
 setMarkAnchor(waqf.base,pauseOrigin + (0,975));
-endchar;
+enddefchar;
 defchar(alef.isol,1575,-1,-1,-1);
 %%backgroundimage:images/alef.isol.jpg,-1261.77,-1244.68,1,0,0,1
 %%beginparams
@@ -13007,11 +13519,12 @@ defchar(behshape.isol,-1,-1,-1,-1);
 
 %%beginverbatim
 % Regular bowl fitted from the 1441 catalog by fit_catalog_form.py.
+% 1441 reference bowls (narrow, natural, wide)  page595:l15-w9:c7, page418:l11-w8:c9, page079:l7-w2:c5
 % The left edge is fixed at x=0. Left extension moves the other edge by nuqta units.
 % Knots: left edge, tip, tip return, inner wall and floor, inner turn,
 % notch, crown, right edge, outer wall and floor, left outer wall.
-minA0 := -243.41401065 / nuqta;
-maxA0 := 87.81319163 / nuqta;
+minA0 := -206.56317937 / nuqta;
+maxA0 := 118.41815806 / nuqta;
 pair behIsolLeftRange;
 behIsolLeftRange := (minA0,maxA0);
 save params;
@@ -13023,20 +13536,19 @@ params0 := max(xpart behIsolLeftRange,min(ypart behIsolLeftRange,lefttatweel));
 %%beginpaths
 
 fill
-liii0 ( (0,130.769), (0,7.96836), (0,-9.86509) ) {up} .. tension itens0 ( 2.22264, 1.91773, 2.46164 ) and itens0 ( 2.71755, 2.5851, 2.80609 ) ..
- {right}liii0 ( (55.8777,294.193), (12.3485,18.3526), (-10.3224,-19.3889) ) .. tension itens0 ( 0.87067, 0.90224, 0.87652 ) and itens0 ( 4.28899, 2.98399, 2.50581 ) ..
- {dir iang0 ( -109.95, -3.4348, 2.8199 )}liii0 ( (56.5582,268.664), (9.41651,16.0577), (-8.88004,-15.1183) ) .. tension itens0 ( 1.03604, 0.9839, 1.06757 ) and itens0 ( 0.91852, 0.86792, 1.00242 ) ..
- {dir iang0 ( -46.7658, 7.4982, -11.6172 )}liii0 ( (72.5733,108.229), (18.7948,-2.91305), (-21.5111,1.82653) ) .. tension itens0 ( 1.05897, 1.13201, 0.93286 ) and itens0 ( 1.1388, 1.02017, 1.43721 ) ..
- {right}liii0 ( (291.004,43.6574), (66.8392,-1.23812), (-71.6395,-2.34616) ) .. tension itens0 ( 2.73706, 2.06475, 1.21099 ) and itens0 ( 3.19428, 3.89418, 3.34847 ) ..
- {up}liii0 ( (740.26,161.885), (92.1941,-7.23499), (-248.584,-20.042) ) .. tension itens0 ( 1.65138, 1.49095, 1.30173 ) and itens0 ( 6.22247, 6.19442, 3.87876 ) ..
- {up}liii0 ( (650.696,277.453), (88.0963,5.69009), (-234.589,-30.0454) ) .. tension itens0 ( 4.67674, 6.64809, 8.21429 ) and itens0 ( 4.25265, 4.35299, 4.45298 ) ..
- {right}liii0 ( (666.739,364.854), (93.7133,8.24317), (-226.714,-31.1573) ) .. tension itens0 ( 1.79897, 1.66701, 2.19975 ) and itens0 ( 1.20338, 1.26006, 1.43254 ) ..
- {down}liii0 ( (778.949,189.269), (maxA0 * nuqta,-4.32111), (minA0 * nuqta,1.85814) ) .. tension itens0 ( 0.75, 0.75802, 0.935 ) and itens0 ( 0.78053, 0.82969, 0.8593 ) ..
- {dir iang0 ( -156.994, 0.4109, 7.0842 )}liii0 ( (656.504,28.3825), (87.3037,-2.57848), (-221.738,-19.8308) ) .. tension itens0 ( 1.04324, 1.10398, 0.89216 ) and itens0 ( 1.06313, 0.95552, 4.43496 ) ..
- {left}liii0 ( (278.132,-47.8342), (59.2353,0), (-70.7522,0) ) .. tension itens0 ( 1.06484, 0.96017, 1.29712 ) and itens0 ( 1.03635, 1.07093, 0.97234 ) ..
- {dir iang0 ( 149.455, 4.5144, -8.5298 )}liii0 ( (76.8764,-4.48326), (21.8387,-1.13736), (-25.6713,2.85706) ) .. tension itens0 ( 0.92086, 0.94696, 0.9693 ) and itens0 ( 0.93258, 0.90711, 1.00114 ) ..
- {up} cycle
-;
+  liii0((0.00000,123.37746),(0.00000,11.83331),(0.00000,-5.66309)){up} .. tension itens0(2.18684,1.91771,2.46164) and itens0(2.74812,2.58505,2.80597) ..
+  {right}liii0((54.03984,285.01378),(12.89985,20.72077),(-9.34352,-16.30744)) .. tension itens0(0.91208,0.90241,0.87653) and itens0(2.90993,2.97734,2.50598) ..
+  {dir iang0(-110.2252,-3.1575,3.0910)}liii0((53.86579,261.12340),(10.86396,17.31253),(-7.08657,-13.27438)) .. tension itens0(1.01079,0.98388,1.06762) and itens0(0.91627,0.86787,1.00246) ..
+  {dir iang0(-46.5189,7.2545,-11.8603)}liii0((68.60518,105.55937),(21.04375,-3.13986),(-18.50446,1.50959)) .. tension itens0(1.05837,1.13200,0.93287) and itens0(1.11222,1.02016,1.43720) ..
+  {right}liii0((284.68743,42.39398),(66.40778,-1.68046),(-69.45969,-2.76755)) .. tension itens0(2.64155,2.06477,3.74535) and itens0(3.17077,3.89434,3.34857) ..
+  {up}liii0((693.92673,151.87566),(122.83031,-1.05269),(-211.52191,-13.61763)) .. tension itens0(1.51259,1.49129,1.30175) and itens0(7.47826,6.19433,3.87882) ..
+  {up}liii0((609.31837,267.83091),(115.54271,9.05688),(-201.05819,-26.00320)) .. tension itens0(5.69379,6.64787,8.16282) and itens0(4.32507,4.35285,4.45768) ..
+  {right}liii0((627.55485,353.79915),(118.55807,11.34246),(-195.82659,-27.31335)) .. tension itens0(1.93469,1.66700,2.19976) and itens0(1.21373,1.26003,1.43251) ..
+  {down}liii0((732.00000,187.09499),(maxA0*nuqta,-6.54638),(minA0*nuqta,-0.48392)) .. tension itens0(0.86797,0.75678,0.93498) and itens0(0.85331,0.83173,0.85929) ..
+  {dir iang0(-155.6687,-0.9138,5.7570)}liii0((625.02061,23.46317),(104.75828,0.94806),(-170.00253,10.51098)) .. tension itens0(1.12248,1.10399,0.89215) and itens0(1.08467,0.95554,1.42890) ..
+  {left}liii0((261.43556,-47.83421),(69.57011,0.00000),(-57.96617,0.00000)) .. tension itens0(1.04383,0.95965,1.29708) and itens0(1.03713,1.07071,0.97245) ..
+  {dir iang0(147.5454,6.4310,-6.6297)}liii0((70.64949,-4.30788),(26.20648,-2.11187),(-20.40801,1.80669)) .. tension itens0(0.91231,0.94700,0.96914) and itens0(0.95332,0.90718,1.00074) ..
+  {up}cycle;
 
 %%endpaths
 %%beginbody
@@ -13540,7 +14052,7 @@ z20 = (-35.027,-102.071);
 glyphParamRange[0] := (0,0);
 glyphParamRange[1] := (-0.5,20);
 
-behmediyehfina_(charlt,charrt);
+behmediyehfina_(0,charrt);
 currentpicture := nullpicture;
 z11 = z3 - z2;
 z30 = z20 + z11;
@@ -13576,32 +14088,27 @@ defchar(behshape.fina,-1,-1,-1,-1);
 z1 = (832.553,3.57485);
 
 %%beginverbatim
-glyphParamRange[0] := (0,0);
+% 1441 narrow, middle, wide: page521:l14-w1:c10, page317:l9-w9:c8, page103:l10-w4:c7
+bodyWidths(-79.34274,66.90421);
 glyphParamRange[1] := (-0.5,20);
-%lefttatweel := lefttatweel - 1;
-
-x.tat := -20* nuqta;
-x.tat.min := 0;
-minLeft := 0;
-
 %%endverbatim
 
 %%beginpaths
 
 fill
-bldmvi ( (4.24469,130.158), (x.tat,0) ) .. tension 1.03303 and 5.35022 ..
- {right}bldmvi ( (70.7347,275.578), (x.tat,0) ) .. tension 1 and 1.1457 ..
- {down}bldmvi ( (75.8457,267.285), (x.tat,0) ) .. tension 1.69016 and 0.800285 ..
- {down}bldmvi ( (53.3816,188.643), (x.tat,0) ) .. tension 1.18049 and 1 ..
-bldmvi ( (79,120.833), (-2408.7,-29.7898) ) .. tension 1.32404 and 0.790854 ..
- {right}bldmvi ( (336.583,45.2049), (-1771.27,-68.5741) ) .. tension 0.75 and 2.67828 ..
-bldmvi ( (676.917,115.278), (-93.6779,-21.769) ) .. tension 1 and 2.05571 ..
+liii0 ( (4.24469,130.158), (bodyWideX,-1.52685), (bodyNarrowX,-1.21674) ) .. tension 1.03303 and 5.35022 ..
+ {right}liii0 ( (70.7347,275.578), (bodyWideX,-1.24318), (bodyNarrowX,-0.99068) ) .. tension 1 and 1.1457 ..
+ {down}liii0 ( (75.8457,267.285), (bodyWideX,-1.22137), (bodyNarrowX,-0.97331) ) .. tension 1.69016 and 0.800285 ..
+ {down}liii0 ( (53.3816,188.643), (bodyWideX,-1.31722), (bodyNarrowX,-1.04968) ) .. tension 1.18049 and 1 ..
+liii0 ( (79,120.833), (bodyWideX,-1.20792), (bodyNarrowX,-0.96258) ) .. tension 1.32404 and 0.790854 ..
+ {right}liii0 ( (336.583,45.2049), (-36.01946,-0.10896), (54.46139,-0.08683) ) .. tension 0.75 and 2.67828 ..
+liii0 ( (676.917,115.278), (-2.08372,0), (6.25843,0) ) .. tension 1 and 2.05571 ..
 (746.556,170.757) .. tension 1.46476 and 2.77068 ..
  {right}(778.628,213.863) .. tension 5.16462 and 0.969489 ..
 (724.567,67.9856) .. tension 2.14982 and 1 ..
-bldmvi ( (593.583,-2.77778), (-76.6578,-8.23256) ) .. tension 1.59841 and 1.02873 ..
- {left}bldmvi ( (326.23,-44.412), (-1771.27,-68.5741) ) .. tension 0.998223 and 1.30223 ..
-bldmvi ( (91.5,2.08333), (-2439.97,-12.8485) ) .. tension 1 and 1 ..
+liii0 ( (593.583,-2.77778), (-7.52504,0), (18.26416,0) ) .. tension 1.59841 and 1.02873 ..
+ {left}liii0 ( (326.23,-44.412), (-37.53801,-0.15313), (55.89336,-0.12203) ) .. tension 0.998223 and 1.30223 ..
+liii0 ( (91.5,2.08333), (bodyWideX,-1.15459), (bodyNarrowX,-0.92008) ) .. tension 1 and 1 ..
  {up} cycle
 ;
 fill
@@ -13669,17 +14176,22 @@ fill
 bowlLandmark;
 pauseLandmark(bowlPause);
 enddefchar;
-beginchar(seen.isol,1587,-1,-1,-1);
+defchar(seen.isol,1587,-1,-1,-1);
 %%backgroundimage:images/seen.isol.jpg,-18.2994,-1075.16,1,0,0,1
+
+%%beginverbatim
+% 1441 narrow, middle, wide: page579:l12-w1:c5, page586:l6-w6:c8, page211:l11-w6:c6
+bodyWidths(-53.28168,41.40015);
+%%endverbatim
 
 %%beginpaths
 
 fill
-(30.3702,-116.544) .. tension 0.904492 and 8.4763 ..
- {right}(95.536,91.3868) .. tension 0.75 and 1.92446 ..
- {down}(101.986,82.3584) .. tension 3.50408 and 0.75 ..
- {down}(71.2698,-58.9486) .. tension 0.90124 and 1.04924 ..
- {right}(264.103,-215.288) .. tension 0.75 and 10.2704 ..
+liii0 ( (30.3702,-116.544), (bodyWideX,-0.74072), (bodyNarrowX,0.79508) ) .. tension 0.904492 and 8.4763 ..
+ {right}liii0 ( (95.536,91.3868), (bodyWideX,-0.51602), (bodyNarrowX,0.55388) ) .. tension 0.75 and 1.92446 ..
+ {down}liii0 ( (101.986,82.3584), (bodyWideX,-0.49378), (bodyNarrowX,0.53001) ) .. tension 3.50408 and 0.75 ..
+ {down}liii0 ( (71.2698,-58.9486), (bodyWideX,-0.59969), (bodyNarrowX,0.6437) ) .. tension 0.90124 and 1.04924 ..
+ {right}liii0 ( (264.103,-215.288), (-29.22277,0), (31.25167,0) ) .. tension 0.75 and 10.2704 ..
  {dir 79.1591}(525.604,-92.7402) {dir 77.049} .. tension 0.896693 and 1 ..
 (528.71,-35.9906) .. tension 0.75 and 4.56126 ..
  {up}(464.33,124.599) .. tension 14.4134 and 3.75904 ..
@@ -13701,7 +14213,7 @@ fill
  {left}(583.978,28.7116) .. tension 1.75101 and 0.75 ..
  {dir 152.479}(556.374,35.9008) {dir -85.3082} .. tension 1.13314 and 1.2714 ..
 (540.302,-149.519) .. tension 1.30235 and 0.942027 ..
- {left}(253.77,-299.279) .. tension 0.835537 and 1.14905 ..
+ {left}liii0 ( (253.77,-299.279), (-30.36035,0), (32.86229,0) ) .. tension 0.835537 and 1.14905 ..
  {up} cycle
 ;
 
@@ -13709,7 +14221,7 @@ fill
 %%beginbody
 savepicture:=1;
 pauseLandmark(teethPause);
-endchar;
+enddefchar;
 defchar(seen.init,-1,-1,-1,-1);
 %%backgroundimage:images/seen.init.jpg,-272.93,-1235.28,1,0,0,1
 
@@ -13801,7 +14313,7 @@ enddefchar;
 defchar(seen.init.beforeyeh,-1,-1,-1,-1);
 %%beginbody
 
-behmediyehfina_(charlt,charrt);
+behmediyehfina_(0,charrt);
 
 
 cutGlyph(z2,z3,true);
@@ -13861,7 +14373,8 @@ brdmv ( (551.191,44.1535), (6.00801,2.32568), (-3.6169,0.803755) ) .. tension 0.
 %%endpaths
 %%beginbody
 
-setMarkAnchor(smallhighwaw,z.mark1);
+% The waw, hamza and following waw reserve three nuqtas together.
+setMarkAnchor(smallhighwaw,z.mark1 + (0.5 * (xpart leftanchor + round(3nuqta)),0));
 smallLetterAnchor(0);
 enddefchar;
 defchar(seen.medi.beforeyeh,-1,-1,-1,-1);
@@ -13911,7 +14424,7 @@ pic_ :=  currentpicture;
 
 currentpicture:=nullpicture;
 
-behmediyehfina_(charlt,charrt);
+behmediyehfina_(0,charrt);
 
 cutGlyph(z2,z3,true);
 cutGlyph(z4,z5,false);
@@ -14003,7 +14516,8 @@ defchar(seen.fina,-1,-1,-1,-1);
 %%backgroundimage:images/seen.fina.jpg,9.83724,-879,1,0,0,1
 
 %%beginverbatim
-glyphParamRange[0] := (0,0);
+% 1441 narrow, middle, wide: page457:l9-w4:c7, page222:l7-w9:c4, page528:l7-w1:c4
+bodyWidths(-45.58233,48.65203);
 glyphParamRange[1] := (-0.5,20);
 
 
@@ -14012,11 +14526,11 @@ glyphParamRange[1] := (-0.5,20);
 %%beginpaths
 
 fill
-(58.6179,-177.535) .. tension 0.869874 and 11.5928 ..
- {right}(121.327,42.711) .. tension 1 and 1 ..
- {down}(128.112,30.9334) .. tension 3.14407 and 1 ..
- {down}(98.7287,-104.468) .. tension 0.86604 and 0.914254 ..
- {right}(281.971,-252.412) .. tension 0.75 and 4.33228 ..
+liii0 ( (58.6179,-177.535), (bodyWideX,4.68071), (bodyNarrowX,1.31484) ) .. tension 0.869874 and 11.5928 ..
+ {right}liii0 ( (121.327,42.711), (bodyWideX,3.26744), (bodyNarrowX,0.91785) ) .. tension 1 and 1 ..
+ {down}liii0 ( (128.112,30.9334), (bodyWideX,3.11453), (bodyNarrowX,0.87489) ) .. tension 3.14407 and 1 ..
+ {down}liii0 ( (98.7287,-104.468), (bodyWideX,3.77674), (bodyNarrowX,1.06091) ) .. tension 0.86604 and 0.914254 ..
+ {right}liii0 ( (281.971,-252.412), (-25.7408,0), (33.75551,0) ) .. tension 0.75 and 4.33228 ..
  {up}(538.389,-120.203) .. tension 0.75 and 1.6023 ..
 (508.299,30.1408) .. tension 1 and 9.60857 ..
  {up}(478.101,84.0369) .. tension 3.47442 and 4.30026 ..
@@ -14045,7 +14559,7 @@ brdmv ( (871.425,58.7849), (25.8429,-15.2937), (-3.46153,-31.3754) ) .. tension 
  {left}(604.826,-6.87211) .. tension 1 and 3.91012 ..
  {curl1}(569.205,-4.46759) {down} .. tension 1.28876 and 1 ..
 (542.133,-207.369) .. tension 1.21366 and 1 ..
- {left}(265.678,-341.966) .. tension 0.880937 and 1.05376 ..
+ {left}liii0 ( (265.678,-341.966), (-28.27925,0.01422), (35.70003,0.00399) ) .. tension 0.880937 and 1.05376 ..
  {up} cycle
 ;
 
@@ -14054,17 +14568,22 @@ brdmv ( (871.425,58.7849), (25.8429,-15.2937), (-3.46153,-31.3754) ) .. tension 
 
 pauseLandmark(teethPause);
 enddefchar;
-beginchar(lam.isol,1604,-1,-1,-1);
+defchar(lam.isol,1604,-1,-1,-1);
 %%backgroundimage:images/lam.isol.jpg,12.7765,-1053.28,1,0,0,1
+
+%%beginverbatim
+% 1441 narrow, middle, wide: page252:l1-w5:c5, page326:l10-w5:c3, page237:l10-w8:c5
+bodyWidths(-25.56755,24.36196);
+%%endverbatim
 
 %%beginpaths
 
 fill
-(63.4104,37.7993) .. tension 1 and 8.01532 ..
- {right}(123.456,223.458) .. tension 1 and 1 ..
- {down}(129.689,213.088) .. tension 10.8755 and 1 ..
- {down}(97.8327,88.3124) .. tension 0.879781 and 1.03981 ..
- {right}(250.522,-50.0747) .. tension 0.75 and 4.09457 ..
+liii0 ( (63.4104,37.7993), (bodyWideX,4.17133), (bodyNarrowX,-2.12189) ) .. tension 1 and 8.01532 ..
+ {right}liii0 ( (123.456,223.458), (-24.18701,2.29226), (25.09241,-1.16604) ) .. tension 1 and 1 ..
+ {down}liii0 ( (129.689,213.088), (-23.896,2.09721), (24.36192,-1.06682) ) .. tension 10.8755 and 1 ..
+ {down}liii0 ( (97.8327,88.3124), (bodyWideX,3.09412), (bodyNarrowX,-1.57393) ) .. tension 0.879781 and 1.03981 ..
+ {right}liii0 ( (250.522,-50.0747), (-12.85714,0), (9.87178,0) ) .. tension 0.75 and 4.09457 ..
  {up}(460.681,55.8352) .. tension 3.93885 and 22.6982 ..
 (368.493,608.794) .. tension 0.75 and 1 ..
 (364.842,632.15) .. tension 1 and 1 ..
@@ -14075,14 +14594,14 @@ fill
  {down}(445.745,660.751) .. tension 1.51356 and 6.83033 ..
  {down}(411.016,604.19) .. tension 1.71096 and 0.960907 ..
  {down}(489.986,88.8343) .. tension 0.890074 and 1 ..
- {left}(240.514,-133.394) .. tension 0.949024 and 0.892519 ..
+ {left}liii0 ( (240.514,-133.394), (-14.16132,0), (11.09568,0) ) .. tension 0.949024 and 0.892519 ..
  {up} cycle
 ;
 
 %%endpaths
 %%beginbody
 pauseLandmark((90,845));
-endchar;
+enddefchar;
 defchar(lam.init.beforeyeh,-1,-1,-1,-1);
 %%backgroundimage:images/lamyeh.jpg,-347.662,-1033.51,1,0,0,1
 %%beginparams
@@ -14130,18 +14649,18 @@ glyphParamRange[1] := (0,0);
 %%beginpaths
 
 fill
-(211.746,73.7976) .. tension 0.979627 and 0.923892 ..
-bldmv ( (114.821,10.3578), (0,0), (14.7913,-3.34898) ) leftjoin
-bldmv ( (135.62,99.746), (-2.77778,-4.16667), (6.69796,-6.69796) ) ..
-bldmv ( (183.249,117.158), (0,0), (2.23265,-3.62806) ) .. tension 1 and 1.76043 ..
- {up}(195.301,127.649) .. tension 4.31213 and 15.5474 ..
-(107.055,677.008) .. tension 5.7485 and 1.35835 ..
- {up}(84.5997,736.979) .. tension 17.0767 and 5.09762 ..
- {right}(135.314,808.823) .. tension 3.26377 and 1.33449 ..
-(149.228,778.991) .. tension 1.1237 and 4.64472 ..
- {down}(197.281,709.481) .. tension 3.44989 and 10.1672 ..
- {down}(158.123,650.412) .. tension 5.15232 and 1.47049 ..
- {down}(230.335,177.703) .. tension 1.53218 and 1 ..
+(187.746,73.7976) .. tension 1.007 and 0.923892 ..
+bldmv ( (90.821,10.3578), (0,0), (30.7913,-9.34898) ) leftjoin
+bldmv ( (111.62,96.746), (5.22222,-5.16667), (22.698,-9.69796) ) ..
+bldmv ( (156.249,112.158), (1,-1), (0.23265,-11.6281) ) .. tension 1 and 1.76043 ..
+ {up}(171.301,127.649) .. tension 4.31213 and 15.5474 ..
+(83.055,677.008) .. tension 5.7485 and 1.35835 ..
+ {up}(60.5997,736.979) .. tension 17.0767 and 5.09762 ..
+ {right}(111.314,808.823) .. tension 3.26377 and 1.33449 ..
+(125.228,778.991) .. tension 1.1237 and 4.64472 ..
+ {down}(173.281,709.481) .. tension 3.44989 and 10.1672 ..
+ {down}(134.123,650.412) .. tension 5.15232 and 1.47049 ..
+ {down}(206.335,177.703) .. tension 1.53218 and 1 ..
  cycle
 ;
 
@@ -14497,7 +15016,8 @@ defchar(lam.fina,-1,-1,-1,-1);
 rightVerticalRatio := 5;
 
 %%beginverbatim
-glyphParamRange[0] := (0,0);
+% 1441 narrow, middle, wide: page578:l14-w2:c8, page112:l6-w11:c9, page248:l15-w1:c9
+bodyWidths(-26.84845,26.67773);
 glyphParamRange[1] := (-0.5,20);
 
 
@@ -14507,11 +15027,11 @@ glyphParamRange[1] := (-0.5,20);
 %%beginpaths
 
 fill
-(108.556,-120.583) .. tension 1 and 9.24347 ..
- {right}(159.863,64.6523) .. tension 1 and 1 ..
- {down}(168.759,56.9036) .. tension 1.11576 and 1 ..
- {down}(146.746,-62.4676) .. tension 0.943093 and 0.873211 ..
- {right}(299.276,-207.247) .. tension 0.917005 and 2.14162 ..
+liii0 ( (108.556,-120.583), (bodyWideX,-1.66317), (bodyNarrowX,-5.36969) ) .. tension 1 and 9.24347 ..
+ {right}liii0 ( (159.863,64.6523), (bodyWideX,-1.11519), (bodyNarrowX,-3.60049) ) .. tension 1 and 1 ..
+ {down}liii0 ( (168.759,56.9036), (bodyWideX,-1.02018), (bodyNarrowX,-3.29374) ) .. tension 1.11576 and 1 ..
+ {down}liii0 ( (146.746,-62.4676), (bodyWideX,-1.25529), (bodyNarrowX,-4.0528) ) .. tension 0.943093 and 0.873211 ..
+ {right}liii0 ( (299.276,-207.247), (-9.2425,0), (17.46789,0) ) .. tension 0.917005 and 2.14162 ..
  {up}(534.844,-75.4148) .. tension 2.18589 and 2.87278 ..
  {up}(438.26,564.461) .. tension 1.1566 and 7.54385 ..
  {right}(457.755,650.379) .. tension 16.3382 and 0.75 ..
@@ -14524,7 +15044,7 @@ brdmv ( (611.26,9.4871), (163.889,-100), (-73.1828,3.30557) ) ..
 brdmv ( (569.549,45.5454), (7.63889,-5.55556), (-3.01209,-33.052) ) .. tension 0.87314 and 1.61444 ..
  {left}brdmv ( (564.648,50.8692), (0,0), (5.24488,-40.9431) ) .. tension 23.2794 and 1 ..
  {down}(567.715,-61.9178) .. tension 1.07609 and 1 ..
- {left}(283.333,-286.194) .. tension 1 and 1 ..
+ {left}liii0 ( (283.333,-286.194), (-11.01718,0), (19.15626,0) ) .. tension 1 and 1 ..
  {up} cycle
 ;
 
@@ -14589,6 +15109,11 @@ lam.medi.laf_(charlt,charrt-0.2);
 tr_ := tr_ shifted (0,-17);
 enddefchar;
 defchar(lam.fina.afterkaf,-1,-1,-1,-1);
+%%beginverbatim
+% 1441 narrow, middle, wide: page578:l14-w2:c8, page112:l6-w11:c9, page248:l15-w1:c9
+bodyWidths(-26.84845,26.67773);
+%%endverbatim
+
 %%beginbody
 
 lam.fina_(lefttatweel,righttatweel-0.35);
@@ -14666,24 +15191,24 @@ glyphParamRange[1] := (0,0);
 %%beginpaths
 
 fill
-bldmv ( (103.037,22.9182), (-97.2,-36), (12.1528,0) ) ..
-bldmv ( (35.6666,1.23307), (-242.4,-68.4), (76.9676,1.73611) ) leftjoin
-bldmv ( (92.9877,99.8857), (-63.6,-15.6), (16.7824,-8.68056) ) ..
-bldmv ( (149.461,164.203), (0,0), (0,0) ) .. tension 1 ..
-(179.121,229.879) .. tension 1.83772 and 1 ..
-(213.009,292.964) .. tension 1 and 1.53351 ..
- {right}(269,341) .. tension 1.41266 and 1.83398 ..
- {down}(367,149) .. tension 1.20926 and 3.07538 ..
- {left}(352.33,88.5327) .. tension 0.790113 and 1.39505 ..
-(252.986,97.8763) .. tension 1 and 1.60112 ..
- {dir 121.679}(174.613,135.393) {dir -102.826} .. tension 0.925966 and 2.12515 ..
-bldmv ( (157.226,82.5358), (-26.4,-16.8), (0,0) ) .. tension 1 ..
+bldmv ( (75.037,22.9182), (-97.2,-36), (48,0) ) ..
+bldmv ( (27.6666,1.23307), (-242.4,-68.4), (93,1.73611) ) leftjoin
+bldmv ( (68.9877,99.8857), (-63.6,-15.6), (32,-16) ) ..
+bldmv ( (109.461,164.203), (0,0), (-14,0) ) .. tension 1 ..
+(139.121,229.879) .. tension 1.83772 and 1 ..
+(173.009,292.964) .. tension 1 and 1.53351 ..
+ {right}(229,341) .. tension 1.41266 and 1.83398 ..
+ {down}(327,149) .. tension 1.20926 and 3.07538 ..
+ {left}(312.33,88.5327) .. tension 0.790113 and 1.39505 ..
+(212.986,97.8763) .. tension 1 and 1.60112 ..
+ {dir 121.679}(134.613,135.393) {dir -102.826} .. tension 0.925966 and 2.12515 ..
+bldmv ( (117.226,82.5358), (-26.4,-16.8), (18,0) ) .. tension 1 ..
  cycle
 ;
 fill
-(317.425,176.272) .. tension 6.08809 and 1.12262 ..
- {left}(258.639,254.286) .. tension 1.0287 and 5.56708 ..
-(202.553,207.458) {down} .. tension 9.88547 and 5.57666 ..
+(277.425,176.272) .. tension 6.08809 and 1.12262 ..
+ {left}(218.639,254.286) .. tension 1.0287 and 5.56708 ..
+(162.553,207.458) {down} .. tension 9.88547 and 5.57666 ..
  {up} cycle
 ;
 
@@ -14916,7 +15441,8 @@ defchar(meem.fina,-1,-1,-1,-1);
 z.mark1 = (221.75,-144.75);
 
 %%beginverbatim
-glyphParamRange[0] := (0,0);
+% 1441 narrow, middle, wide: page156:l3-w2:c8, page376:l12-w7:c7, page033:l4-w2:c8
+bodyWidths(-34.93543,37.52109);
 glyphParamRange[1] := (-0.5,20);
 
 
@@ -14940,10 +15466,10 @@ brdmv ( (375.54,34.7334), (8.68056,-4.34028), (-0.775227,-0.58142) ) .. tension 
  {dir 140.402}(371.998,38.967) {dir -97.3514} .. tension 1.3164 and 2.03251 ..
  {left}(353.758,-21.7421) .. tension 2.30825 and 4.94902 ..
  {dir 134.078}(192.752,23.7665) {dir -101.092} .. tension 0.799471 and 5.43489 ..
-(53.0306,-111.415) .. tension 0.756484 and 18.3373 ..
- {left}(-138.027,-145.22) .. tension 0.778731 and 1 ..
- {up}(-144.449,-137.626) .. tension 5.82836 and 0.790578 ..
-(66.9722,-35.5948) .. tension 1.73988 and 7.47555 ..
+liii0 ( (53.0306,-111.415), (-13.85239,0), (16.06611,0) ) .. tension 0.756484 and 18.3373 ..
+ {left}liii0 ( (-138.027,-145.22), (bodyWideX,2.66885), (bodyNarrowX,2.30741) ) .. tension 0.778731 and 1 ..
+ {up}liii0 ( (-144.449,-137.626), (bodyWideX,2.7946), (bodyNarrowX,2.41612) ) .. tension 5.82836 and 0.790578 ..
+liii0 ( (66.9722,-35.5948), (-11.5901,0), (13.72786,0) ) .. tension 1.73988 and 7.47555 ..
  {up} cycle
 ;
 fill
@@ -15015,6 +15541,8 @@ defchar(meem.fina.afterheh,-1,-1,-1,-1);
 z1 = (-70,109);
 
 %%beginverbatim
+% 1441 narrow, middle, wide: page187:l11-w5:c9, page139:l7-w3:c4, page073:l3-w4:c10
+bodyWidths(-47.38299,28.76404);
 righttatweel := charrt + 0.0;
 
 
@@ -15026,18 +15554,18 @@ which_in_baseline := 3;
 %%beginpaths
 
 fill
-(-506.25,-317.637) .. tension 7.69477 and 1 ..
-(-314.201,-206.136) .. tension 1 and 8.32621 ..
+liii0 ( (-506.25,-317.637), (bodyWideX,0.26187), (bodyNarrowX,1.86271) ) .. tension 7.69477 and 1 ..
+liii0 ( (-314.201,-206.136), (-15.22693,0), (25.50562,0) ) .. tension 1 and 8.32621 ..
  {up}(-163.663,-87.0808) .. tension 36.9526 and 0.75 ..
- {up}(-183.063,-44.7545) .. tension 1.44916 and 0.836584 ..
+ {up}liii0 ( (-183.063,-44.7545), (-1.25312,0), (2.1382,0) ) .. tension 1.44916 and 0.836584 ..
  {right}z1 .. tension 1.58938 and 0.836075 ..
  {down}(49,-31) .. tension 1.346 and 0.75 ..
  {left}(-3.87857,-125.578) .. tension 2.34705 and 0.780311 ..
 (-136.528,-104.466) .. tension 0.879049 and 10000 ..
  {left}(-143.836,-100.683) .. tension 4.46135 and 0.75 ..
 (-149.88,-120.102) .. tension 1.33087 and 0.75 ..
-(-455.834,-313.034) .. tension 1 and 3.4651 ..
- {left}(-501.634,-321.596) .. tension 1 and 1 ..
+liii0 ( (-455.834,-313.034), (bodyWideX,0.18311), (bodyNarrowX,1.30247) ) .. tension 1 and 3.4651 ..
+ {left}liii0 ( (-501.634,-321.596), (bodyWideX,0.25466), (bodyNarrowX,1.81141) ) .. tension 1 and 1 ..
  {up} cycle
 ;
 fill
@@ -15057,8 +15585,13 @@ setCursiveAnchor(hehmeem,z1, EntryAnchorRTL);
 pauseLandmark((180,775));
 enddefchar;
 defchar(meem.fina.afterkaf,-1,-1,-1,-1);
+%%beginverbatim
+% 1441 narrow, middle, wide: page187:l11-w5:c9, page139:l7-w3:c4, page073:l3-w4:c10
+bodyWidths(-47.38299,28.76404);
+%%endverbatim
+
 %%beginbody
-meem.fina.afterheh_(0,0);
+meem.fina.afterheh_(lefttatweel,0);
 if vmfGlyphDepth = 1:
   setMarkAnchor(waqf.base,pauseOrigin + (125,800));
   setMarkAnchor(waqf.base_pauseQafSign,pauseOrigin + (145,765));
@@ -15120,15 +15653,20 @@ enddefchar;
 defchar(noon.isol,-1,-1,-1,-1);
 %%backgroundimage:images/noon.isol.jpg,-2.34,-986.05,1,0,0,1
 
+%%beginverbatim
+% 1441 narrow, middle, wide: page566:l3-w10:c5, page588:l14-w6:c7, page266:l8-w6:c8
+bodyMasters(-29.06352,27.2145);
+%%endverbatim
+
 %%beginpaths
 
 fill
-(248.285,-126.676) .. tension 0.961109 and 0.867346 ..
- {up}(47.1412,56.8905) .. tension 1.06554 and 3.15604 ..
- {right}(119.702,239.986) .. tension 0.75 and 1.12749 ..
- {down}(124.584,231.702) .. tension 5.01017 and 0.75 ..
- {down}(84.0352,89.6727) .. tension 1.15479 and 0.75 ..
- {right}(252.489,-46.5559) .. tension 0.80861 and 3.21811 ..
+liii0 ( (248.285,-126.676), (-10.60858,0), (19.42182,0) ) .. tension 0.961109 and 0.867346 ..
+ {up}liii0 ( (47.1412,56.8905), (bodyWideX,5.4429), (bodyNarrowX,-0.5451) ) .. tension 1.06554 and 3.15604 ..
+ {right}liii0 ( (119.702,239.986), (bodyWideX,3.21699), (bodyNarrowX,-0.32218) ) .. tension 0.75 and 1.12749 ..
+ {down}liii0 ( (124.584,231.702), (-26.75112,3.06723), (28.90573,-0.30718) ) .. tension 5.01017 and 0.75 ..
+ {down}liii0 ( (84.0352,89.6727), (bodyWideX,4.31112), (bodyNarrowX,-0.43175) ) .. tension 1.15479 and 0.75 ..
+ {right}liii0 ( (252.489,-46.5559), (-10.17914,0), (19.00321,0) ) .. tension 0.80861 and 3.21811 ..
  {up}(500.866,88.3491) .. tension 2.07306 and 1 ..
 (467.717,204.288) .. tension 0.75 and 10000 ..
  {up}(410.697,305.019) .. tension 6.32194 and 4.94494 ..
@@ -15199,21 +15737,21 @@ glyphParamRange[1] := (-0.5,20);
 %%beginpaths
 
 fill
-(246.867,-282.995) .. tension 0.892867 and 0.960362 ..
+(236.867,-282.995) .. tension 0.892867 and 0.960362 ..
  {up}(57.7875,-113.458) .. tension 0.918444 and 6.43512 ..
  {right}(138.928,90.9568) .. tension 1.0429 and 1.12749 ..
  {down}(141.619,80.8627) .. tension 5.01017 and 0.75 ..
  {down}(97.6401,-68.8701) .. tension 1.30132 and 0.75 ..
- {right}(256.435,-198.102) .. tension 0.75 and 9.45633 ..
- {up}(494.849,-97.3486) .. tension 1.12397 and 1 ..
-(477.088,13.0238) .. tension 0.75 and 10000 ..
- {up}(432.836,112.538) .. tension 6.32194 and 3.10976 ..
- {right}(452.827,197.223) .. tension 3.16597 and 2.84124 ..
-brdmv ( (490.42,131.156), (7.67477,-9.3027), (0,0) ) setranchor
-(597.714,0) rightjoinii
-brdmv ( (524.594,28.3653), (0,0), (7.18182,-53.4056) ) {curl1} .. tension 2.14994 and 0.75 ..
- {down}(525.423,-13.9787) .. tension 1.13331 and 1.18658 ..
-(509.303,-149.945) .. tension 1.28123 and 0.89594 ..
+ {right}(246.435,-198.102) .. tension 0.75 and 9.45633 ..
+ {up}(474.849,-97.3486) .. tension 1.12397 and 1 ..
+(457.088,13.0238) .. tension 0.75 and 10000 ..
+ {up}(412.836,112.538) .. tension 6.32194 and 3.10976 ..
+ {right}(432.827,197.223) .. tension 3.16597 and 2.84124 ..
+brdmv ( (470.42,131.156), (7.67477,-9.3027), (0,0) ) setranchor
+(577.714,0) rightjoinii
+brdmv ( (504.594,28.3653), (0,0), (7.18182,-53.4056) ) {curl1} .. tension 2.14994 and 0.75 ..
+ {down}(505.423,-13.9787) .. tension 1.13331 and 1.18658 ..
+(489.303,-149.945) .. tension 1.28123 and 0.89594 ..
  {left} cycle
 ;
 
@@ -15227,12 +15765,11 @@ defchar(noon.fina.afterbeh,-1,-1,-1,-1);
 z2 = (478,229);
 
 %%beginverbatim
-
-
-
+% 1441 narrow, middle, wide: page566:l3-w10:c5, page588:l14-w6:c7, page266:l8-w6:c8
+bodyWidths(-29.06352,27.2145);
 %%endverbatim
 %%beginbody
-noon.isol_(0,0);
+noon.isol_(lefttatweel,0);
 
 setCursiveAnchor(behnoon,z2, EntryAnchorRTL);
 setCursiveAnchor(behmedinoon,z2, EntryAnchorRTL);
@@ -15441,18 +15978,18 @@ z1 = (466.143,253.707);
 z2 = (459.548,166.146);
 
 %%beginverbatim
-
-
+% 1441 narrow, middle, wide: page251:l8-w5:c5, page393:l12-w2:c6, page083:l3-w2:c6
+bodyWidths(-29.82278,38.26978);
 %%endverbatim
 
 %%beginpaths
 
 fill
-(33.777,-56.6552) .. tension 1 and 7.93159 ..
- {right}(98.4888,144.499) .. tension 0.75 and 1 ..
- {down}(106.25,134.028) .. tension 7.13715 and 0.787603 ..
- {down}(75.3472,2.89355) .. tension 0.810445 and 1 ..
- {right}(276.351,-169.499) .. tension 0.75 and 11.4409 ..
+liii0 ( (33.777,-56.6552), (bodyWideX,7.65396), (bodyNarrowX,-3.17827) ) .. tension 1 and 7.93159 ..
+ {right}liii0 ( (98.4888,144.499), (bodyWideX,4.66321), (bodyNarrowX,-1.93638) ) .. tension 0.75 and 1 ..
+ {down}liii0 ( (106.25,134.028), (-37.98425,4.30452), (29.4261,-1.78743) ) .. tension 7.13715 and 0.787603 ..
+ {down}liii0 ( (75.3472,2.89355), (bodyWideX,5.73273), (bodyNarrowX,-2.38049) ) .. tension 0.810445 and 1 ..
+ {right}liii0 ( (276.351,-169.499), (-15.83089,0), (8.79631,0) ) .. tension 0.75 and 11.4409 ..
  {up}(548.807,-35.886) .. tension 1 and 4.47302 ..
 (541.124,31.7323) .. tension 1.51898 and 1 ..
 (513.813,101.131) .. tension 0.890434 and 1.4933 ..
@@ -15460,7 +15997,7 @@ fill
  {right}z1 .. tension 1.34439 and 1.97968 ..
  {down}(577.17,48.2011) .. tension 1.29132 and 0.944936 ..
 (564.123,-66.7432) .. tension 1.20455 and 1 ..
- {left}(260.812,-255.372) .. tension 0.890274 and 0.922881 ..
+ {left}liii0 ( (260.812,-255.372), (-18.30335,0), (10.47617,0) ) .. tension 0.890274 and 0.922881 ..
  {up} cycle
 ;
 fill
@@ -15661,32 +16198,38 @@ glyphParamRange[1] := (0,0);
 %%beginpaths
 
 fill
-(245.646,90.1658) .. tension 1 and 0.831709 ..
-bldmv ( (201.708,50.5028), (0,0), (0,0) ) ..
-bldmv ( (133.221,20.0979), (0,0), (2.41127,-3.85802) ) ..
-bldmv ( (54.8852,2.4191), (-29.8997,-15.4321), (50.1543,-1.44676) ) leftjoin
-bldmv ( (93.5058,94.4292), (-45.3318,-20.7369), (23.1481,-8.68056) ) ..
-bldmv ( (192.577,129.346), (0,0), (7.2338,-5.78704) ) ..
-(236.427,159.188) .. tension 1 and 10000 ..
- {up}(242.731,165.92) .. tension 1.13255 and 1.84099 ..
- {dir 125.796}(223.873,246.574) {dir -104.691} .. tension 2.13997 and 0.75 ..
- {left}(138.282,184.38) .. tension 1.30854 and 0.75 ..
- {up}(55.7468,282.307) .. tension 1.17656 and 1.5933 ..
- {right}(153.425,449.337) .. tension 2.58793 and 0.75 ..
- {down}(278.067,206.973) .. tension 1.80749 and 1.13522 ..
+(229.646,90.1658) .. tension 1 and 0.831709 ..
+bldmv ( (185.708,50.5028), (0,0), (0,0) ) ..
+bldmv ( (117.221,20.0979), (0,0), (2.41127,-3.85802) ) ..
+bldmv ( (44.8852,2.4191), (-29.8997,-15.4321), (50.1543,-1.44676) ) leftjoin
+bldmv ( (77.5058,94.4292), (-45.3318,-20.7369), (23.1481,-8.68056) ) ..
+bldmv ( (176.577,129.346), (0,0), (7.2338,-5.78704) ) ..
+(220.427,159.188) .. tension 1 and 10000 ..
+ {up}(226.731,165.92) .. tension 1.13255 and 1.84099 ..
+ {dir 125.796}(207.873,246.574) {dir -104.691} .. tension 2.13997 and 0.75 ..
+ {left}(122.282,184.38) .. tension 1.30854 and 0.75 ..
+ {up}(39.7468,282.307) .. tension 1.17656 and 1.5933 ..
+ {right}(137.425,449.337) .. tension 2.58793 and 0.75 ..
+ {down}(262.067,206.973) .. tension 1.80749 and 1.13522 ..
  cycle
 ;
 fill
-(90.2287,307.749) .. tension 1 and 2.02774 ..
- {right}(145.706,265.882) .. tension 1 and 2.05693 ..
- {up}(201.706,297.229) .. tension 3.80383 and 1.13985 ..
- {left}(138.58,363.587) .. tension 1.60243 and 1.41932 ..
+(74.2287,307.749) .. tension 1 and 2.02774 ..
+ {right}(129.706,265.882) .. tension 1 and 2.05693 ..
+ {up}(185.706,297.229) .. tension 3.80383 and 1.13985 ..
+ {left}(122.58,363.587) .. tension 1.60243 and 1.41932 ..
  {down} cycle
 ;
 
 %%endpaths
 %%beginbody
 smallLetterAnchor(0);
+% Keep the hamza stack at its natural height for its two-nuqta seat.
+% Beyond that width the kasra needs to follow the descending connection.
+if vmfGlyphDepth = 1:
+  setMarkAnchor(smallletter.hamzaabove,
+    (xpart leftanchor,smallLetterHeight + min(0,ypart leftanchor + round(2nuqta / leftVerticalRatio))));
+fi
 enddefchar;
 defchar(fehshape.init.beforehah,-1,-1,-1,-1);
 %%backgroundimage:images/fehhah.jpg,-2231.58,-885.42,1,0,0,1
@@ -15862,28 +16405,24 @@ enddefchar;
 defchar(feh.fina,-1,-1,-1,-1);
 %%backgroundimage:images/feh.fina.jpg,-43.8889,-955.442,1,0,0,1
 %%beginparams
-z.mark1 = bldmvi ( (728,451), (-389,6) );
+z.mark1 = (672.42857142857,451.85714285714);
 z1 = (791,364);
 z2 = (773.489,274.837);
 
 %%beginverbatim
-glyphParamRange[0] := (-0.5,20);
+% 1441 narrow, middle, wide: page571:l3-w7:c4, page163:l14-w4:c4, page509:l12-w1:c6
+bodyWidths(-70.47717,56.33981);
 glyphParamRange[1] := (-0.5,20);
-
-lefttatweel := lefttatweel - 0.85;
-
-_tatweel := -20 * nuqta;
-
 %%endverbatim
 
 %%beginpaths
 
 fill
-bldmvi ( (59,137), (_tatweel,0) ) .. tension 1 and 4.4706 ..
- {right}bldmvi ( (121.167,298), (_tatweel,0) ) .. tension 1 and 0.75 ..
- {down}bldmvi ( (124.833,286), (_tatweel,0) ) .. tension 1.49403 and 1 ..
- {down}bldmvi ( (98,201.5), (_tatweel,0) ) .. tension bldmvi ( 1.14364, 0.7 ) and 1.03567 ..
- {right}bldmvi ( (352.167,29.6667), (-1389,-100) ) .. tension bldmvi ( 0.75, 0 ) and bldmvi ( 7.23208, -1.1 ) ..
+liii0 ( (6.2,137), (bodyWideX,9), (bodyNarrowX,4.30343) ) .. tension 1 and 4.4706 ..
+ {right}liii0 ( (68.367,298), (bodyWideX,7.23723), (bodyNarrowX,3.46054) ) .. tension 1 and 0.75 ..
+ {down}liii0 ( (72.033,286), (bodyWideX,7.13328), (bodyNarrowX,3.41084) ) .. tension 1.49403 and 1 ..
+ {down}liii0 ( (45.2,201.5), (bodyWideX,7.89414), (bodyNarrowX,3.77465) ) .. tension 1.15864 and 1.03567 ..
+ {right}liii0 ( (322.402714285714,27.523842857143), (-34.29873,0.03395), (35.39198,0.01623) ) .. tension 0.75 and itens0 ( 7.2085085714286, 7.9, 6.4 ) ..
 (682.333,102.833) .. tension 1 and 3.72582 ..
  {up}(828.667,200.833) .. tension 2.05893 and 1.07046 ..
  {left}z2 .. tension 5.95701 and 6.62733 ..
@@ -15891,11 +16430,11 @@ bldmvi ( (59,137), (_tatweel,0) ) .. tension 1 and 4.4706 ..
  {down}(867.337,222.22) .. tension 0.940851 and 1.42885 ..
 (785,85) .. tension 2.527 and 2.527 ..
 (746,55) .. tension 8.82087 and 0.75 ..
- {left}bldmvi ( (335.167,-55.6667), (-1392,-105) ) .. tension 0.878883 and bldmvi ( 1.01539, 0.8 ) ..
+ {left}liii0 ( (305.338428571429,-57.9167), (-36.28264,0.51781), (38.20985,0.2476) ) .. tension 0.878883 and 1.0325328571429 ..
  {up} cycle
 ;
 fill
-(633.174,143.509) .. tension 1.06557 and 2.18341 ..
+liii0 ( (633.174,143.509), (-0.78016,0), (0.47777,0) ) .. tension 1.06557 and 2.18341 ..
  {right}z1 .. tension 3.20057 and 6.45091 ..
  {left}z2 .. tension 1.27313 and 3.17293 ..
  {down}(675,178.333) .. tension 3.29311 and 1 ..
@@ -15990,22 +16529,27 @@ defchar(hah.isol,1581,-1,-1,-1);
 z1 = (634.405,388.166);
 z2 = (883.793,-436.915);
 
+%%beginverbatim
+% 1441 narrow, middle, wide: page217:l1-w5:c3, page094:l14-w4:c5, page082:l4-w6:c5
+bodyWidths(-38.15766,7.84738);
+%%endverbatim
+
 %%beginpaths
 
 fill
-(93.0295,-190.795) .. tension 0.75 and 1.49116 ..
-(284.73,273.411) .. tension 1 and 10.1678 ..
- {up}(333.973,309.082) .. tension 216.254 and 1.16371 ..
-(141.314,283.262) .. tension 0.759437 and 1.66749 ..
- {left}(116.472,267.536) .. tension 1 and 1 ..
- {up}(113.638,274.271) .. tension 1.89402 and 0.75 ..
- {right}(239.654,397.376) .. tension 4.23706 and 0.75 ..
+liii0 ( (93.0295,-190.795), (bodyWideX,0.5926), (bodyNarrowX,-1.32411) ) .. tension 0.75 and 1.49116 ..
+liii0 ( (284.73,273.411), (-4.49575,0), (9.98423,0) ) .. tension 1 and 10.1678 ..
+ {up}liii0 ( (333.973,309.082), (-2.36553,0), (3.70793,0) ) .. tension 216.254 and 1.16371 ..
+liii0 ( (141.314,283.262), (bodyWideX,0.39248), (bodyNarrowX,-0.87698) ) .. tension 0.759437 and 1.66749 ..
+ {left}liii0 ( (116.472,267.536), (bodyWideX,0.49544), (bodyNarrowX,-1.10702) ) .. tension 1 and 1 ..
+ {up}liii0 ( (113.638,274.271), (bodyWideX,0.50719), (bodyNarrowX,-1.13327) ) .. tension 1.89402 and 0.75 ..
+ {right}liii0 ( (239.654,397.376), (-6.02735,0), (17.76369,0) ) .. tension 4.23706 and 0.75 ..
  {right}(458.577,383.976) .. tension 0.75 and 13.5811 ..
  {right}(631.08,393.799) .. tension 0.75 and 1 ..
  {down}z1 .. tension 4.69515 and 1.37031 ..
 (600.053,312.885) {curl1} .. tension 1.1173 and 1 ..
 (379.598,263.615) .. tension 0.872451 and 1.07001 ..
- {down}(135.161,-98.1327) .. tension 0.83439 and 0.75 ..
+ {down}liii0 ( (135.161,-98.1327), (bodyWideX,0.41799), (bodyNarrowX,-0.93396) ) .. tension 0.83439 and 0.75 ..
  {right}(551.325,-445.102) .. tension 0.893248 and 16.7101 ..
  {right}(870.687,-426.413) .. tension 1 and 0.772486 ..
  {down}z2 .. tension 1.57183 and 0.75 ..
@@ -16424,7 +16968,8 @@ defchar(hah.fina,-1,-1,-1,-1);
 %%backgroundimage:images/hah.fina.jpg,43.7209,-1061.72,1,0,0,1
 
 %%beginverbatim
-glyphParamRange[0] := (0,0);
+% 1441 narrow, middle, wide: page429:l8-w4:c6, page107:l3-w6:c4, page036:l9-w4:c7
+bodyWidths(-41.20239,20.9861);
 glyphParamRange[1] := (-0.5,20);
 
 
@@ -16434,20 +16979,20 @@ glyphParamRange[1] := (-0.5,20);
 %%beginpaths
 
 fill
-(93.7209,-250.701) .. tension 0.891111 and 1.09859 ..
-(212.335,135.127) .. tension 0.75 and 3.59496 ..
- {dir 35.0012}(291.727,211.649) {dir 164.239} .. tension 1.50385 and 1.91629 ..
-(224.133,217.563) .. tension 1 and 1 ..
-(156.537,206.288) .. tension 1 and 1.82494 ..
- {left}(116.299,181.372) .. tension 1 and 1 ..
- {up}(111.092,188.328) .. tension 6.14666 and 0.75 ..
- {right}(220.467,302.928) .. tension 1.59196 and 0.75 ..
+liii0 ( (93.7209,-250.701), (bodyWideX,2.08522), (bodyNarrowX,2.8211) ) .. tension 0.891111 and 1.09859 ..
+liii0 ( (212.335,135.127), (-18.88022,0.53588), (28.49024,0.72499) ) .. tension 0.75 and 3.59496 ..
+ {dir 35.0012}liii0 ( (291.727,211.649), (-13.44299,0), (13.22754,0) ) {dir 164.239} .. tension 1.50385 and 1.91629 ..
+liii0 ( (224.133,217.563), (-18.24058,0.38177), (25.89159,0.5165) ) .. tension 1 and 1 ..
+liii0 ( (156.537,206.288), (bodyWideX,1.26472), (bodyNarrowX,1.71103) ) .. tension 1 and 1.82494 ..
+ {left}liii0 ( (116.299,181.372), (bodyWideX,1.79031), (bodyNarrowX,2.42211) ) .. tension 1 and 1 ..
+ {up}liii0 ( (111.092,188.328), (bodyWideX,1.85832), (bodyNarrowX,2.51413) ) .. tension 6.14666 and 0.75 ..
+ {right}liii0 ( (220.467,302.928), (-18.44563,0.42966), (26.68671,0.58128) ) .. tension 1.59196 and 0.75 ..
  {right}(441.612,282.991) .. tension 0.75 and 5.45463 ..
  {dir 15.2503}(596.974,301.82) {dir -101.49} .. tension 0.75 and 8.01602 ..
 (569.227,222.792) .. tension 21.5682 and 1 ..
 (454.127,204.281) .. tension 1.21989 and 1 ..
-(239.86,97.6094) .. tension 0.860448 and 1.82147 ..
- {down}(126.695,-200.242) .. tension 0.75 and 1.18167 ..
+liii0 ( (239.86,97.6094), (-17.29654,0.17634), (22.60697,0.23858) ) .. tension 0.860448 and 1.82147 ..
+ {down}liii0 ( (126.695,-200.242), (bodyWideX,1.65451), (bodyNarrowX,2.23839) ) .. tension 0.75 and 1.18167 ..
  {right}(512.233,-459.462) .. tension 0.808216 and 6.11459 ..
  {right}(788.911,-451.903) .. tension 1 and 2.32433 ..
  {down}(840.866,-457.072) .. tension 6.68926 and 1 ..
@@ -16472,39 +17017,50 @@ brdmv ( (496.521,50.4521), (34.8,-21.6), (0,0) ) ..
 %%beginbody
 pauseLandmark(bowlPause);
 enddefchar;
-beginchar(dal.isol,1583,-1,-1,-1);
+defchar(dal.isol,1583,-1,-1,-1);
 %%backgroundimage:images/dal.isol.jpg,-712.39,-836.382,1,0,0,1
+
+%%beginverbatim
+% 1441 body masters (narrow, natural, wide)  page499:l4-w10:c0, page003:l11-w9:c4, page331:l7-w5:c5
+minA0 := -18.26425609 / nuqta;
+maxA0 := 62.99602449 / nuqta;
+glyphParamRange[0] := (minA0,maxA0);
+glyphParamRange[1] := (0,0);
+save params;
+params0 := max(minA0,min(maxA0,lefttatweel));
+%%endverbatim
 
 %%beginpaths
 
 fill
-(62.5466,47.2639) .. tension 1 and 4.31767 ..
- {right}(74.5768,97.4691) .. tension 1.95213 and 0.75 ..
-(87.2244,87.9458) .. tension 1.54034 and 1 ..
- {right}(135.086,82.0637) .. tension 1.23608 and 12.199 ..
- {up}(363.185,132.575) .. tension 3.47271 and 3.47271 ..
-(348.387,182.69) .. tension 1.04703 and 1.61805 ..
-(221.739,327.939) .. tension 0.75 and 7.24502 ..
-(188.98,340.428) .. tension 7.08766 and 5.19555 ..
- {right}(196.097,422.103) .. tension 1.97868 and 0.869652 ..
- {down}(391.653,158.129) .. tension 0.849554 and 1.9499 ..
-(376.397,60.3874) .. tension 3.15796 and 1 ..
- {left}(130.564,-0.573271) .. tension 0.75 and 1.47359 ..
-(69.3785,10.7221) .. tension 1 and 1 ..
- {up} cycle
+liii0 ( (0,33.89356), (0,8.82196), (0,-2.2488) ){down} .. tension itens0 ( 0.93285, 0.75, 0.75 ) and itens0 ( 1.27682, 0.75, 0.75 ) ..
+ {right}liii0 ( (52.06023,0), (10.97613,0.00002), (-24.74271,0) ) .. tension itens0 ( 1.16039, 1.31553, 1.35422 ) and itens0 ( 1.16362, 1.33103, 1.3526 ) ..
+ {dir iang0 ( 28.72732, -1.42247, -7.44845 )}liii0 ( (246.25884,38.95803), (51.22044,12.62515), (-33.40713,-4.95083) ) .. tension itens0 ( 1.31339, 1.01648, 1.12621 ) and itens0 ( 1.50187, 1.07097, 1.33693 ) ..
+ {up}liii0 ( (267.04264,120.8183), (maxA0 * nuqta,29.9991), (minA0 * nuqta,10.53367) ) .. tension itens0 ( 0.96081, 0.99032, 1.01033 ) and itens0 ( 0.95594, 0.99017, 1.01641 ) ..
+ {dir iang0 ( 121.74991, 2.99649, -2.64298 )}liii0 ( (223.75284,281.04603), (53.02719,40.11414), (-13.79688,-9.58732) ) .. tension itens0 ( 1.23861, 1.38326, 1.33844 ) and itens0 ( 1.09947, 1.28215, 1.18367 ) ..
+ {left}liii0 ( (107.36603,376.02558), (29.14445,47.62092), (-19.2725,2.43693) ) .. tension itens0 ( 0.89724, 0.76869, 0.75197 ) and itens0 ( 0.89227, 0.99006, 0.84598 ) ..
+ {dir iang0 ( -100.32569, 5.07881, 6.76003 )}liii0 ( (85.21884,357.73803), (45.08244,57.76915), (-3.44313,12.60518) ) .. tension itens0 ( 1.15407, 1.21698, 1.09899 ) and itens0 ( 1.15872, 1.31376, 1.1389 ) ..
+ {dir iang0 ( -89.88359, -0.83272, -0.5289 )}liii0 ( (80.97516,311.39661), (43.83752,37.94709), (-2.49066,-1.49859) ) .. tension itens0 ( 0.75411, 0.75, 0.75 ) and itens0 ( 0.75, 0.75901, 0.75 ) ..
+ {dir iang0 ( -27.73661, 9.36348, 13.48208 )}liii0 ( (133.00284,292.20004), (3.43644,45.55914), (-43.17513,6.26917) ) .. tension itens0 ( 1.18386, 1.06741, 1.11404 ) and itens0 ( 1.23768, 1.1023, 1.23218 ) ..
+ {dir iang0 ( -75.3175, -2.6567, -2.17597 )}liii0 ( (244.21284,114.00003), (57.33322,19.71682), (-21.5229,4.45729) ){dir iang0 ( -151.32062, 3.10167, -1.03744 )} .. tension itens0 ( 1.2711, 1.50113, 1.52953 ) and itens0 ( 1.26056, 1.44071, 1.44567 ) ..
+ {dir iang0 ( -179.58748, -0.0244, 0.54587 )}liii0 ( (69.63023,78.4877), (-0.17713,5.09197), (-15.49782,8.47453) ) .. tension 0.75 and itens0 ( 60, 60, 18.03299 ) ..
+ {dir iang0 ( 170.53548, 2.99801, 4.89907 )}liii0 ( (14.3252,102.71709), (-0.83407,-3.99841), (1.18917,0.55834) ) .. tension itens0 ( 1.35615, 1.49735, 1.03942 ) and itens0 ( 2.16, 2.00955, 1.40258 ) ..
+ {dir iang0 ( -102.36708, -0.78135, -3.60006 )}liii0 ( (7.66884,90.90003), (-1.97556,-4.40285), (0.58287,3.95918) ) .. tension itens0 ( 1.24952, 1.0083, 1.17617 ) and itens0 ( 1.27968, 1.00683, 1.17397 ) ..
+ {down} cycle
 ;
 
 %%endpaths
 %%beginbody
 pauseLandmark((55,955));
-endchar;
+enddefchar;
 defchar(dal.fina,-1,-1,-1,-1);
 %%backgroundimage:images/dal.fina.jpg,-1106.16,-1061.94,1,0,0,1
 %%beginparams
 rightVerticalRatio := 5;
 
 %%beginverbatim
-glyphParamRange[0] := (0,0);
+% 1441 narrow, middle, wide: page018:l10-w6:c2, page292:l5-w5:c5, page319:l11-w6:c4
+bodyWidths(-23.91938,25.77453);
 glyphParamRange[1] := (-0.5,20);
 
 %%endverbatim
@@ -16512,11 +17068,11 @@ glyphParamRange[1] := (-0.5,20);
 %%beginpaths
 
 fill
-(58.7132,91.6601) .. tension 1 and 2.34983 ..
-(67.2682,135.257) .. tension 3.33499 and 1 ..
- {right}(79.1765,147.284) .. tension 1 and 1 ..
-(104.095,128.936) .. tension 1.48929 and 0.75 ..
- {right}(153.285,118.373) .. tension 0.75 and 3.73929 ..
+liii0 ( (58.7132,91.6601), (bodyWideX,0.40435), (bodyNarrowX,0.36044) ) .. tension 1 and 2.34983 ..
+liii0 ( (67.2682,135.257), (bodyWideX,0.37591), (bodyNarrowX,0.33509) ) .. tension 3.33499 and 1 ..
+ {right}liii0 ( (79.1765,147.284), (bodyWideX,0.33633), (bodyNarrowX,0.29981) ) .. tension 1 and 1 ..
+liii0 ( (104.095,128.936), (bodyWideX,0.2535), (bodyNarrowX,0.22597) ) .. tension 1.48929 and 0.75 ..
+ {right}liii0 ( (153.285,118.373), (-19.08141,0.08999), (19.7958,0.08022) ) .. tension 0.75 and 3.73929 ..
  {up}(369.153,212.53) .. tension 8.9381 and 2.67789 ..
  {up}(317.95,455.441) .. tension 1.81803 and 4.66623 ..
  {right}(338.077,523.129) .. tension 23.4776 and 17.0542 ..
@@ -16524,8 +17080,8 @@ fill
 brdmv ( (440.368,161.57), (20.831,32.8496), (29.8128,-120.573) ) setranchor
 (516,0) rightjoinii
 brdmv ( (380.196,168.775), (4.30098,-22.1417), (0,0) ) {dir -104.031} .. tension 0.922992 and 1.04923 ..
- {left}(134.849,32.3283) .. tension 1.09722 and 1 ..
-(72.7347,54.9295) .. tension 1 and 1 ..
+ {left}liii0 ( (134.849,32.3283), (-21.85771,0.15127), (21.63614,0.13484) ) .. tension 1.09722 and 1 ..
+liii0 ( (72.7347,54.9295), (bodyWideX,0.35774), (bodyNarrowX,0.3189) ) .. tension 1 and 1 ..
  {up} cycle
 ;
 
@@ -16538,16 +17094,17 @@ defchar(dal.fina.afterlam,-1,-1,-1,-1);
 %%backgroundimage:images/lamdal.jpg,-713.517,-1213.87,1,0,0,1
 
 %%beginverbatim
-
+% 1441 narrow, middle, wide: page133:l11-w6:c4, page023:l14-w7:c4, page028:l8-w3:c4
+bodyWidths(-17.18152,17.27647);
 %%endverbatim
 
 %%beginpaths
 
 fill
-(0.48678,55.9092) .. tension 1.59016 and 4.30613 ..
- {right}(13.2712,108.131) .. tension 2.01428 and 1 ..
-(23.445,100.726) .. tension 1.78245 and 1 ..
- {right}(85.2326,92.1459) .. tension 0.75 and 1.49802 ..
+liii0 ( (0.48678,55.9092), (bodyWideX,-0.44338), (bodyNarrowX,-0.75793) ) .. tension 1.59016 and 4.30613 ..
+ {right}liii0 ( (13.2712,108.131), (bodyWideX,-0.39197), (bodyNarrowX,-0.67005) ) .. tension 2.01428 and 1 ..
+liii0 ( (23.445,100.726), (bodyWideX,-0.35106), (bodyNarrowX,-0.60011) ) .. tension 1.78245 and 1 ..
+ {right}liii0 ( (85.2326,92.1459), (-15.36583,-0.10259), (11.49953,-0.17537) ) .. tension 0.75 and 1.49802 ..
  {dir 57.7241}(270.83,172.814) {dir 96.959} .. tension 3.1472 and 1 ..
 (238.876,279.867) .. tension 1 and 2.94006 ..
  {up}(227.037,334.293) .. tension 1 and 11.4656 ..
@@ -16558,8 +17115,8 @@ fill
 (448,-lamdaldeep) .. tension 0.928459 and 10000 ..
  {left}(284.606,136.236) {dir -115.484} .. tension 0.75 and 1 ..
 (225.219,50.2347) .. tension 1.17291 and 1 ..
- {left}(59.9113,7.95718) .. tension 0.885773 and 1.55386 ..
-(8.11789,20.4957) .. tension 1.50783 and 1.43928 ..
+ {left}liii0 ( (59.9113,7.95718), (-16.74549,-0.20442), (15.12223,-0.34943) ) .. tension 0.885773 and 1.55386 ..
+liii0 ( (8.11789,20.4957), (bodyWideX,-0.4127), (bodyNarrowX,-0.70547) ) .. tension 1.50783 and 1.43928 ..
  {up} cycle
 ;
 
@@ -16570,36 +17127,54 @@ enddefchar;
 defchar(reh.isol,1585,-1,-1,-1);
 %%backgroundimage:images/reh.isol.jpg,-1127.19,-1158.47,1,0,0,1
 %%beginparams
-z1 = (-113.897,-177.493);
-z2 = (273,215.333);
+z.mark1 = (0,150) + z2;
+
+%%beginverbatim
+% 1441 body masters (narrow, natural, wide)  page144:l8-w4:c0, page003:l15-w3:c0, page342:l9-w2:c6
+minA0 := -24.29251885 / nuqta;
+maxA0 := 123.20276334 / nuqta;
+glyphParamRange[0] := (minA0,maxA0);
+glyphParamRange[1] := (0,0);
+save params;
+params0 := max(minA0,min(maxA0,lefttatweel));
+z2 = liii0 ( (360.77278,262.59259), (114.65917,67.18605), (-24.30288,0.01688) );
+%%endverbatim
 
 %%beginpaths
 
 fill
-z2 .. tension 1 and 4.21397 ..
- {right}(277.056,304.069) .. tension 7.24631 and 0.798314 ..
- {down}(377.873,109.116) .. tension 0.856569 and 1.32031 ..
-(261.523,-142.398) .. tension 0.902932 and 1.01288 ..
- {left}(30.2039,-205.314) .. tension 2.43961 and 3.50223 ..
- {up}z1 .. tension 1 and 1 ..
- {right}(-101.474,-163.252) .. tension 12.4552 and 0.75 ..
- {right}(-0.931316,-164.078) .. tension 0.75 and 2.36581 ..
- {up}(342.819,112.324) .. tension 1.19865 and 6.26455 ..
- {up} cycle
+liii0 ( (0,-168.58098), (0,-0.06838), (0,-0.03857) ){down} .. tension itens0 ( 0.94675, 1.03604, 0.94598 ) and itens0 ( 1.2242, 1.4139, 1.22533 ) ..
+ {dir iang0 ( -11.66707, 1.52519, -0.00851 )}liii0 ( (17.95255,-183.44244), (7.2208,-2.81319), (-0.00425,0) ) .. tension itens0 ( 1.01136, 1.00172, 1.02879 ) and itens0 ( 1.00709, 1.00087, 1.0283 ) ..
+ {right}liii0 ( (192.43521,-205.31399), (22.31329,-0.00001), (-8.94463,0) ) .. tension itens0 ( 0.97898, 1.06183, 0.93357 ) and itens0 ( 0.944, 1.0279, 0.9171 ) ..
+ {dir iang0 ( 46.50069, -6.80224, 0.08244 )}liii0 ( (380.82054,-136.84644), (66.6208,-4.3312), (-24.35825,0) ) .. tension itens0 ( 1.00753, 1.23045, 1.00617 ) and itens0 ( 1.01272, 1.20823, 1.01012 ) ..
+ {up}liii0 ( (459.39379,65.54249), (maxA0 * nuqta,50.50261), (minA0 * nuqta,0) ) .. tension itens0 ( 0.9169, 0.9172, 0.91702 ) and itens0 ( 0.92984, 0.93068, 0.93025 ) ..
+ {dir iang0 ( 136.06506, -0.0202, -0.0269 )}liii0 ( (373.89055,254.99556), (115.7908,66.55281), (-24.35825,0.066) ) .. tension itens0 ( 1.19096, 1.1955, 1.18912 ) and itens0 ( 1.13635, 1.14013, 1.13415 ) ..
+ {left}z2 .. tension itens0 ( 2.69883, 2.67112, 2.70319 ) and itens0 ( 2.49931, 2.50012, 2.50282 ) ..
+ {dir iang0 ( -89.09624, 0.09645, -0.00043 )}liii0 ( (354.22255,193.21956), (114.0088,61.27281), (-24.29224,0) ) .. tension 0.75 and 0.75 ..
+ {dir iang0 ( -44.80954, 0.06433, -0.03075 )}liii0 ( (366.43255,163.38755), (115.1308,58.56681), (-24.29226,0.00001) ) .. tension itens0 ( 1.97217, 2.00711, 1.98248 ) and itens0 ( 2.27652, 2.3389, 2.2994 ) ..
+ {dir iang0 ( -93.05762, -0.82017, 0.00598 )}liii0 ( (430.00736,74.01465), (120.65949,50.74636), (-24.29672,0.04146) ) .. tension itens0 ( 1.49156, 1.59278, 1.48448 ) and itens0 ( 1.38776, 1.49653, 1.38553 ) ..
+ {dir iang0 ( -141.80721, -3.7915, 0.14268 )}liii0 ( (319.50655,-98.50045), (83.7808,14.74281), (-24.29226,0) ) .. tension itens0 ( 0.91739, 1.11491, 0.84247 ) and itens0 ( 0.9725, 1.12946, 0.88862 ) ..
+ {dir iang0 ( 175.1185, -3.66908, -0.00721 )}liii0 ( (21.91255,-156.25044), (11.3128,-0.7672), (0.06174,0) ) .. tension itens0 ( 1.37228, 1.7184, 1.36312 ) and itens0 ( 0.91561, 0.93882, 0.91927 ) ..
+ {down} cycle
 ;
 
 %%endpaths
 %%beginbody
-
 %%backgroundimage:images/waw.isol.jpg,-1809.47,-886.903,1,0,0,1
 %%backgroundimage:images/reh.isol.jpg,-1206.19,-992.468,1,0,0,1
+setMarkAnchor(dotabove,z.mark1);
 pauseLandmark((195,790));
 enddefchar;
 defchar(reh.fina,-1,-1,-1,-1);
 %%backgroundimage:images/waw.fina.jpg,-311.214,-975.07,1,0,0,1
 
+%%beginparams
+z1 = (257.475,168.275);
+z.mark1 = (-57,129) + z1;
+
 %%beginverbatim
-glyphParamRange[0] := (0,0);
+% 1441 narrow, middle, wide: page577:l13-w5:c7, page193:l8-w3:c7, page284:l3-w1:c7
+bodyWidths(-33.79438,28.84393);
 glyphParamRange[1] := (-0.5,20);
 
 
@@ -16609,13 +17184,13 @@ glyphParamRange[1] := (-0.5,20);
 %%beginpaths
 
 fill
-(-232.567,-223.416) .. tension 1 and 1 ..
- {right}(-215.128,-212.276) .. tension 2.92944 and 0.75 ..
- {right}(-74.5106,-229.309) .. tension 1.00996 and 1 ..
-(215.961,-107.024) .. tension 1 and 3.12081 ..
+liii0 ( (-232.567,-223.416), (bodyWideX,4.59581), (bodyNarrowX,-6.75888) ) .. tension 1 and 1 ..
+ {right}liii0 ( (-215.128,-212.276), (bodyWideX,4.25077), (bodyNarrowX,-6.25144) ) .. tension 2.92944 and 0.75 ..
+ {right}liii0 ( (-74.5106,-229.309), (-23.01708,1.46861), (25.24621,-2.15983) ) .. tension 1.00996 and 1 ..
+liii0 ( (215.961,-107.024), (-0.93504,0), (0.57299,0) ) .. tension 1 and 3.12081 ..
  {up}brdmv ( (298.611,22.2222), (0,0), (-7.78866,-9.96948) ) .. tension 33.6013 and 0.792016 ..
  {up}(234.722,102.778) .. tension 1 and 5.22376 ..
- {right}(257.475,168.275) .. tension 1.77596 and 1 ..
+ {right}z1 .. tension 1.77596 and 1 ..
 (269.353,150.219) .. tension 1.22707 and 1.22707 ..
 (283.041,131.019) .. tension 1.13331 and 0.869847 ..
 brdmv ( (308.619,108.579), (166.4,-68.2), (16.0096,-23.4166) ) setranchor
@@ -16623,22 +17198,25 @@ brdmv ( (308.619,108.579), (166.4,-68.2), (16.0096,-23.4166) ) setranchor
 brdmv ( (363.546,1.25381), (166,-49.2), (-65.0061,-1.88214) ) .. tension 1.3584 and 0.809842 ..
  {brdmv ( (-311.772,126.131), (0,0), (250.863,-5.4645) )}brdmv ( (325.819,10.2706), (0,0), (0.23366,-14.2532) ) {dir -93.4364} .. tension 1.72026 and 1 ..
 (276.29,-117.884) .. tension 1 and 0.778079 ..
- {left}(-8.89547,-277.664) .. tension 1.03979 and 4.98242 ..
+ {left}liii0 ( (-8.89547,-277.664), (-17.1758,0.17039), (17.30364,-0.25059) ) .. tension 1.03979 and 4.98242 ..
  {up} cycle
 ;
 
 %%endpaths
 %%beginbody
 
+setMarkAnchor(dotabove,z.mark1);
 pauseLandmark(tailPause);
 enddefchar;
 defchar(reh.fina.afterbehshape,-1,-1,-1,-1);
 %%backgroundimage:images/reh.fina.afterbehshape.jpg,-1071.93,-1017.95,1,0,0,1
 %%beginparams
 z1 = (246,126);
+z.mark1 = (-176,202) + z1;
 
 %%beginverbatim
-
+% 1441 narrow, middle, wide: page068:l12-w5:c8, page387:l8-w1:c5, page182:l10-w3:c5
+bodyWidths(-36.14672,30.31365);
 %%endverbatim
 
 %%beginpaths
@@ -16646,12 +17224,12 @@ z1 = (246,126);
 fill
 z1 .. tension 1.05194 and 4.90205 ..
  {dir -96.5917}(262,123) .. tension 1.2908 and 0.979248 ..
-(151,-141) .. tension 0.971995 and 0.971995 ..
- {left}(-69,-231) .. tension 1 and 5.76066 ..
- {up}(-339,-158) .. tension 1 and 1 ..
- {right}(-326,-149) .. tension 7.69896 and 0.75 ..
- {right}(-174,-171) .. tension 1.86672 and 0.85716 ..
-(67,-117) .. tension 0.750451 and 4.53521 ..
+liii0 ( (151,-141), (-4.61227,0), (2.43758,0) ) .. tension 0.971995 and 0.971995 ..
+ {left}liii0 ( (-69,-231), (-19.9175,-0.04506), (18.23314,-0.1614) ) .. tension 1 and 5.76066 ..
+ {up}liii0 ( (-339,-158), (bodyWideX,-1.66705), (bodyNarrowX,-5.9718) ) .. tension 1 and 1 ..
+ {right}liii0 ( (-326,-149), (bodyWideX,-1.58896), (bodyNarrowX,-5.69204) ) .. tension 7.69896 and 0.75 ..
+ {right}liii0 ( (-174,-171), (-27.05598,-0.67583), (29.87852,-2.421) ) .. tension 1.86672 and 0.85716 ..
+liii0 ( (67,-117), (-10.51176,0), (7.09385,0) ) .. tension 0.750451 and 4.53521 ..
  {dir 91.0183}(230,118) .. tension 1.89688 and 0.880897 ..
  {right} cycle
 ;
@@ -16660,15 +17238,18 @@ z1 .. tension 1.05194 and 4.90205 ..
 %%beginbody
 
 setCursiveAnchor(behshapereh,z1, EntryAnchorRTL);
+setMarkAnchor(dotabove,z.mark1);
 pauseLandmark(tailPause);
 enddefchar;
 defchar(reh.fina.afterseen,-1,-1,-1,-1);
 %%backgroundimage:images/reh.fina.afterseen.jpg,-597.212,-835.377,1,0,0,1
 %%beginparams
 z1 = (256.262,21.2006);
+z.mark1 = (-92,253) + z1;
 
 %%beginverbatim
-
+% 1441 narrow, middle, wide: page298:l13-w9:c5, page443:l2-w11:c2, page084:l5-w1:c5
+bodyWidths(-28.4749,32.11901);
 %%endverbatim
 
 %%beginpaths
@@ -16676,12 +17257,12 @@ z1 = (256.262,21.2006);
 fill
 z1 .. tension 0.75 and 1.38403 ..
  {dir -99.7185}(269.673,14.4089) .. tension 2.53485 and 0.980006 ..
-(153.156,-242.131) .. tension 1 and 1 ..
- {left}(-33.4047,-312.271) .. tension 1 and 6.17979 ..
- {up}(-276.183,-258.324) .. tension 1 and 1 ..
- {right}(-261.689,-247.477) .. tension 7.69896 and 0.75 ..
- {right}(-144.505,-260.019) .. tension 0.792798 and 1.29478 ..
-(138.589,-158.945) .. tension 1 and 0.98525 ..
+liii0 ( (153.156,-242.131), (-6.6918,0), (2.42364,0) ) .. tension 1 and 1 ..
+ {left}liii0 ( (-33.4047,-312.271), (-22.36321,0.18785), (14.41094,-0.16653) ) .. tension 1 and 6.17979 ..
+ {up}liii0 ( (-276.183,-258.324), (bodyWideX,6.4238), (bodyNarrowX,-5.69498) ) .. tension 1 and 1 ..
+ {right}liii0 ( (-261.689,-247.477), (bodyWideX,6.05151), (bodyNarrowX,-5.36493) ) .. tension 7.69896 and 0.75 ..
+ {right}liii0 ( (-144.505,-260.019), (-30.35242,3.04155), (25.40942,-2.69646) ) .. tension 0.792798 and 1.29478 ..
+liii0 ( (138.589,-158.945), (-8.01723,0), (3.06721,0) ) .. tension 1 and 0.98525 ..
  {dir 68.1389}(239.653,5.98215) .. tension 1.65586 and 0.972019 ..
  {right} cycle
 ;
@@ -16691,6 +17272,7 @@ z1 .. tension 0.75 and 1.38403 ..
 
 setCursiveAnchor(seenreh,z1, EntryAnchorRTL);
 
+setMarkAnchor(dotabove,z.mark1);
 pauseLandmark(tailPause);
 enddefchar;
 defchar(waw.fina,-1,-1,-1,-1);
@@ -16699,17 +17281,16 @@ defchar(waw.fina,-1,-1,-1,-1);
 z.mark1 = (267,-275);
 
 %%beginverbatim
-
-
-
+% 1441 narrow, middle, wide: page446:l13-w3:c2, page074:l10-w4:c2, page228:l3-w7:c2
+bodyWidths(-31.72331,35.90183);
 %%endverbatim
 
 %%beginpaths
 
 fill
-(-175.572,-204.516) .. tension 1.31625 and 1.42228 ..
- {right}(-159.807,-195.319) .. tension 6.1768 and 1 ..
- {right}(-10.7292,-211.267) .. tension 0.75 and 3.55769 ..
+liii0 ( (-175.572,-204.516), (bodyWideX,2.30921), (bodyNarrowX,-6.34466) ) .. tension 1.31625 and 1.42228 ..
+ {right}liii0 ( (-159.807,-195.319), (bodyWideX,2.10328), (bodyNarrowX,-5.77887) ) .. tension 6.1768 and 1 ..
+ {right}liii0 ( (-10.7292,-211.267), (-23.70068,0.156), (16.98528,-0.42863) ) .. tension 0.75 and 3.55769 ..
  {up}(342.575,30.8851) .. tension 1.04407 and 2.17139 ..
  {left}(265.755,157.302) .. tension 2.31073 and 1.05579 ..
  {down}(223.23,121.4) .. tension 1.29622 and 1 ..
@@ -16720,7 +17301,7 @@ fill
  {right}(265.395,250.01) .. tension 1.36756 and 1.39362 ..
  {down}(380.112,40.3164) .. tension 1.44975 and 0.993996 ..
 (219.158,-223.573) ..
- {left}(65.8757,-258.102) .. tension 0.998102 and 3.86979 ..
+ {left}liii0 ( (65.8757,-258.102), (-13.80075,0), (7.85584,0) ) .. tension 0.998102 and 3.86979 ..
  {up} cycle
 ;
 
@@ -16772,29 +17353,39 @@ defchar(heh.isol,1607,-1,-1,-1);
 %%backgroundimage:images/heh.isol.jpg,-61.442,-1072.84,1,0,0,1
 
 %%beginverbatim
-glyphParamRange[0] := (-0.5,0);
+% 1441 body masters (narrow, natural, wide)  page589:l9-w10:c6, page557:l10-w5:c5, page308:l1-w3:c9
+minA0 := -56.57466296 / nuqta;
+maxA0 := 8.08040130 / nuqta;
+glyphParamRange[0] := (minA0,maxA0);
 glyphParamRange[1] := (0,0);
-minLeft := -0.5;
+save params;
+params0 := max(minA0,min(maxA0,lefttatweel));
 %%endverbatim
 
 %%beginpaths
 
 fill
-(40.202,101.217) .. tension 1.20527 and 0.776444 ..
-bldmv ( (78.0357,233.571), (0,0), (-4,-5) ) .. tension 0.75 and 5.48944 ..
- {up}bldmv ( (92.323,263.181), (0,0), (-6,-9) ) .. tension 2.06497 and 1.00061 ..
- {up}bldmv ( (84.3669,271.038), (0,0), (-6,-9) ) .. tension 8.33879 and 6.26426 ..
- {right}bldmv ( (107.649,355.379), (0,0), (-6,-16) ) .. tension 40.1947 and 0.806054 ..
- {down}bldmv ( (303.189,187.046), (0,0), (-44,0) ) .. tension 0.75 and 1.23187 ..
- {left}bldmv ( (121.617,27.6343), (0,0), (-7,0) ) .. tension 0.993222 and 0.976878 ..
- {up} cycle
+liii0 ( (0,115.49177), (0,-6.79305), (0,-2.40014) ){down} .. tension itens0 ( 0.95929, 0.94178, 1.02255 ) and itens0 ( 0.89241, 0.9113, 0.92087 ) ..
+ {dir iang0 ( -25.28632, -6.17759, -2.37066 )}liii0 ( (43.10575,35.53745), (-8.05398,4.98962), (-6.86336,-0.96739) ) .. tension itens0 ( 0.98087, 0.99276, 0.97831 ) and itens0 ( 0.9868, 1.00349, 0.98417 ) ..
+ {right}liii0 ( (82.02386,27.63431), (6.00243,0.00001), (-15.44804,0.00001) ) .. tension itens0 ( 1.07365, 1.05831, 1.07869 ) and itens0 ( 1.08306, 1.06032, 1.09768 ) ..
+ {dir iang0 ( 34.51023, -6.23178, 4.3793 )}liii0 ( (198.46975,67.94346), (-5.47999,-12.10439), (-40.58936,-3.6074) ) .. tension itens0 ( 0.99104, 0.98366, 1.03153 ) and itens0 ( 0.98327, 0.97479, 1.03162 ) ..
+ {dir iang0 ( 58.65989, -6.18088, 4.45241 )}liii0 ( (229.22575,98.43545), (-2.31198,-15.73438), (-48.11336,-5.7194) ) .. tension itens0 ( 1.01168, 1.01471, 1.01592 ) and itens0 ( 1.0065, 1.00693, 1.01584 ) ..
+ {up}liii0 ( (255.3752,187.49523), (maxA0 * nuqta,-3.55262), (minA0 * nuqta,-21.45655) ) .. tension itens0 ( 1.04503, 1.04831, 1.03947 ) and itens0 ( 1.03792, 1.04364, 1.03229 ) ..
+ {dir iang0 ( 122.41555, -6.22634, -1.25977 )}liii0 ( (237.47575,254.52546), (14.58402,-17.51639), (-55.24136,-23.53941) ) .. tension itens0 ( 1.23663, 1.28306, 1.18611 ) and itens0 ( 1.43308, 1.76255, 1.31567 ) ..
+ {left}liii0 ( (42.55486,352.3385), (25.77687,3.23172), (-16.39949,-35.11997) ) .. tension itens0 ( 0.83793, 0.93519, 0.75111 ) and itens0 ( 1.14429, 1.2327, 1.08619 ) ..
+ {dir iang0 ( -97.31699, -6.2327, 4.14795 )}liii0 ( (36.70375,342.56946), (25.54002,3.86761), (-15.83936,-34.0334) ) .. tension itens0 ( 0.99985, 0.99985, 1.00029 ) and itens0 ( 0.99985, 0.99985, 1.0003 ) ..
+ {dir iang0 ( -97.30996, -6.35311, 3.58798 )}liii0 ( (28.38775,276.63546), (18.28002,5.25361), (-10.95536,-27.69741) ) .. tension 0.75 and 0.75 ..
+ {dir iang0 ( -14.38788, -6.01559, -0.19102 )}liii0 ( (36.10975,259.47545), (16.43202,4.46162), (-12.86936,-23.93539) ){dir iang0 ( -111.74296, -6.24938, 4.64806 )} .. tension itens0 ( 1.07678, 1.11329, 1.05644 ) and itens0 ( 1.0729, 1.1072, 1.05435 ) ..
+ {down} cycle
 ;
+
 fill
-bldmv ( (110.406,256.807), (0,0), (-6,-9) ) {dir -121.708} .. tension 4.11826 and 1.30474 ..
- {down}(83.8257,171.351) .. tension 0.818459 and 1.12065 ..
- {right}bldmv ( (141.514,118.77), (0,0), (-9,0) ) .. tension 1.06546 and 6.25177 ..
- {up}bldmv ( (257.72,151.244), (0,0), (-42,0) ) .. tension 2.84335 and 0.75 ..
- {dir 161.428} cycle
+liii0 ( (38.21735,176.99791), (6.80142,-5.73758), (-10.93659,-10.43171) ){up} .. tension itens0 ( 1.05389, 1.0813, 1.02454 ) and itens0 ( 1.05648, 1.09137, 1.02748 ) ..
+ {dir iang0 ( 70.15236, -6.2679, 3.52678 )}liii0 ( (55.18375,254.39345), (15.70602,2.34962), (-16.96136,-24.26539) ){dir iang0 ( -14.69333, -6.20594, -0.30585 )} .. tension itens0 ( 2.18881, 1.98172, 2.00462 ) and itens0 ( 1.87304, 1.73682, 1.76156 ) ..
+ {down}liii0 ( (213.58375,166.54745), (5.20645,-14.1375), (-46.81737,-13.44914) ) .. tension itens0 ( 3.02308, 3.06888, 2.757 ) and itens0 ( 1.98576, 2.41332, 1.74805 ) ..
+ {left}liii0 ( (93.55779,120.80071), (14.20619,-1.69142), (-20.52799,-9.56257) ) .. tension itens0 ( 1.02863, 1.04596, 1.03536 ) and itens0 ( 1.01525, 1.02047, 1.02071 ) ..
+ {dir iang0 ( 148.78344, -5.97835, -2.30993 )}liii0 ( (60.19975,128.59745), (2.04402,2.54762), (-13.66136,-10.5374) ) .. tension itens0 ( 0.93449, 0.94994, 0.98153 ) and itens0 ( 1.00763, 0.99034, 1.07297 ) ..
+ {up} cycle
 ;
 
 %%endpaths
@@ -17054,7 +17645,8 @@ defchar(heh.fina,-1,-1,-1,-1);
 rightVerticalRatio := 5;
 
 %%beginverbatim
-glyphParamRange[0] := (0,0);
+% 1441 narrow, middle, wide: page266:l13-w10:c2, page523:l2-w5:c2, page473:l11-w6:c5
+bodyWidths(-19.91794,17.98642);
 glyphParamRange[1] := (-0.5,20);
 
 
@@ -17063,8 +17655,8 @@ glyphParamRange[1] := (-0.5,20);
 %%beginpaths
 
 fill
-(101.315,56.6198) .. tension 1.4232 and 1 ..
-(175.89,234.1) .. tension 1 and 11.9796 ..
+liii0 ( (101.315,56.6198), (bodyWideX,3.59728), (bodyNarrowX,1.47099) ) .. tension 1.4232 and 1 ..
+liii0 ( (175.89,234.1), (-14.86082,0.31943), (12.57214,0.13062) ) .. tension 1 and 11.9796 ..
  {up}(288.712,304.794) .. tension 0.910087 and 1 ..
 (284.658,367.718) .. tension 1 and 2.66582 ..
  {right}(304.301,429.866) .. tension 2.4052 and 2.20226 ..
@@ -17079,14 +17671,14 @@ brdmv ( (344.924,75.4726), (33.6,-37.2), (0,0) ) .. tension 1 and 1 ..
 (331.784,114.392) .. tension 4.23371 and 1.11424 ..
  {curl1}(328.662,130.013) .. tension 6.79971 and 1 ..
 (311.664,103.088) .. tension 1.13506 and 0.868616 ..
- {left}(164.257,44.3891) .. tension 1 and 3.17169 ..
+ {left}liii0 ( (164.257,44.3891), (-15.99406,0.83075), (14.59077,0.33971) ) .. tension 1 and 3.17169 ..
  {up} cycle
 ;
 fill
-(180.649,133.806) .. tension 1 and 0.952862 ..
+liii0 ( (180.649,133.806), (-14.34351,0.11026), (11.77144,0.04509) ) .. tension 1 and 0.952862 ..
  {dir 19.7549}(320.618,160.024) {dir 113.631} .. tension 4.90576 and 2.94277 ..
  {dir 118.873}(303.292,248.726) {dir -151.301} .. tension 4.09967 and 1.55764 ..
- {dir -112.903}(148.855,140.713) {dir -26.8813} .. tension 1.03489 and 1.28882 ..
+ {dir -112.903}liii0 ( (148.855,140.713), (-17.2078,1.50772), (17.39752,0.61653) ) {dir -26.8813} .. tension 1.03489 and 1.28882 ..
  {right} cycle
 ;
 
@@ -17098,14 +17690,15 @@ defchar(heh.fina.afterlam,-1,-1,-1,-1);
 %%backgroundimage:images/lam.medi.hah.fina.jpg,-130.217,-1178.26,1,0,0,1
 
 %%beginverbatim
-
+% 1441 narrow, middle, wide: page191:l4-w8:c6, page508:l5-w6:c6, page143:l9-w4:c7
+bodyWidths(-13.78585,17.70716);
 %%endverbatim
 
 %%beginpaths
 
 fill
-(4,99) .. tension 1 and 1 ..
-(149.578,298.469) .. tension 1 and 10000 ..
+liii0 ( (4,99), (bodyWideX,1.38121), (bodyNarrowX,-2.75717) ) .. tension 1 and 1 ..
+liii0 ( (149.578,298.469), (-7.71482,0), (5.8429,0) ) .. tension 1 and 10000 ..
  {up}(219.319,327.529) .. tension 1.36767 and 1 ..
 (215.182,400.511) .. tension 1 and 3.43775 ..
  {right}(237.721,466.666) .. tension 1.89557 and 1.09646 ..
@@ -17116,14 +17709,14 @@ fill
 (269.654,33.7009) .. tension 1 and 39.0016 ..
  {left}(241.828,145.755) .. tension 6.79971 and 1 ..
 (202.646,111.435) .. tension 1.13506 and 0.75 ..
- {left}(95.5876,79.6626) .. tension 1 and 2.69002 ..
+ {left}liii0 ( (95.5876,79.6626), (-14.21341,0.05658), (10.89119,-0.11295) ) .. tension 1 and 2.69002 ..
  {up} cycle
 ;
 fill
-(119.615,163.856) .. tension 0.75 and 5.67662 ..
+liii0 ( (119.615,163.856), (-11.67968,0), (8.89897,0) ) .. tension 0.75 and 5.67662 ..
  {up}(236.597,187.581) .. tension 3.47055 and 5.45648 ..
  {left}(225.3,271.22) .. tension 3.51773 and 3.48283 ..
- {down}(56.6358,175.505) .. tension 4.72453 and 1 ..
+ {down}liii0 ( (56.6358,175.505), (-17.09989,0.61994), (13.25393,-1.23753) ) .. tension 4.72453 and 1 ..
  {right} cycle
 ;
 
@@ -17137,11 +17730,11 @@ defchar(sad.isol,1589,-1,-1,-1);
 %%backgroundimage:images/dad.isol.jpg,10,-1139.96,1,0,0,1
 %%beginparams
 z.mark1 = (782,7);
-z1 = (670.903,74.5169);
+z1 = (671,74.5169);
 
 %%beginverbatim
-
-
+% 1441 narrow, middle, wide: page163:l7-w3:c7, page518:l5-w8:c7, page292:l12-w5:c9
+bodyWidths(-54.66268,51.91091);
 z2 = z1 + joinvector;
 
 %%endverbatim
@@ -17149,14 +17742,14 @@ z2 = z1 + joinvector;
 %%beginpaths
 
 fill
-(59.6049,-34.9105) .. tension 1.00649 and 4.64871 ..
- {right}(124.042,154.548) .. tension 1 and 1 ..
- {down}(128.046,144.403) .. tension 2.57705 and 1 ..
- {down}(97.9768,26.0278) .. tension 0.909424 and 0.881354 ..
- {right}(262.072,-124.028) .. tension 1 and 1.59418 ..
+liii0 ( (59.6049,-34.9105), (bodyWideX,3.26566), (bodyNarrowX,-1.36269) ) .. tension 1.00649 and 4.64871 ..
+ {right}liii0 ( (124.042,154.548), (bodyWideX,2.27632), (bodyNarrowX,-0.94986) ) .. tension 1 and 1 ..
+ {down}liii0 ( (128.046,144.403), (bodyWideX,2.21485), (bodyNarrowX,-0.92421) ) .. tension 2.57705 and 1 ..
+ {down}liii0 ( (97.9768,26.0278), (bodyWideX,2.67651), (bodyNarrowX,-1.11685) ) .. tension 0.909424 and 0.881354 ..
+ {right}liii0 ( (262.072,-124.028), (-35.02662,0.15707), (37.79447,-0.06554) ) .. tension 1 and 1.59418 ..
  {up}(515.36,4.23723) .. tension 0.8134 and 15.5999 ..
- {up}(458.697,200.777) .. tension 17.5816 and 4.07423 ..
- {right}(478.801,287.417) .. tension 4.81093 and 1.23292 ..
+ {up}liii0 ( (458.697,200.777), (-4.25401,0), (4.77385,0) ) .. tension 17.5816 and 4.07423 ..
+ {right}liii0 ( (478.801,287.417), (-1.00549,0), (1.13266,0) ) .. tension 4.81093 and 1.23292 ..
 (518.702,210.563) .. tension 1.44944 and 0.823213 ..
  {right}(569.096,176.931) .. tension 4.92822 and 1.76572 ..
  {right}(890.245,385.72) .. tension 0.775461 and 2.78573 ..
@@ -17165,7 +17758,7 @@ fill
  {left}z1 .. tension 1.22582 and 1.43762 ..
  {dir 160.097}(543.218,99.0002) {dir -88.6955} .. tension 1.38599 and 1 ..
 (495.045,-113.838) .. tension 1.24446 and 0.971657 ..
- {left}(251.633,-208.745) .. tension 0.868687 and 1 ..
+ {left}liii0 ( (251.633,-208.745), (-36.60968,0.31735), (39.41612,-0.13242) ) .. tension 0.868687 and 1 ..
  {up} cycle
 ;
 fill
@@ -17334,7 +17927,7 @@ pic_ :=  currentpicture;
 
 currentpicture:=nullpicture;
 
-behmediyehfina_(charlt,charrt);
+behmediyehfina_(0,charrt);
 
 
 
@@ -17412,8 +18005,8 @@ enddefchar;
 defchar(sad.fina,-1,-1,-1,-1);
 
 %%beginverbatim
-
-
+% 1441 narrow, middle, wide: page163:l7-w3:c7, page518:l5-w8:c7, page292:l12-w5:c9
+bodyWidths(-54.66268,51.91091);
 %%endverbatim
 %%beginbody
 
@@ -17432,23 +18025,28 @@ defchar(ain.isol,1593,-1,-1,-1);
 z1 = (454.665,396.33);
 z2 = (811.261,-422.171);
 
+%%beginverbatim
+% 1441 narrow, middle, wide: page024:l2-w8:c8, page057:l14-w1:c4, page306:l15-w3:c6
+bodyWidths(-34.89298,38.18399);
+%%endverbatim
+
 %%beginpaths
 
 fill
-(57.0556,-206.556) .. tension 0.75 and 1.77668 ..
- {dir 45.5958}(195.084,195.411) {dir 179.402} .. tension 1.06188 and 1 ..
- {up}(51.3704,333.829) .. tension 1.22521 and 1 ..
- {right}(211.218,543.681) .. tension 1 and 3.62175 ..
+liii0 ( (57.0556,-206.556), (bodyWideX,2.69366), (bodyNarrowX,-4.72714) ) .. tension 0.75 and 1.77668 ..
+ {dir 45.5958}liii0 ( (195.084,195.411), (-28.52049,0.07773), (17.61965,-0.1364) ) {dir 179.402} .. tension 1.06188 and 1 ..
+ {up}liii0 ( (51.3704,333.829), (bodyWideX,2.80141), (bodyNarrowX,-4.91623) ) .. tension 1.22521 and 1 ..
+ {right}liii0 ( (211.218,543.681), (-26.14212,0), (14.85147,0) ) .. tension 1 and 3.62175 ..
  {down}(353.736,483.421) .. tension 1 and 1 ..
  {left}(348,475) .. tension 2.71859 and 1 ..
- {left}(274.588,494.106) .. tension 1.01439 and 4.78679 ..
- {down}(84.7963,389.63) .. tension 2.009 and 0.75 ..
- {dir 8.00019}(277.097,274.153) {dir 33.4352} .. tension 1.2724 and 31.075 ..
+ {left}liii0 ( (274.588,494.106), (-15.30425,0), (6.04151,0) ) .. tension 1.01439 and 4.78679 ..
+ {down}liii0 ( (84.7963,389.63), (bodyWideX,2.16791), (bodyNarrowX,-3.8045) ) .. tension 2.009 and 0.75 ..
+ {dir 8.00019}liii0 ( (277.097,274.153), (-14.82606,0), (5.76037,0) ) {dir 33.4352} .. tension 1.2724 and 31.075 ..
  {right}(452.009,403.642) .. tension 1 and 1 ..
  {down}z1 .. tension 3.63722 and 1.58977 ..
 (436.679,332.34) .. tension 3.43858 and 1 ..
-(224.628,164.879) .. tension 0.93385 and 1.04253 ..
- {down}(94.9722,-168.639) .. tension 0.895552 and 0.949173 ..
+liii0 ( (224.628,164.879), (-24.04764,0), (12.71286,0) ) .. tension 0.93385 and 1.04253 ..
+ {down}liii0 ( (94.9722,-168.639), (bodyWideX,1.97506), (bodyNarrowX,-3.46606) ) .. tension 0.895552 and 0.949173 ..
  {right}(436.73,-443.534) .. tension 0.75 and 5.65965 ..
  {right}(803.686,-416.215) .. tension 1 and 1 ..
  {down}z2 .. tension 6.23405 and 1 ..
@@ -17668,7 +18266,8 @@ defchar(ain.fina,-1,-1,-1,-1);
 %%backgroundimage:images/ain.fina.jpg,-45.8043,-834.386,1,0,0,1
 
 %%beginverbatim
-glyphParamRange[0] := (0,0);
+% 1441 narrow, middle, wide: page264:l1-w7:c2, page101:l13-w4:c2, page362:l9-w3:c2
+bodyWidths(-37.18385,28.79378);
 glyphParamRange[1] := (-0.5,20);
 
 %%endverbatim
@@ -17677,8 +18276,8 @@ glyphParamRange[1] := (-0.5,20);
 
 fill
 (440.706,-573.206) .. tension 1.14225 and 1 ..
-(163.694,-501.543) .. tension 1 and 0.794672 ..
- {up}(58.3758,-248.459) .. tension 0.75 and 4.54086 ..
+liii0 ( (163.694,-501.543), (-13.76672,0), (27.27354,0) ) .. tension 1 and 0.794672 ..
+ {up}liii0 ( (58.3758,-248.459), (bodyWideX,1.44083), (bodyNarrowX,-7.43677) ) .. tension 0.75 and 4.54086 ..
  {dir 26.0107}(217.975,132.924) {dir 117.121} .. tension 16.1876 and 1.24924 ..
  {left}(140.178,164.931) .. tension 0.75 and 1.75608 ..
  {left}(109.306,145.15) .. tension 1.4239 and 1 ..
@@ -17693,8 +18292,8 @@ brdmv ( (375.038,4.68867), (58,-16), (-73.5432,0.00679025) ) .. tension 1 and 1 
 brdmv ( (304.429,37.676), (31,-16), (-28.425,1.93807) ) .. tension 1 and 1 ..
 brdmv ( (259.909,77.6577), (0,0), (-4.52216,-0.323011) ) .. tension 1 and 10000 ..
 (252.702,85.7448) {left} .. tension 3.42166 and 1 ..
-(173.339,12.4582) .. tension 1.25356 and 0.984331 ..
- {down}(96.7814,-218.426) .. tension 0.914717 and 0.75 ..
+liii0 ( (173.339,12.4582), (-11.88358,0), (25.06631,0) ) .. tension 1.25356 and 0.984331 ..
+ {down}liii0 ( (96.7814,-218.426), (bodyWideX,0.86925), (bodyNarrowX,-4.48658) ) .. tension 0.914717 and 0.75 ..
  {right}(499.566,-484.667) .. tension 1 and 4.60106 ..
  {right}(792.574,-461.657) .. tension 1 and 1 ..
  {down}(804.752,-471.799) .. tension 1.75313 and 1 ..
@@ -17714,8 +18313,8 @@ z.mark1 = (702,539);
 z1 = (449,0);
 
 %%beginverbatim
-
-
+% 1441 narrow, middle, wide: page288:l3-w9:c5, page559:l15-w7:c5, page314:l9-w12:c6
+bodyWidths(-35.40952,55.27729);
 z2 = z1 + joinvector;
 
 %%endverbatim
@@ -17723,16 +18322,16 @@ z2 = z1 + joinvector;
 %%beginpaths
 
 fill
-(73.2214,123.036) .. tension 1 and 1 ..
- {right}(85.4064,134.771) .. tension 9.94627 and 0.75 ..
-(223.668,101.078) .. tension 1 and 1.21526 ..
- {right}(374.63,84.4722) .. tension 17.5873 and 1 ..
+liii0 ( (73.2214,123.036), (bodyWideX,9), (bodyNarrowX,-7.0819) ) .. tension 1 and 1 ..
+ {right}liii0 ( (85.4064,134.771), (bodyWideX,8.29652), (bodyNarrowX,-6.52835) ) .. tension 9.94627 and 0.75 ..
+liii0 ( (223.668,101.078), (-38.81707,0.31422), (18.87783,-0.24726) ) .. tension 1 and 1.21526 ..
+ {right}liii0 ( (374.63,84.4722), (-2.7931,0), (0.72059,0) ) .. tension 17.5873 and 1 ..
 (585.374,243.056) .. tension 1 and 0.867701 ..
  {right}(741.03,313.623) .. tension 0.761717 and 2.54062 ..
  {down}(859.366,240.02) .. tension 1.13337 and 1 ..
 (823.92,144.564) .. tension 1.14336 and 1 ..
  {left}z1 .. tension 1.71163 and 1.18074 ..
-(281.555,13.9853) .. tension 1.1785 and 5.69987 ..
+liii0 ( (281.555,13.9853), (-26.0293,0), (10.21921,0) ) .. tension 1.1785 and 5.69987 ..
  {up} cycle
 ;
 fill
@@ -17915,8 +18514,8 @@ enddefchar;
 defchar(tah.fina,-1,-1,-1,-1);
 
 %%beginverbatim
-
-
+% 1441 narrow, middle, wide: page288:l3-w9:c5, page559:l15-w7:c5, page314:l9-w12:c6
+bodyWidths(-35.40952,55.27729);
 %%endverbatim
 %%beginbody
 
@@ -17989,13 +18588,29 @@ savepicture:=1;
 endchar;
 defchar(alefmaksura.isol,1609,-1,-1,-1);
 %%beginverbatim
-glyphParamRange[0] := (-2,2);
+% 1441 narrow, middle, wide: page596:l2-w1:c8, page459:l6-w6:c6, page436:l3-w3:c6
+bodyWidths(-55.82891,31.10105);
 glyphParamRange[1] := (0,0);
 %%endverbatim
 %%beginbody
 
-lefttatweel := lefttatweel + 1;
-draw interpolatepic(alefmaksura.isol.min.pic,alefmaksura.isol.max.pic,lefttatweel);
+draw interpolatepic(alefmaksura.isol.min.pic,alefmaksura.isol.max.pic,1);
+if params0 <> 0:
+  save bowl,delta;
+  path bowl; pair delta[];
+  bowl := pathpart currentpicture;
+  % Keep the head (points 6 to 15) fixed. Move each handle with its knot.
+  for i = 0 upto length bowl: delta[i] := origin; endfor
+  delta0 := delta1 := delta2 := delta3 := delta17 := liii0(origin,(bodyWideX,0.01115),(bodyNarrowX,-7.48137));
+  delta4 := liii0(origin,(-28.56117,0.00825),(48.41721,-5.53622));
+  delta5 := delta16 := liii0(origin,(-18.24604,-0.00045),(26.45814,0.29925));
+  currentpicture := nullpicture;
+  fill (point 0 of bowl + delta0)
+    for i = 1 upto length bowl:
+      .. controls (postcontrol (i-1) of bowl + delta[i-1])
+        and (precontrol i of bowl + delta[i]) .. (point i of bowl + delta[i])
+    endfor & cycle;
+fi
 
 savepicture:=1;
 pauseLandmark((110,805));
@@ -18007,6 +18622,8 @@ z1 = (448,-92);
 z2 = (729,81);
 
 %%beginverbatim
+% 1441 narrow, middle, wide: page007:l5-w3:c8, page272:l12-w6:c8, page403:l5-w7:c8
+bodyWidths(-50.91019,29.68956);
 y2 := lineheight;
 z3 = z2 - (0,lineheight);
 
@@ -18015,11 +18632,11 @@ z3 = z2 - (0,lineheight);
 %%beginpaths
 
 fill
-(102.681,-163.432) .. tension 0.850085 and 11.919 ..
- {right}(192.048,77.0969) .. tension 0.799227 and 1 ..
- {down}(199.123,67.5167) .. tension 10.4449 and 0.75 ..
- {down}(143.517,-100.079) .. tension 1.27532 and 0.756543 ..
- {right}(355.934,-277.89) .. tension 0.779361 and 13.5894 ..
+liii0 ( (102.681,-163.432), (bodyWideX,-0.5288), (bodyNarrowX,-1.95656) ) .. tension 0.850085 and 11.919 ..
+ {right}liii0 ( (192.048,77.0969), (-27.89734,-0.2527), (46.88737,-0.93499) ) .. tension 0.799227 and 1 ..
+ {down}liii0 ( (199.123,67.5167), (-27.16696,-0.23084), (45.28791,-0.85411) ) .. tension 10.4449 and 0.75 ..
+ {down}liii0 ( (143.517,-100.079), (bodyWideX,-0.40264), (bodyNarrowX,-1.48975) ) .. tension 1.27532 and 0.756543 ..
+ {right}liii0 ( (355.934,-277.89), (-10.24155,0), (14.09247,0) ) .. tension 0.779361 and 13.5894 ..
  {up}(673.532,-143.362) .. tension 11.2408 and 1 ..
 (569.855,-111.567) .. tension 0.891928 and 19.1037 ..
  {up}z1 .. tension 1.55431 and 1.21516 ..
@@ -18029,7 +18646,7 @@ z3 .. tension 1 and 30.6386 ..
  {down}(546.785,-39.6743) .. tension 63.8258 and 0.75 ..
 (651.65,-55.3715) .. tension 0.761224 and 0.75 ..
  {down}(717.931,-130.329) .. tension 2.5037 and 0.75 ..
- {left}(318.851,-362.018) .. tension 0.884863 and 1.08388 ..
+ {left}liii0 ( (318.851,-362.018), (-14.37146,0), (20.73449,0) ) .. tension 0.884863 and 1.08388 ..
  {up} cycle
 ;
 
@@ -18041,11 +18658,12 @@ pauseLandmark(yehPause);
 enddefchar;
 defchar(yehshape.isol,1610,-1,-1,-1);
 %%beginverbatim
-glyphParamRange[0] := (-2,2);
+% 1441 narrow, middle, wide: page596:l2-w1:c8, page459:l6-w6:c6, page436:l3-w3:c6
+bodyWidths(-55.82891,31.10105);
 glyphParamRange[1] := (0,0);
 %%endverbatim
 %%beginbody
-draw alefmaksura.isol.pic;
+alefmaksura.isol_(lefttatweel,0);
 
 pauseLandmark(yehPause);
 enddefchar;
@@ -18055,21 +18673,26 @@ defchar(yehshape.fina.ii,-1,-1,-1,-1);
 z1 = (400,64);
 z2 = (664,9);
 
+%%beginverbatim
+% 1441 narrow, middle, wide: page584:l4-w10:c10, page553:l15-w1:c4, page512:l13-w2:c4
+bodyWidths(-33.42355,35.67607);
+%%endverbatim
+
 %%beginpaths
 
 fill
-(-3,-1) .. tension 1.15253 and 6.54169 ..
- {right}(88.6574,250.463) .. tension 1 and 1 ..
- {down}(95.8334,241.551) .. tension 278.696 and 0.905146 ..
- {down}(46.5278,57.7547) .. tension 0.914391 and 0.915494 ..
- {right}(260.78,-143.702) .. tension 0.927295 and 8.51532 ..
+liii0 ( (-3,-1), (bodyWideX,-2.42309), (bodyNarrowX,-1.77197) ) .. tension 1.15253 and 6.54169 ..
+ {right}liii0 ( (88.6574,250.463), (-34.67545,-1.29856), (32.3383,-0.94962) ) .. tension 1 and 1 ..
+ {down}liii0 ( (95.8334,241.551), (-33.85103,-1.21052), (31.4505,-0.88523) ) .. tension 278.696 and 0.905146 ..
+ {down}liii0 ( (46.5278,57.7547), (bodyWideX,-1.81544), (bodyNarrowX,-1.3276) ) .. tension 0.914391 and 0.915494 ..
+ {right}liii0 ( (260.78,-143.702), (-14.95609,0), (12.68401,0) ) .. tension 0.927295 and 8.51532 ..
  {up}(614.727,-2.25926) .. tension 4.44227 and 1 ..
 (502.749,36.1046) .. tension 0.891928 and 2.76592 ..
  {up}z1 .. tension 10000 and 2.9362 ..
  {dir 45}(432.948,120.009) {dir -1.61579} .. tension 2.07363 and 1 ..
 (608.877,84.8765) .. tension 0.951882 and 0.75 ..
  {down}z2 .. tension 2.33417 and 0.844704 ..
- {left}(239.921,-225.785) .. tension 0.862421 and 1 ..
+ {left}liii0 ( (239.921,-225.785), (-17.3397,0), (14.88356,0) ) .. tension 0.862421 and 1 ..
  {up} cycle
 ;
 
@@ -18081,9 +18704,14 @@ setCursiveAnchor(yehcursive1,z1,EntryAnchorRTL);
 pauseLandmark(shortYehPause);
 enddefchar;
 defchar(yehshape.fina.afterbeh,-1,-1,-1,-1);
+%%beginverbatim
+% 1441 narrow, middle, wide: page432:l10-w9:c8, page056:l2-w8:c10, page196:l13-w1:c7
+bodyWidths(-31.02143,32.75872);
+%%endverbatim
+
 %%beginbody
 
-behmediyehfina_(charlt,charrt);
+behmediyehfina_(lefttatweel,charrt);
 
 cutGlyph(z2,z3,false);
 
@@ -18233,22 +18861,28 @@ defchar(kaf.init.ii,-1,-1,-1,-1);
 %%backgroundimage:images/kaf.init.ii.jpg,-1454,-903,1,0,0,1
 
 %%beginverbatim
+% Body width references (1441, short / neutral / long):
+% page387:l4-w9:c4, page056:l7-w7:c5, page440:l1-w6:c0.
 glyphParamRange[0] := (-2.5,20);
 glyphParamRange[1] := (0,0);
+glyphParamRange[2] := (-2,2);
+minA2 := -2; maxA2 := 2;
+pair kafBodyOffset;
+kafBodyOffset := axisdelta2((2nuqta,0),(-2nuqta,0));
 
 %%endverbatim
 
 %%beginpaths
 
 fill
-(1322,144) .. tension 5.21499 and 2.20804 ..
-bldmv ( (1015.12,99.76), (0,0), (0,0) ) .. tension 4.79831 and 1 ..
-bldmv ( (617.76,46.08), (0,0), (-4.32,-5.76) ) .. tension 1 and 4.79831 ..
+((1322,144) + kafBodyOffset) .. tension 5.21499 and 2.20804 ..
+(bldmv ( (1015.12,99.76), (0,0), (0,0) ) + 0.75 * kafBodyOffset) .. tension 4.79831 and 1 ..
+(bldmv ( (617.76,46.08), (0,0), (-4.32,-5.76) ) + 0.4 * kafBodyOffset) .. tension 1 and 4.79831 ..
 bldmv ( (117.28,2.68), (-1541.36,-206.594), (143.96,2.8) ) leftjoin
 bldmv ( (140.24,90.68), (-1597.36,-206.594), (142.56,2.36) ) .. tension 1 and 1 ..
-bldmv ( (640.28,130.248), (0,0), (-2.88,-4.32) ) .. tension 1 and 4.2278 ..
- {dir 13.5197}(1327.16,219.315) {dir 70.9668} .. tension 2.52555 and 1.32758 ..
- {left}(1228,283) .. tension 1.98777 and 0.821864 ..
+(bldmv ( (640.28,130.248), (0,0), (-2.88,-4.32) ) + 0.4 * kafBodyOffset) .. tension 1 and 4.2278 ..
+ {dir 13.5197}((1327.16,219.315) + kafBodyOffset) {dir 70.9668} .. tension 2.52555 and 1.32758 ..
+ {left}((1228,283) + kafBodyOffset) .. tension 1.98777 and 0.821864 ..
  {left}(208,195) .. tension 1.31763 and 1.87975 ..
  {up}(31,252) .. tension 1.47306 and 1.21903 ..
 (175,448) .. tension 1.59171 and 1.88264 ..
@@ -18257,8 +18891,8 @@ bldmv ( (640.28,130.248), (0,0), (-2.88,-4.32) ) .. tension 1 and 4.2278 ..
 (244,426) .. tension 1 and 2.98033 ..
  {down}(90,314) .. tension 4.01491 and 0.75 ..
  {right}(304,274) .. tension 0.934991 and 1.92006 ..
- {right}(1263,361) .. tension 1.08493 and 1.28104 ..
- {down}(1375,290) .. tension 0.75 and 4.28624 ..
+ {right}((1263,361) + kafBodyOffset) .. tension 1.08493 and 1.28104 ..
+ {down}((1375,290) + kafBodyOffset) .. tension 0.75 and 4.28624 ..
  cycle
 ;
 
@@ -18624,24 +19258,28 @@ defchar(kaf.medi.ii,-1,-1,-1,-1);
 %%beginverbatim
 glyphParamRange[0] := (-2,20);
 glyphParamRange[1] := (-0.5,20);
+glyphParamRange[2] := (-2,2);
+minA2 := -2; maxA2 := 2;
+pair kafBodyOffset;
+kafBodyOffset := axisdelta2((2nuqta,0),(-2nuqta,0));
 
 %%endverbatim
 
 %%beginpaths
 
 fill
-(1242,157) {dir -71.3871} ..
-brdmv ( (1335.77,96.624), (0,0), (-19,-11) ) setranchor
-(1406,0) rightjoinii
-brdmv ( (1311.31,15.168), (0,0), (-22,-16) ) ..
- {dir 88.8918}(1187,150) --
+((1242,157) + kafBodyOffset) {dir -71.3871} ..
+(brdmv ( (1335.77,96.624), (0,0), (-19,-11) ) + kafBodyOffset) setranchor
+((1406,0) + kafBodyOffset) rightjoinii
+(brdmv ( (1311.31,15.168), (0,0), (-22,-16) ) + kafBodyOffset) ..
+ {dir 88.8918}((1187,150) + kafBodyOffset) --
  cycle
 ;
 
 %%endpaths
 %%beginbody
 
-kaf.init.ii_(lefttatweel,righttatweel);
+kaf.init.ii$(params);
 smallLetterAnchor(0);
 enddefchar;
 defchar(kaf.fina,-1,-1,-1,-1);
@@ -18651,7 +19289,8 @@ rightVerticalRatio := 5;
 z1 = (152,271);
 
 %%beginverbatim
-glyphParamRange[0] := (0,0);
+% 1441 narrow, middle, wide: page212:l5-w2:c10, page298:l6-w14:c3, page314:l5-w5:c12
+bodyWidths(-47.77608,52.90053);
 glyphParamRange[1] := (-0.5,20);
 
 
@@ -18661,11 +19300,11 @@ glyphParamRange[1] := (-0.5,20);
 %%beginpaths
 
 fill
-(27.6111,125.635) .. tension 0.818862 and 3.7157 ..
- {right}(88.6044,295.698) .. tension 1 and 1 ..
- {down}(92.2303,286.925) .. tension 4.23352 and 1.04539 ..
- {down}(63.9757,204.264) .. tension 0.891707 and 0.914803 ..
- {right}(260.19,66.8611) .. tension 0.75 and 5.93175 ..
+liii0 ( (27.6111,125.635), (bodyWideX,9), (bodyNarrowX,9) ) .. tension 0.818862 and 3.7157 ..
+ {right}liii0 ( (88.6044,295.698), (bodyWideX,6.82335), (bodyNarrowX,6.82335) ) .. tension 1 and 1 ..
+ {down}liii0 ( (92.2303,286.925), (bodyWideX,6.69395), (bodyNarrowX,6.69395) ) .. tension 4.23352 and 1.04539 ..
+ {down}liii0 ( (63.9757,204.264), (bodyWideX,7.70227), (bodyNarrowX,7.70227) ) .. tension 0.891707 and 0.914803 ..
+ {right}liii0 ( (260.19,66.8611), (-30.47805,0.70002), (38.96836,0.70002) ) .. tension 0.75 and 5.93175 ..
  {up}(613.389,229.067) .. tension 10.9683 and 3.86612 ..
  {up}(541.824,683.588) .. tension 2.30568 and 4.5919 ..
  {right}(568.18,763.87) .. tension 21.8622 and 1.87371 ..
@@ -18679,14 +19318,14 @@ brdmv ( (652.911,75.6614), (24.3056,-25.6944), (0,0) ) ..
 (628.843,135.719) .. tension 1 and 28.3572 ..
  {curl1}(619.816,171.211) .. tension 1.6623 and 1 ..
 (586.805,114.181) .. tension 1.37009 and 0.877336 ..
- {left}(223.913,-20.5402) .. tension 0.86637 and 1.04206 ..
+ {left}liii0 ( (223.913,-20.5402), (-36.36622,1.99462), (42.09852,1.99462) ) .. tension 0.86637 and 1.04206 ..
  {up} cycle
 ;
 
 %%endpaths
 %%beginbody
 
-draw minikaf.pic shifted z1;
+draw minikaf.pic shifted (z1 - (0.5params0*nuqta,0));
 pauseLandmark((110,835));
 enddefchar;
 defchar(kaf.fina.afterlam,-1,-1,-1,-1);
@@ -18695,17 +19334,18 @@ defchar(kaf.fina.afterlam,-1,-1,-1,-1);
 z1 = (213,232);
 
 %%beginverbatim
-
+% 1441 narrow, middle, wide: page397:l3-w9:c2, page457:l2-w8:c5, page399:l2-w7:c5
+bodyWidths(-57.39111,56.8911);
 %%endverbatim
 
 %%beginpaths
 
 fill
-(54.122,160.928) .. tension 0.75 and 8.89073 ..
- {right}(112.957,329.172) .. tension 1 and 1 ..
- {down}(115.811,321.979) .. tension 3.52885 and 0.795267 ..
- {down}(91.4476,229.509) .. tension 0.948597 and 0.914803 ..
- {right}(285,95.0833) .. tension 0.762606 and 5.63815 ..
+liii0 ( (54.122,160.928), (bodyWideX,9), (bodyNarrowX,0.6844) ) .. tension 0.75 and 8.89073 ..
+ {right}liii0 ( (112.957,329.172), (bodyWideX,6.72681), (bodyNarrowX,0.51154) ) .. tension 1 and 1 ..
+ {down}liii0 ( (115.811,321.979), (bodyWideX,6.61654), (bodyNarrowX,0.50315) ) .. tension 3.52885 and 0.795267 ..
+ {down}liii0 ( (91.4476,229.509), (bodyWideX,7.55786), (bodyNarrowX,0.57473) ) .. tension 0.948597 and 0.914803 ..
+ {right}liii0 ( (285,95.0833), (-28.87854,0.07963), (42.79859,0.00606) ) .. tension 0.762606 and 5.63815 ..
  {up}(602.435,216.549) .. tension 5.82038 and 2.64594 ..
  {up}(525.777,668.639) .. tension 2.30568 and 4.5919 ..
  {right}(550.861,750.657) .. tension 21.8622 and 1.87371 ..
@@ -18714,14 +19354,14 @@ fill
 (769.451,37.8792) link
 (785,-lamdaldeep) .. tension 0.973374 and 0.75 ..
  {dir 102.706}(616.648,161.836) {dir -118.787} .. tension 1.08853 and 1.34385 ..
- {left}(272.538,8.62029) .. tension 0.75 and 1.3783 ..
+ {left}liii0 ( (272.538,8.62029), (-31.14451,0.56112), (44.46122,0.04267) ) .. tension 0.75 and 1.3783 ..
  {up} cycle
 ;
 
 %%endpaths
 %%beginbody
 
-draw minikaf.pic shifted z1;
+draw minikaf.pic shifted (z1 - (0.5params0*nuqta,0));
 pauseLandmark((100,805));
 enddefchar;
 defchar(kaf.fina.expa,-1,-1,-1,-1);
@@ -19375,7 +20015,7 @@ glyphParamRange[1] := (0,0);
 %%endverbatim
 %%beginbody
 
-yehshape.fina.afterbeh_(lefttatweel,0);
+yehshape.fina.afterbeh_(0,0);
 
 path p;
 p := pathpart currentpicture;
@@ -19422,7 +20062,7 @@ glyphParamRange[1] := (0,0);
 %%endverbatim
 %%beginbody
 
-yehshape.fina.ii_(lefttatweel,0);
+yehshape.fina.ii_(0,0);
 
 path p;
 p := pathpart currentpicture;
@@ -19469,8 +20109,6 @@ p := pathpart currentpicture;
 
 %currentpicture := nullpicture;
 
-show rightanchor;
-
 
 z10 = point 5 of p;
 z11 = point 15 of p;
@@ -19492,12 +20130,14 @@ expaform.i_(lefttatweel,0);
 points1 := z1;
 endgroup;
 
-draw pic shifted (points1 - z10);
+save headShift; pair headShift;
+headShift := joinShift(points1 - z10);
+draw pic shifted headShift;
 
 setAnchor(dbal,(600,-450));
 
-rightanchor := rightanchor shifted (points1 - z10);
-tr_ := identity shifted(0,ypart (z10 - points1)); 
+rightanchor := rightanchor + headShift;
+tr_ := identity shifted (0,-ypart headShift);
 
 bodyLandmark;
 pauseLandmark(yehPause);
@@ -19512,7 +20152,8 @@ glyphParamRange[1] := (0,0);
 %%endverbatim
 %%beginbody
 
-save pic,p;
+save pic,p,headShift;
+pair headShift;
 picture pic,pic[];
 
 
@@ -19544,9 +20185,8 @@ i := 1;
 for item within pic:
 p := pathpart item;
 if i = 1: 
-points10 := point 8 of p;
-points11 := point 14 of p;
-fill (points3  shifted (points11 -  points2 )){points4} .. subpath(9,14) of p -- cycle;
+headShift := joinShift(points2 - point 14 of p);
+fill (points3 - headShift){points4} .. subpath(9,14) of p -- cycle;
 else:
 fill p;
 fi;
@@ -19557,11 +20197,11 @@ endfor
 
 draw pic1;
 
-draw pic2 shifted (points2 -  points11 );
+draw pic2 shifted headShift;
 
 tr_ := tr_ shifted (0,-140);
 
-z1 = points12 shifted (points2 -  points11 );
+z1 = points12 + headShift;
 
 
 setMarkAnchor(vowelbelow,z.mark1);
@@ -19581,8 +20221,6 @@ sad.isol.expa_(lefttatweel,righttatweel);
 rightanchor := z1;
 
 tr_ := identity shifted (0,-y1);
-
-show y1;
 
 headLandmark(350,100);
 pauseLandmark(teethPause);
@@ -19658,7 +20296,7 @@ glyphParamRange[1] := (0,0);
 
 begingroup;
 clearxy;
-seen.fina_(lefttatweel,righttatweel);
+seen.fina_(0,righttatweel);
 endgroup;
 
 
@@ -19698,11 +20336,10 @@ noon.isol.expa_(lefttatweel,0);
 points1 := z1;
 endgroup;
 
-points2 := points1 - z11 ;
-
-draw pic shifted points2;
-
-rightanchor := rightanchor + points2;
+save headShift; pair headShift;
+headShift := joinShift(points1 - z11);
+draw pic shifted headShift;
+rightanchor := rightanchor + headShift;
 
 tr_ := identity shifted  (0,-ypart rightanchor );
 

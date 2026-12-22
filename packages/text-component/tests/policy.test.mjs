@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { madina } from '../madina-policy.js';
-import { opportunities, fitWords } from '../opportunities.js';
-import { createPlanner } from '../paragraph.js';
+import { madina } from '../comparison/madina-policy.js';
+import { opportunities, fitWords } from '../comparison/opportunities.js';
+import { createPlanner } from '../comparison/glyph-paragraph.js';
 
 const base = (name, cluster, left = 0) => ({ name, cluster, left, right: 0 });
 const join = [base('meem.init', 1), base('alef.fina', 6)];
