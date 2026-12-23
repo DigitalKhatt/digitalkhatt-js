@@ -29,7 +29,6 @@ add_custom_target(dkayah_web_assets
     --pack-sources --static-font "${DKAYAH_FONT_PROJECT}"
     ${loader_options}
     --license "${DIGITALKHATT_ENGINE_SOURCE_DIR}/LICENSE"
-    --license "${DIGITALKHATT_ENGINE_SOURCE_DIR}/MPLib-NOTICES.txt"
   DEPENDS dkayahwasm
   COMMAND_EXPAND_LISTS
   VERBATIM)

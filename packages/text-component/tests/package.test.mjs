@@ -28,10 +28,14 @@ test('the beta installs offline with its worker, runtime, types and notices', t 
   const pkg = JSON.parse(read('package.json'));
   const runtime = JSON.parse(read('assets/runtime.json'));
   const { loader, pack: font, fonts: { madina } } = runtime;
-  for (const file of ['LICENSE', 'assets/LICENSE', 'assets/MPLib-NOTICES.txt',
-    'assets/fonts/madina/LICENSE', 'assets/THIRD-PARTY-NOTICES.txt', 'main.d.ts', 'policy.d.ts',
+  for (const file of ['LICENSE', 'assets/LICENSE', 'assets/fonts/madina/LICENSE', 'main.d.ts', 'policy.d.ts',
     'serve.mjs', 'demo.js', 'index.html', 'text.worker.js', 'assets/' + loader])
     assert(read(file).length, file);
+
+  const notices = read('assets/THIRD-PARTY-NOTICES.txt').toString();
+  for (const name of ['HarfBuzz', 'Glaze', 'Clipper2', 'PCRE2', 'MetaPost / MPLib', 'IBM decNumber', 'ICU License'])
+    assert(notices.includes(name), name);
+  assert(!files.has('assets/MPLib-NOTICES.txt'));
 
   assert.equal(pkg.name, '@digitalkhatt/text-component');
   assert.equal(pkg.publishConfig.access, 'public');
