@@ -4,6 +4,10 @@
   "description": "Justified inline and block Quranic Arabic with the DigitalKhatt Madina font and the <dk-text> web component.",
   "type": "module",
   "license": "(MIT AND OFL-1.1)",
+  "homepage": "https://digitalkhatt.org/assets/text-component/index.html",
+  "bugs": {
+    "url": "https://github.com/DigitalKhatt/digitalkhatt-js/issues"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/DigitalKhatt/digitalkhatt-js.git",
@@ -40,10 +44,10 @@
     "assets/dkayahwasm.js",
     "assets/dkayahwasm.data",
     "assets/dkayahwasm.wasm",
-    "THIRD-PARTY-NOTICES.txt",
     "assets/fonts/madina/LICENSE",
     "assets/LICENSE",
     "assets/MPLib-NOTICES.txt",
+    "assets/THIRD-PARTY-NOTICES.txt",
     "index.html",
     "demo.js",
     "serve.mjs"

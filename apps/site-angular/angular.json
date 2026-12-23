@@ -46,8 +46,8 @@
                 "output": "assets/wasm_masahif"
               },
               {
-                "glob": "{*.js,assets/**/*,LICENSE,THIRD-PARTY-NOTICES.txt}",
-                "ignore": ["demo.js", "df-text-component.js"],
+                "glob": "{index.html,preview.png,*.js,assets/**/*,LICENSE}",
+                "ignore": ["df-text-component.js"],
                 "input": "../../packages/text-component",
                 "output": "assets/text-component"
               },

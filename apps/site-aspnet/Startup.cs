@@ -75,6 +75,8 @@ namespace DigitalKhatt
       provider.Mappings[".fea"] = "text/plain";
       provider.Mappings[".webmanifest"] = "application/manifest+json";
       provider.Mappings[".dat"] = "application/octet-stream";
+      provider.Mappings[".data"] = "application/octet-stream";
+      provider.Mappings[".wasm"] = "application/wasm";
       provider.Mappings[".mem"] = "text/html";
 
       var staticFileOptions = new StaticFileOptions
@@ -82,7 +84,8 @@ namespace DigitalKhatt
         ContentTypeProvider = provider,
         OnPrepareResponse = ctx =>
         {
-          if (ctx.Context.Request.Path.StartsWithSegments("/assets/wasm_masahif"))
+          if (ctx.Context.Request.Path.StartsWithSegments("/assets/wasm_masahif") ||
+              ctx.Context.Request.Path.StartsWithSegments("/assets/text-component"))
           {
             // The manifest identifies the matching main module, plugins and font data.
             // Only URLs carrying its content version can be cached indefinitely.

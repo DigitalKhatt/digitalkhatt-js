@@ -29,11 +29,19 @@ test('the beta installs offline with its worker, runtime, types and notices', t 
   const runtime = JSON.parse(read('assets/runtime.json'));
   const { loader, pack: font, fonts: { madina } } = runtime;
   for (const file of ['LICENSE', 'assets/LICENSE', 'assets/MPLib-NOTICES.txt',
-    'assets/fonts/madina/LICENSE', 'THIRD-PARTY-NOTICES.txt', 'main.d.ts', 'policy.d.ts',
+    'assets/fonts/madina/LICENSE', 'assets/THIRD-PARTY-NOTICES.txt', 'main.d.ts', 'policy.d.ts',
     'serve.mjs', 'demo.js', 'index.html', 'text.worker.js', 'assets/' + loader])
     assert(read(file).length, file);
 
   assert.equal(pkg.name, '@digitalkhatt/text-component');
+  assert.equal(pkg.publishConfig.access, 'public');
+  assert.equal(pkg.publishConfig.tag, 'beta');
+  const readme = read('README.md').toString();
+  assert(readme.includes('npm install ' + pkg.name + '@' + pkg.publishConfig.tag));
+  assert(readme.includes(pkg.homepage));
+  const preview = new URL('preview.png', pkg.homepage).href;
+  assert(readme.includes(preview) && read('index.html').includes(preview));
+  assert(!files.has('preview.png'), 'The website hosts the screenshot');
   assert.equal(pkg.bin['dk-text-demo'], 'serve.mjs');
   assert.equal(read('assets/' + font.url).length, font.files.reduce((sum, [, n]) => sum + n, 0));
   const wasm = 'assets/' + loader.replace(/\.js$/, '.wasm');

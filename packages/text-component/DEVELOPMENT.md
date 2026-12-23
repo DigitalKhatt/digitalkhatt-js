@@ -161,6 +161,20 @@ the demo, `npm test` for the planner and package tests, and `npm pack`
 to create a shareable archive. The checked-in runtime is ready to pack.
 The package is configured for the `beta` distribution tag.
 
+### Check the beta before release
+
+Run `npm test` and `npm pack` in this directory. Install the archive in a
+clean app and start `npx dk-text-demo 8140` from that app. Check the inline
+example at 469 and 621 px with the font size set to 52 px, then switch to
+block mode and toggle Tajweed.
+
+The site build copies the demo and `preview.png` alongside the same runtime
+used by the Mushaf reader. The npm archive includes the interactive demo
+and leaves the screenshot on the website to keep the download small.
+Before releasing the package, check that the website serves the demo at
+`/assets/text-component/index.html` and the image at
+`/assets/text-component/preview.png`. Both URLs appear in the npm README.
+
 ### Rebuild the runtime
 
 From the DigitalKhatt workspace with the engine and Madina checkouts run
