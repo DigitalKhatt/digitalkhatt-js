@@ -18,10 +18,10 @@ export default {
 
 ### Plain HTML and other bundlers
 
-You can also copy the installed package directory into a static public
-directory, keeping the files together. For example, with
-`node_modules/@digitalkhatt/text-component` copied to `public/dk-text`, use the
-following script in place of the package import.
+For a static site, copy `main.js`, `core/`, `assets/` and `LICENSE` from the
+installed package to `public/dk-text/`. Keep the directory structure and
+include `policy.js` if you configure the line costs separately. Load the
+component with the following script.
 
 ```html
 <script type="module" src="/dk-text/main.js"></script>
@@ -58,6 +58,20 @@ It collapses ASCII layout whitespace and preserves CGJs and marks. It assumes
 a constant continuation width. A group too wide for the remaining space starts
 on the next row. A single unfillable word keeps its natural width. The canvas
 scales down when an indivisible group is wider than the full row.
+
+In a paragraph with `text-align: justify`, inline quotations can share some
+of the extra space the browser puts between prose words. Once all quotations
+have wrapped, the component measures the spaces on each shared row and
+refits only natural endings with the Madina policy. The default share is
+70%, divided in proportion to the quotations’ natural widths. Each ending
+can grow by at most 20%. A fit that needs horizontal scaling, exceeds
+0.26 em between Quranic words or changes the detected wrapping is discarded.
+Earlier lines keep their breaks. This pass does not affect block,
+`justify-last` or prescribed lines.
+
+Set `--dk-justify-share` on the containing paragraph to a number from 0 to 1.
+Use `0` to leave all extra space to CSS. When changing an inherited setting
+on a distant ancestor, call `drawText()` to refresh the paragraph.
 
 For a prescribed line, `single-line` sends the text and target width directly
 to the Madina justifier. It skips separate natural-width measurement,
@@ -121,7 +135,7 @@ await import('@digitalkhatt/text-component');
 
 ## How the planner works
 
-[The JavaScript planner](paragraph.js) groups the text at spaces while keeping
+[The JavaScript planner](core/paragraph.js) groups the text at spaces while keeping
 ayah and sajda signs attached. On the first width cache miss it shapes the
 paragraph once and reuses advances between safe HarfBuzz cluster boundaries.
 At an unsafe end it reshapes the tail from the last safe word start.
@@ -156,21 +170,41 @@ every 128 new fits. It reuses neutral paths across font sizes.
 
 ## Package development
 
-From `packages/text-component` in the JavaScript repository, run `npm start` for
-the demo, `npm test` for the planner and package tests, and `npm pack`
-to create a shareable archive. The checked-in runtime is ready to pack.
-The package is configured for the `beta` distribution tag.
+### Run the demos locally
+
+From the root of a `digitalkhatt-js` checkout, run
+
+```sh
+cd packages/text-component
+npm start
+```
+
+Open the [interactive demo](http://127.0.0.1:8140/packages/text-component/)
+or the [Ibn Ashour preview](http://127.0.0.1:8140/packages/text-component/tafsir.html).
+The preview fetches the commentary from tafsir.app and imports the Madina
+text from the repository. Use a Node.js version that can load TypeScript
+directly, such as Node.js 24.
+
+The npm archive excludes both demos, their preview image and the local server.
+
+### Source layout
+
+- `main.js` and `policy.js` are the public entry points with matching type declarations.
+- `core/` contains the component, planner, renderer, worker and C++ shaper.
+- `assets/` holds the generated runtime, Madina data and notices.
+- `demo/` contains the interactive example, its preview image and the Ibn Ashour example.
+- `serve.mjs` starts the preview server in `demo/`, which mounts the demo files beside `main.js` to match the Angular site.
 
 ### Check the beta before release
 
-Run `npm test` and `npm pack` in this directory. Install the archive in a
-clean app and start `npx dk-text-demo 8140` from that app. Check the inline
-example at 469 and 621 px with the font size set to 52 px, then switch to
-block mode and toggle Tajweed.
+Run `npm test` and `npm pack` in this directory. The checked-in runtime is
+ready to pack. Install the archive in a clean app, import
+`@digitalkhatt/text-component` and confirm that `<dk-text>` renders.
+In the repository demo, check the inline example at 469 and 621 px with
+the font size set to 52 px, then switch to block mode and toggle Tajweed.
 
-The site build copies the demo and `preview.png` alongside the same runtime
-used by the Mushaf reader. The npm archive includes the interactive demo
-and leaves the screenshot on the website to keep the download small.
+The site build copies the interactive demo and `preview.png` alongside
+the same runtime used by the Mushaf reader.
 Before releasing the package, check that the website serves the demo at
 `/assets/text-component/index.html` and the image at
 `/assets/text-component/preview.png`. Both URLs appear in the npm README.
@@ -209,6 +243,7 @@ Browsers without worker support use the local renderer. Restart the preview
 server after rebuilding because it compresses a snapshot at startup.
 Open the [layout tests](http://127.0.0.1:8140/packages/text-component/tests/paragraph.html),
 [multiple inline tests](http://127.0.0.1:8140/packages/text-component/tests/multiple.html),
+[CSS justification tests](http://127.0.0.1:8140/packages/text-component/tests/inline-justify.html),
 [single-line tests](http://127.0.0.1:8140/packages/text-component/tests/single-line.html),
 [52 px width sweep](http://127.0.0.1:8140/packages/text-component/tests/widths.html),
 [configuration tests](http://127.0.0.1:8140/packages/text-component/tests/policy.html),

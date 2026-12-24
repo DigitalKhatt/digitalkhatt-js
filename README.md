@@ -6,7 +6,9 @@ JavaScript/TypeScript platform for DigitalKhatt—shared core libraries and UI a
 
 Use `<dk-text>` to display Quranic text in the [New Madina font](https://github.com/DigitalKhatt/madinafont) with dynamic justification.
 
-See the [npm package README](packages/text-component/README.md) for installation instructions and examples.
+[Try the interactive demo](https://digitalkhatt.org/assets/text-component/index.html)
+or see the [npm package README](packages/text-component/README.md) for installation instructions and examples.
+Both the interactive demo and the Ibn Ashour preview can [run locally from this repository](packages/text-component/DEVELOPMENT.md#run-the-demos-locally).
 
 [PDF.js](https://github.com/mozilla/pdf.js) has been of great help in the coding of the page viewer.
 

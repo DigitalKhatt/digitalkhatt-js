@@ -2,11 +2,11 @@ import { createPlanner } from './paragraph.js';
 
 // Literal module-relative paths let bundlers emit each file with a hashed
 // name. Keep the manifest's cache key when serving the modules directly.
-const manifestURL = new URL('./assets/runtime.json', import.meta.url);
+const manifestURL = new URL('../assets/runtime.json', import.meta.url);
 const assets = new Map([
-  ['dkayahwasm.js', new URL('./assets/dkayahwasm.js', import.meta.url)],
-  ['dkayahwasm.wasm', new URL('./assets/dkayahwasm.wasm', import.meta.url)],
-  ['dkayahwasm.data', new URL('./assets/dkayahwasm.data', import.meta.url)],
+  ['dkayahwasm.js', new URL('../assets/dkayahwasm.js', import.meta.url)],
+  ['dkayahwasm.wasm', new URL('../assets/dkayahwasm.wasm', import.meta.url)],
+  ['dkayahwasm.data', new URL('../assets/dkayahwasm.data', import.meta.url)],
 ]);
 
 function url(name, version) {

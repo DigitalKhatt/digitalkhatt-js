@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>آية الكرسي · سورة البقرة</title>
+<style>
+  * { box-sizing: border-box }
+  :root {
+    --paper: #fffcf5; --ink: #302b24; --link: #076dae; --teal: #096765;
+    --rule: #dfdbd0; --width: 860px; --size: 23px;
+    --prose: "Al Bayan", "Noto Naskh Arabic", "Geeza Pro", serif;
+    --dk-justification-color: #d80963;
+  }
+  /* Al Bayan loses Arabic joining in WebKit on macOS. */
+  @supports (font: -apple-system-body) {
+    :root { --prose: "Geeza Pro", "Noto Naskh Arabic", serif }
+  }
+  body {
+    margin: 0; background: #757973; color: var(--ink);
+    font: 15px/1.5 system-ui, sans-serif;
+  }
+  main {
+    display: grid; grid-template-rows: auto minmax(0,1fr) auto;
+    margin: auto; width: min(912px,100%); height: 100vh; height: 100dvh;
+    background: var(--paper); box-shadow: 0 0 32px #15281e44;
+  }
+  header, nav, footer, .tools, label, a, button, h1 {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  header, footer { justify-content: space-between; padding: 12px 22px }
+  header { border-bottom: 1px solid var(--rule) }
+  h1 { font: bold 23px/1.6 var(--prose); color: var(--teal); margin: 0; gap: 10px }
+  h1 span { font-weight: normal; color: #73685a }
+  svg { height: 20px; width: 20px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round }
+  h1 svg { width: 27px; height: 27px }
+  a { color: var(--teal); text-decoration: none; font-weight: 500 }
+  a:hover { text-decoration: underline }
+  a svg { width: 16px }
+  article { overflow-y: auto; overscroll-behavior: contain; padding: 18px 26px 36px; scrollbar-width: thin; scrollbar-color: #c8c5ba transparent }
+  article:focus-visible { outline-offset: -3px }
+  .column { max-width: var(--width); margin-inline: auto }
+  p { font: calc(var(--size) * 1.2)/1.55 var(--prose); margin: 0 0 .28em }
+  dk-text { font-size: var(--size); color: var(--link) }
+  dk-text[block] { color: #1c241f; font-size: calc(var(--size) * 1.27) }
+  #notes p { text-align: justify; text-align-last: start }
+  #notes dk-text { cursor: pointer }
+  #notes dk-text:focus-visible { outline: 2px solid var(--teal) }
+  #notice { font-size: 13px; color: #716046; text-align: center; margin-bottom: 12px }
+  #notice:empty { display: none }
+  #balance { font-size: 14px; min-height: 32px }
+  dialog {
+    color: var(--ink); background: var(--paper); border: 1px solid var(--rule);
+    border-radius: 12px; padding: 22px; width: min(42rem, 95vw); max-height: 90dvh;
+  }
+  dialog::backdrop { background: #14231f88 }
+  dialog h2 { font-size: 17px; margin: 0 0 1em; color: var(--teal) }
+  dialog h3 { color: #675a48; margin: 1em 0 .35em; font-size: 14px }
+  dialog dk-text[block] { font-size: 25px; color: var(--link) }
+  dialog button { margin-inline-start: auto }
+  .ref { font-size: .72em; color: #6f695e }
+  /* Leave room for a period when the opening quotation fills the last line. */
+  .with-stop { padding-inline-end: .8em }
+  .stop { display: inline-block; white-space: pre; margin-inline-end: -.8em }
+  #notes button { margin: 1em auto }
+  .divider { display: flex; align-items: center; margin: 14px 0 12px; color: #9d7d45; gap: 10px }
+  .divider::before, .divider::after { content: ""; height: 1px; background: var(--rule); flex: 1 }
+  .divider svg { width: 18px; height: 18px; stroke-width: 1.25 }
+  footer {
+    border-top: 1px solid var(--rule); background: #fbfaf5; box-shadow: 0 -3px 11px #46331709;
+    flex-wrap: wrap; padding-bottom: max(12px,env(safe-area-inset-bottom));
+  }
+  button, input { cursor: pointer; font: inherit; accent-color: var(--teal) }
+  button {
+    border: 1px solid #d6d8cf; background: #fffefa; border-radius: 7px; min-height: 38px;
+    color: #354540; padding: 4px 11px; white-space: nowrap; gap: 5px;
+  }
+  button:disabled { opacity: .38; cursor: default }
+  button:hover:enabled { background: #e9f4ef; border-color: var(--teal) }
+  button[aria-pressed=true], button[aria-pressed=true]:hover { background: var(--teal); color: white; border-color: var(--teal) }
+  #adjust[aria-pressed=true], #adjust[aria-pressed=true]:hover { background: #ad1357; border-color: #ad1357 }
+  button svg { width: 17px; height: 17px }
+  .step { font: 22px/1 system-ui; width: 38px; padding: 0 }
+  output { min-width: 2ch; text-align: center; font-variant-numeric: tabular-nums }
+  label { color: #52594f; gap: 6px }
+  input { width: 104px; margin: 0; direction: ltr }
+  #measure { min-width: 4ch }
+  @media(max-width:820px) {
+    header, footer { padding-inline: 14px }
+    nav span { display:none }
+    nav button { width: 38px; padding: 0 }
+    article { padding: 14px 16px 26px }
+  }
+  @media(max-width:660px) {
+    :root { --size: 20px }
+    header { padding-block: 8px; flex-wrap: wrap }
+    h1 { font-size: 19px; gap: 6px }
+    h1 svg { width: 21px }
+    body { font-size: 13px }
+    footer { padding-top: 8px }
+    label { display:none }
+    .tools, nav { gap: 5px }
+    button { padding-inline: 8px }
+    .divider { margin: 9px 0 }
+  }
+  @media(max-width:410px) {
+    header, footer { padding-inline: 9px }
+    footer { justify-content: center }
+    h1 svg, a svg { display: none }
+    article { padding-inline: 12px }
+    .step, nav button { width: 33px }
+    .tools, nav { gap: 4px }
+  }
+  @media(max-width:359px) {
+    .step, nav button { width: 29px }
+    button { padding-inline: 5px }
+    #font { display: none }
+  }
+</style>
+<main>
+  <header>
+    <h1>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14M5 9q2-.5 4 .4M15 9.4q2-.9 4-.4M5 13q2-.5 4 .4M15 13.4q2-.9 4-.4"/></svg>
+      سورة البقرة <span id="title"></span>
+    </h1>
+    <button id="balance" aria-pressed="true" title="توزيع المسافة الزائدة بين كلمات التفسير والاقتباسات القرآنية">موازنة المسافات</button>
+    <a id="source" href="https://tafsir.app/ibn-aashoor/2/255" target="_blank" rel="noopener">
+      التحرير والتنوير لابن عاشور <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 18 6 6m0 11V6h11"/></svg>
+    </a>
+  </header>
+  <article tabindex="0" aria-label="الآية ومعناها">
+    <div class="column">
+      <dk-text block id="verse"></dk-text>
+      <div class="divider" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 1 3.25 3.25H20V9l3 3-3 3v4.75h-4.75L12 23l-3.25-3.25H4V15l-3-3 3-3V4.25h4.75Z"/><path d="m12 7 5 5-5 5-5-5Z"/></svg></div>
+      <div id="notice" role="status"></div>
+      <section id="notes"></section>
+    </div>
+  </article>
+  <footer>
+    <nav aria-label="التنقل بين الآيات">
+      <button id="previous" aria-label="الآية السابقة" title="الآية السابقة"><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg><span>السابقة</span></button>
+      <button id="next" aria-label="الآية التالية" title="الآية التالية"><span>التالية</span><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+    </nav>
+    <label>العرض <input id="width" type="range" min="300" max="860" value="860"><output id="measure" for="width"></output></label>
+    <div class="tools">
+      <button aria-pressed="false" id="tajweed">التجويد</button>
+      <button aria-pressed="false" id="adjust" title="تمييز الحروف المعدّلة باللون الوردي">إبراز الضبط</button>
+      <button class="step" id="larger" aria-label="تكبير الخط">+</button>
+      <output id="font" aria-label="حجم الخط"></output>
+      <button class="step" id="smaller" aria-label="تصغير الخط">−</button>
+    </div>
+  </footer>
+</main>
+<dialog id="compare" aria-labelledby="reference" lang="ar" dir="rtl">
+  <h2 id="reference"></h2>
+  <h3>مصحف المدينة</h3>
+  <div id="passage"></div>
+  <h3>كما ورد في نص التفسير</h3>
+  <p id="original"></p>
+  <form method="dialog"><button>إغلاق</button></form>
+</dialog>
+
+<script type="module">
+  import './main.js';
+
+  const byId = id => document.getElementById(id);
+  const reader = document.querySelector('article');
+  const width = byId('width');
+  const requestedWidth = Number(new URLSearchParams(location.search).get('width'));
+  let preferredWidth = requestedWidth >= Number(width.min) ? requestedWidth : width.valueAsNumber;
+  const digits = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+  const root = document.documentElement;
+  let size = parseInt(getComputedStyle(root).getPropertyValue('--size'));
+  let number = 255;
+
+  function updateOptions() {
+    for (const el of reader.querySelectorAll('dk-text')) {
+      el.toggleAttribute('tajweed', byId('tajweed').ariaPressed === 'true');
+      el.toggleAttribute('highlight-justification', byId('adjust').ariaPressed === 'true');
+    }
+  }
+  const notes = byId('notes');
+  byId('balance').onclick = async ({ currentTarget: button }) => {
+    const on = button.ariaPressed !== 'true';
+    button.ariaPressed = String(on);
+    notes.style.setProperty('--dk-justify-share', on ? '' : '0');
+    await Promise.all([...notes.querySelectorAll('dk-text')].map(el => el.drawText()));
+  };
+  function makeQuote({ ref, original, madina }) {
+    const [surah, ayah, first, last] = ref.split(/[:-]/).map(digits);
+    const label = 'سورة ' + surah + '، الآية ' + ayah + '، الكلمات من ' + first + ' إلى ' + last;
+    const quote = document.createElement('dk-text');
+    quote.textContent = madina;
+    quote.dataset.reference = ref;
+    quote.title = label;
+    quote.tabIndex = 0;
+    quote.setAttribute('role', 'button');
+    quote.setAttribute('aria-haspopup', 'dialog');
+    quote.onclick = () => {
+      byId('reference').textContent = label;
+      byId('original').textContent = original;
+      const copy = document.createElement('dk-text');
+      copy.setAttribute('block', '');
+      copy.textContent = madina;
+      byId('passage').replaceChildren(copy);
+      byId('compare').showModal();
+    };
+    quote.onkeydown = event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        quote.click();
+      }
+    };
+    return quote;
+  }
+
+  function commentary(text, quotes) {
+    const fragment = document.createDocumentFragment();
+    let index = 0;
+    // Only the printed page markers are omitted from the prose.
+    for (const line of text.replace(/\(p-[٠-٩]+\)/g, '').split(/\r?\n/)) {
+      if (!line.trim()) continue;
+      const paragraph = document.createElement('p');
+      for (const part of line.split(/(﴿[^﴾]+﴾|\[[^\]]+\])/u)) {
+        if (!part) continue;
+        if (part.startsWith('﴿') && part.endsWith('﴾')) {
+          const match = quotes[index++];
+          if (match?.original !== part) return null;
+          paragraph.append(makeQuote(match));
+        } else if (/^\s*\.\s*$/.test(part) && paragraph.lastChild?.localName === 'dk-text') {
+          paragraph.classList.add('with-stop');
+          const stop = document.createElement('span');
+          stop.className = 'stop';
+          stop.textContent = part;
+          paragraph.append(stop);
+        } else if (part.startsWith('[') && part.endsWith(']')) {
+          const ref = document.createElement('span');
+          ref.className = 'ref';
+          ref.textContent = part;
+          paragraph.append(ref);
+        } else {
+          paragraph.append(part);
+        }
+      }
+      fragment.append(paragraph);
+    }
+    return index === quotes.length ? fragment : null;
+  }
+
+  let request;
+  async function show() {
+    const id = Number(location.hash.slice(1));
+    number = [254, 255, 256].includes(id) ? id : 255;
+    byId('compare').close();
+    byId('notice').textContent = '';
+    const title = number === 255 ? 'آية الكرسي' : 'الآية ' + digits(number);
+    byId('title').textContent = title;
+    document.title = title + ' · التحرير والتنوير';
+    byId('source').href = 'https://tafsir.app/ibn-aashoor/2/' + number;
+    byId('verse').textContent = '';
+    notes.textContent = 'جارٍ تحميل التفسير…';
+    byId('previous').disabled = number === 254;
+    byId('next').disabled = number === 256;
+    updateOptions();
+    reader.scrollTop = 0;
+    request?.abort();
+    request = new AbortController();
+    const { signal } = request;
+    try {
+      const response = await fetch('./tafsir/' + number + '?edition=madina', { signal });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const { text, passages } = await response.json();
+      if (signal.aborted) return;
+      const content = passages && commentary(text, passages.quotes);
+      if (!content) {
+        byId('notice').textContent = 'تعذّر التحقق من مطابقة الاقتباسات. يظهر نصّ المصدر دون استبدال.';
+        notes.replaceChildren(...text.split('\n').map(line => {
+          const p = document.createElement('p');
+          p.textContent = line;
+          return p;
+        }));
+        return;
+      }
+      byId('verse').textContent = passages.ayah;
+      byId('notice').textContent = 'الاقتباسات من مصحف المدينة. اضغط على أي اقتباس لمقارنته بنصّ التفسير.';
+      notes.replaceChildren(content);
+      updateOptions();
+    } catch (error) {
+      if (signal.aborted) return;
+      console.error('Could not load Ibn Ashur', error);
+      const retry = document.createElement('button');
+      retry.textContent = 'تعذّر تحميل التفسير. إعادة المحاولة';
+      retry.onclick = show;
+      notes.replaceChildren(retry);
+    }
+  }
+  function scale(delta) {
+    size = Math.min(40, Math.max(16, size + delta));
+    root.style.setProperty('--size', size + 'px');
+    byId('font').textContent = digits(size);
+    byId('smaller').disabled = size === 16;
+    byId('larger').disabled = size === 40;
+  }
+  function resize() {
+    const style = getComputedStyle(reader);
+    width.max = Math.max(300, reader.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight));
+    width.value = Math.min(preferredWidth, Number(width.max));
+    root.style.setProperty('--width', width.value + 'px');
+    byId('measure').textContent = digits(width.value);
+  }
+  for (const id of ['tajweed', 'adjust']) {
+    byId(id).onclick = event => {
+      const button = event.currentTarget;
+      button.ariaPressed = String(button.ariaPressed !== 'true');
+      updateOptions();
+    };
+  }
+  byId('larger').onclick = () => scale(1);
+  byId('smaller').onclick = () => scale(-1);
+  byId('compare').onclose = () => byId('passage').replaceChildren();
+  byId('previous').onclick = () => location.hash = number - 1;
+  byId('next').onclick = () => location.hash = number + 1;
+  width.oninput = () => { preferredWidth = width.valueAsNumber; resize(); };
+  new ResizeObserver(resize).observe(reader);
+  window.addEventListener('hashchange', show);
+  scale(0);
+  resize();
+  show();
+</script>
+</html>

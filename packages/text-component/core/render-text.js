@@ -25,11 +25,19 @@ export function renderText({ shaper, plan: breakLines }, options, createCanvas) 
     ctx.translate(advance + pad / dpr, baseline);
     ctx.fillStyle = color;
     ctx.scale(scale * scaleX, scale);
-    lines.push({ canvas, advance, cssWidth, baseline, extraAbove, extraBelow });
+    // Round the shaped glyph bounds outwards in bitmap pixels.
+    const clearTop = Math.floor((baseline - ascent * scale) * dpr);
+    const clearBottom = height - Math.ceil((baseline + descent * scale) * dpr);
+    lines.push({ canvas, advance, cssWidth, baseline, extraAbove, extraBelow, clearTop, clearBottom });
     return ctx;
   };
 
   plan = breakLines(options);
+  // Tajweed may depend on words across a line break. Supply the same
+  // context when drawing a replacement ending, without replanning it.
+  if (options.preceding) {
+    plan.lines.unshift(...options.preceding.map(line => ({ ...line, target: line.capacity })));
+  }
   plan.policy = 'standard';
   const contexts = plan.lines.map((line, i) => {
     if (line.scaleX !== undefined) {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { costSettings, lowerBound, scoreFit } from '../line-cost.js';
-import { createPlanner } from '../paragraph.js';
+import { costSettings, lowerBound, scoreFit } from '../core/line-cost.js';
+import { createPlanner } from '../core/paragraph.js';
 
 function mock(widths, fit) {
   const advance = text => text.split(' ').reduce((n, word) => n + widths[word] + 100, -100);

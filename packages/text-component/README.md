@@ -57,5 +57,6 @@ select individual words in the drawing.
 [Setup for Vite and plain HTML](https://github.com/DigitalKhatt/digitalkhatt-js/blob/main/packages/text-component/DEVELOPMENT.md#integration)
 · [Report an issue](https://github.com/DigitalKhatt/digitalkhatt-js/issues)
 
-To run the demo locally after installation, use `npx dk-text-demo 8140`
-with Node.js 22 or newer and open the address it prints.
+The interactive demo and Ibn Ashour preview are available in the
+[source repository](https://github.com/DigitalKhatt/digitalkhatt-js/blob/main/packages/text-component/DEVELOPMENT.md#run-the-demos-locally).
+The npm package excludes both demos and the preview server.

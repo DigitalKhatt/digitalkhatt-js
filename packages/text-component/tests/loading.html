@@ -17,7 +17,7 @@
   if (window.Worker && window.OffscreenCanvas) {
     window.Worker = class extends Worker {
       constructor(url, options) {
-        check(url.href === new URL('../text.worker.js', import.meta.url).href, 'Start the text worker');
+        check(url.href === new URL('../core/text.worker.js', import.meta.url).href, 'Start the text worker');
         super(new URL('./observed-worker.js', import.meta.url), options);
         workers++;
         this.addEventListener('message', event => {

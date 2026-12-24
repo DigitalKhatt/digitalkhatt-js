@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Inline Madina in CSS justified paragraphs</title>
+<style>
+  #row { text-align: justify; font-size: 22px; line-height: 2.4; width: 900px }
+  dk-text { font-size: 26px }
+  #tail { display: inline-block; width: 140px; height: 12px }
+</style>
+<p id="status">Running…</p>
+<p id="row" dir="rtl"><span>قال تعالى </span><dk-text>ٱللَّهُ لَا͏ٓ إ͏ِلَٰهَ إ͏ِلَّا هُوَ</dk-text> <dk-text>ٱلْحَيُّ ٱلْقَيُّومُۚ</dk-text> <span id="tail"></span></p>
+<script type="module">
+  import '../main.js';
+  const row = document.querySelector('#row');
+  const status = document.querySelector('#status');
+  const tail = document.querySelector('#tail');
+  const quotes = [...row.querySelectorAll('dk-text')];
+  const canvas = el => el.shadowRoot.querySelector('canvas:last-child');
+  const last = el => el.layout.lines.at(-1);
+  const check = (ok, message) => { if (!ok) throw new Error(message); };
+  const draw = async share => {
+    row.style.setProperty('--dk-justify-share', share);
+    await Promise.all([...row.querySelectorAll('dk-text')].map(el => el.drawText()));
+  };
+  const widths = () => quotes.map(el => last(el).width);
+  try {
+    await draw('0');
+    const edge = canvas(quotes[1]);
+    const advance = row.getBoundingClientRect().right - edge.getBoundingClientRect().left +
+      parseFloat(edge.style.marginLeft);
+    row.style.width = (advance + 28) + 'px';
+    await draw('0');
+    const natural = widths();
+    const first = row.querySelector('span');
+    const initial = first.getBoundingClientRect().width;
+    // The bitmap has transparent horizontal padding outside the advance.
+    const height = row.offsetHeight, scrollWidth = row.scrollWidth;
+    await draw('');
+    const fitted = widths();
+    check(fitted.every((w,i) => w > natural[i] && last(quotes[i]).scaleX === 1),
+      'Expected two unscaled fits, got ' + natural + ' → ' + fitted);
+    check(first.getBoundingClientRect().width < initial, 'Prose did not tighten');
+    check(row.offsetHeight === height && row.scrollWidth <= scrollWidth + 1, 'Row overflow');
+    const extra = fitted.reduce((sum, w, i) => sum + (w - natural[i]) * .026, 0);
+    // WebKit also distributes some justification outside the space glyphs.
+    check(extra > 0 && extra <= 23, 'Shared expansion was ' + extra);
+    for (let i = 0; i < 3; ++i) {
+      await draw('');
+      check(String(widths()) === String(fitted), 'Repeated refit drifted');
+    }
+    tail.remove();
+    await draw('');
+    check(String(widths()) === String(natural), 'Unjustified final row should stay natural');
+    const originals = quotes.map(canvas);
+    const capacities = quotes.map(el => last(el).capacity);
+    row.style.width = (advance + 52) + 'px';
+    await draw('');
+    check(quotes.every((el, i) => canvas(el) === originals[i] && last(el).capacity > capacities[i]),
+      'Width-only resize should reuse unbroken bitmaps and refresh capacities');
+    quotes[0].style.color = 'blue';
+    await draw('');
+    check(canvas(quotes[0]) !== originals[0], 'Reused a bitmap after changing its color');
+    const blue = canvas(quotes[0]);
+    quotes[0].style.fontSize = '28px';
+    await draw('');
+    check(canvas(quotes[0]) !== blue, 'Reused a bitmap after changing its font size');
+    quotes[0].removeAttribute('style');
+    row.style.width = (advance + 28) + 'px';
+    row.append(tail);
+    await draw('');
+    check(String(widths()) === String(fitted), 'Restoring the width changed the result');
+    row.style.textAlign = 'start';
+    await draw('');
+    check(String(widths()) === String(natural), 'CSS alignment change left stale expansion');
+
+    const html = await (await fetch('../index.html')).text();
+    const quote = quotes[0];
+    quote.textContent = new DOMParser().parseFromString(html, 'text/html').querySelector('#paragraph dk-text').textContent;
+    quote.setAttribute('highlight-justification', '');
+    quote.setAttribute('tajweed', '');
+    row.replaceChildren('قال تعالى ', quote, ' ثم قال في التفسير '.repeat(6));
+    row.style.textAlign = 'justify';
+    let expanded = 0;
+    for (const width of [360, 410, 469, 510, 555, 621]) {
+      row.style.width = width + 'px';
+      await draw('0');
+      const baseline = quote.layout.lines;
+      check(baseline.length > 1, 'Expected multiline quotation');
+      await draw('');
+      const lines = quote.layout.lines;
+      check(lines.length === baseline.length && lines.every((line, i) =>
+        line.start === baseline[i].start && line.end === baseline[i].end && line.text === baseline[i].text &&
+        (i === lines.length - 1 || line.width === baseline[i].width)), 'Reflowed quote at ' + width);
+      if (last(quote).width > baseline.at(-1).width) {
+        check(last(quote).scaleX === 1 && last(quote).applied !== undefined, 'Invalid refit');
+        ++expanded;
+      }
+    }
+    check(expanded, 'No multiline ending was adjusted');
+    status.textContent = 'Passed shared spacing, repeated fits, CSS changes and ' + expanded + ' multiline endings.';
+  } catch (error) {
+    status.textContent = 'Failed ' + error.message;
+    throw error;
+  }
+</script>
+</html>

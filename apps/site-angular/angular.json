@@ -46,9 +46,13 @@
                 "output": "assets/wasm_masahif"
               },
               {
-                "glob": "{index.html,preview.png,*.js,assets/**/*,LICENSE}",
-                "ignore": ["df-text-component.js"],
+                "glob": "{main.js,policy.js,core/*.js,assets/**/*,LICENSE}",
                 "input": "../../packages/text-component",
+                "output": "assets/text-component"
+              },
+              {
+                "glob": "{index.html,demo.js,preview.png}",
+                "input": "../../packages/text-component/demo",
                 "output": "assets/text-component"
               },
               "src/favicon.png"

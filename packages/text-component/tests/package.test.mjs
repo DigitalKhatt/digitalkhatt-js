@@ -20,6 +20,8 @@ test('the beta installs offline with its worker, runtime, types and notices', t 
   const [pack] = JSON.parse(npm(root, 'pack', '--json', '--pack-destination', dir));
   const files = new Set(pack.files.map(file => file.path));
   assert(![...files].some(file => /^(tests|comparison|glyphtex)\/|\.(cpp|h)$/.test(file)));
+  assert(![...files].some(file => /^(demo\/|demo\.js$|tafsir)|\.(html|mjs|png|ico)$/.test(file)),
+    'Demos, preview images and the local server must stay outside the npm archive');
   writeFileSync(join(dir, 'package.json'), '{"private":true,"type":"module"}');
   npm(dir, 'install', './' + pack.filename);
 
@@ -29,7 +31,8 @@ test('the beta installs offline with its worker, runtime, types and notices', t 
   const runtime = JSON.parse(read('assets/runtime.json'));
   const { loader, pack: font, fonts: { madina } } = runtime;
   for (const file of ['LICENSE', 'assets/LICENSE', 'assets/fonts/madina/LICENSE', 'main.d.ts', 'policy.d.ts',
-    'serve.mjs', 'demo.js', 'index.html', 'text.worker.js', 'assets/' + loader])
+    'main.js', 'policy.js', 'core/text-component.js', 'core/inline-spacing.js', 'core/text.worker.js',
+    'assets/' + loader])
     assert(read(file).length, file);
 
   const notices = read('assets/THIRD-PARTY-NOTICES.txt').toString();
@@ -44,9 +47,9 @@ test('the beta installs offline with its worker, runtime, types and notices', t 
   assert(readme.includes('npm install ' + pkg.name + '@' + pkg.publishConfig.tag));
   assert(readme.includes(pkg.homepage));
   const preview = new URL('preview.png', pkg.homepage).href;
-  assert(readme.includes(preview) && read('index.html').includes(preview));
-  assert(!files.has('preview.png'), 'The website hosts the screenshot');
-  assert.equal(pkg.bin['dk-text-demo'], 'serve.mjs');
+  assert(readme.includes(preview));
+  assert.equal(pkg.bin, undefined);
+  assert(!readme.includes('npx dk-text-demo'));
   assert.equal(read('assets/' + font.url).length, font.files.reduce((sum, [, n]) => sum + n, 0));
   const wasm = 'assets/' + loader.replace(/\.js$/, '.wasm');
   assert.deepEqual([...files].filter(file => file.endsWith('.wasm')), [wasm]);
