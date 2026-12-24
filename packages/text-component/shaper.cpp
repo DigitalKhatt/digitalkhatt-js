@@ -12,6 +12,7 @@
 #include <memory>
 #include <optional>
 #include <set>
+#include <span>
 #include <stdexcept>
 
 // Madina's existing plugin entry point is linked into this module.
@@ -20,14 +21,6 @@ extern "C" Automedina* font_create(OtLayout*, MPFont*, bool);
 namespace {
 using emscripten::val;
 using Buffer = std::unique_ptr<hb_buffer_t, decltype(&hb_buffer_destroy)>;
-
-// Madina's mark and mkmk lookups position ink without changing advances.
-// Keep GSUB, cursive and kerning in the prefix scan. The final lines use
-// the full positioning pass, including all mark attachment lookups.
-constexpr hb_feature_t measureFeatures[] = {
-  {HB_TAG('m','a','r','k'), 0, HB_FEATURE_GLOBAL_START, HB_FEATURE_GLOBAL_END},
-  {HB_TAG('m','k','m','k'), 0, HB_FEATURE_GLOBAL_START, HB_FEATURE_GLOBAL_END},
-};
 
 void traceOutline(const MPGraphic* body, const val& ctx) {
   for (; body; body = body->next) {
@@ -52,6 +45,7 @@ class Madina final {
   // remain temporary and never keep a reference into the layout cache.
   val pathType = val::global("Path2D");
   std::map<hb_codepoint_t, val> paths;
+  std::span<const hb_feature_t> measureFeatures = digitalkhatt::justify::kDefaultMeasurementFeatures;
   int standard;
   int spaceWidth;
   unsigned trials = 0;
@@ -79,7 +73,7 @@ class Madina final {
     ctx.call<void>("fill", path->second);
   }
 
-  Buffer shape(std::u16string_view text, bool measuring = true) {
+  Buffer shape(std::u16string_view text, std::span<const hb_feature_t> features) {
     Buffer buffer(hb_buffer_create(), hb_buffer_destroy);
     auto* b = buffer.get();
     hb_buffer_set_direction(b, HB_DIRECTION_RTL);
@@ -87,13 +81,12 @@ class Madina final {
     hb_buffer_set_language(b, hb_language_from_string("ar", -1));
     hb_buffer_set_cluster_level(b, HB_BUFFER_CLUSTER_LEVEL_MONOTONE_CHARACTERS);
     hb_buffer_add_utf16(b, reinterpret_cast<const uint16_t*>(text.data()), text.size(), 0, text.size());
-    if (measuring) hb_shape(font.get(), b, measureFeatures, std::size(measureFeatures));
-    else hb_shape(font.get(), b, nullptr, 0);
+    hb_shape(font.get(), b, features.data(), features.size());
     return buffer;
   }
 
   int measure(std::u16string_view text) {
-    const auto b = shape(text);
+    const auto b = shape(text, measureFeatures);
     unsigned count;
     const auto* pos = hb_buffer_get_glyph_positions(b.get(), &count);
     int total = 0;
@@ -118,7 +111,7 @@ class Madina final {
     // optional shrink features even when no adjustment was requested.
     if (!target) {
       LineLayoutInfo line{};
-      const auto b = shape(text, false);
+      const auto b = shape(text, {});
       unsigned n;
       const auto* info = hb_buffer_get_glyph_infos(b.get(), &n);
       const auto* pos = hb_buffer_get_glyph_positions(b.get(), nullptr);
@@ -159,7 +152,7 @@ class Madina final {
   // Highlight changed bases by comparing against the unadjusted shape.
   // Kerning, distributed spaces and dependent vowel marks are not sites.
   std::set<unsigned> adjusted(const std::u16string& text, const LineLayoutInfo& line) {
-    auto original = shape(text);
+    auto original = shape(text, measureFeatures);
     unsigned n;
     auto* info = hb_buffer_get_glyph_infos(original.get(), &n);
     auto* pos = hb_buffer_get_glyph_positions(original.get(), nullptr);
@@ -230,7 +223,11 @@ public:
     layout->complexChainFormat = feayy::complex_chain::checkedOutputFormat(2);
     layout->loadLookupFile("features.fea");
     font.reset(layout->createFont(1, true, true));
-    standard = layout->compiledJustificationCatalog.value().shrinkPolicyIndex("standard");
+    // The project is loaded once. Paragraph scans use the same compiled
+    // exclusions as justification, while final lines keep all features.
+    const auto& catalog = layout->compiledJustificationCatalog.value();
+    if (catalog.linePolicy) measureFeatures = catalog.linePolicy->measurementFeatures;
+    standard = catalog.shrinkPolicyIndex("standard");
     if (standard < 0) throw std::runtime_error("Missing Madina standard shrink policy");
     spaceWidth = measure(u" ");
   }
@@ -266,7 +263,7 @@ public:
 
  private:
   val scanWidths(const std::u16string& text, val ends, std::optional<int> limit) {
-    const auto buffer = shape(text);
+    const auto buffer = shape(text, measureFeatures);
     unsigned i;
     const auto* infos = hb_buffer_get_glyph_infos(buffer.get(), &i);
     const auto* pos = hb_buffer_get_glyph_positions(buffer.get(), nullptr);
