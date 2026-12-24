@@ -210,7 +210,7 @@ the font size set to 52 px, then switch to block mode and toggle Tajweed.
 Angular app or workflow. You can also run it manually from `main`. The
 workflow has no npm publishing step.
 
-In `apps/site-angular`, run `npm ci` and `npm run build:pages` with Node.js
+In `apps/site-angular`, run `npm ci --legacy-peer-deps` and `npm run build:pages` with Node.js
 22.18 or newer. Serve `dist/pages/` over HTTP. The three examples share the
 runtime in `mushaf/assets/text-component/`. The reader accepts links such as
 [`?page=511&lines=reflow`](https://digitalkhatt.github.io/digitalkhatt-js/mushaf/?page=511&lines=reflow).

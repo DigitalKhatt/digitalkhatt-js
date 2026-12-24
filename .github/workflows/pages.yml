@@ -33,7 +33,7 @@ jobs:
         run: npm test
       - name: Install the reader dependencies
         working-directory: apps/site-angular
-        run: npm ci --no-audit --no-fund
+        run: npm ci --legacy-peer-deps --no-audit --no-fund
       - name: Build the previews and verify the Madina quotations
         working-directory: apps/site-angular
         run: npm run build:pages
