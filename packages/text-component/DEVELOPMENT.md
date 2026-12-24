@@ -203,11 +203,23 @@ ready to pack. Install the archive in a clean app, import
 In the repository demo, check the inline example at 469 and 621 px with
 the font size set to 52 px, then switch to block mode and toggle Tajweed.
 
-The site build copies the interactive demo and `preview.png` alongside
-the same runtime used by the Mushaf reader.
-Before releasing the package, check that the website serves the demo at
-`/assets/text-component/index.html` and the image at
-`/assets/text-component/preview.png`. Both URLs appear in the npm README.
+### GitHub Pages previews
+
+[GitHub Actions](../../.github/workflows/pages.yml) builds the
+[preview site](https://digitalkhatt.github.io/digitalkhatt-js/) on pushes to `main` that change the component,
+Angular app or workflow. You can also run it manually from `main`. The
+workflow has no npm publishing step.
+
+In `apps/site-angular`, run `npm ci` and `npm run build:pages` with Node.js
+22.18 or newer. Serve `dist/pages/` over HTTP. The three examples share the
+runtime in `mushaf/assets/text-component/`. The reader accepts links such as
+[`?page=511&lines=reflow`](https://digitalkhatt.github.io/digitalkhatt-js/mushaf/?page=511&lines=reflow).
+
+The build fetches only the approved commentaries on 2:254–256 from
+tafsir.app. It checks the source and Madina word ranges against the
+reviewed digests in [tafsir-madina.mjs](demo/tafsir-madina.mjs) before
+writing static JSON. If verification fails, review the affected quotations
+before updating their references. A failed build leaves the last deployment in place.
 
 ### Rebuild the runtime
 

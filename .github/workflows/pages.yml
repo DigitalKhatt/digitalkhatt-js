@@ -1,0 +1,57 @@
+name: Deploy dk-text previews
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/pages.yml'
+      - 'apps/site-angular/**'
+      - 'packages/text-component/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/site-angular/package-lock.json
+      - name: Test the component and the offline npm archive
+        working-directory: packages/text-component
+        run: npm test
+      - name: Install the reader dependencies
+        working-directory: apps/site-angular
+        run: npm ci --no-audit --no-fund
+      - name: Build the previews and verify the Madina quotations
+        working-directory: apps/site-angular
+        run: npm run build:pages
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: apps/site-angular/dist/pages
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

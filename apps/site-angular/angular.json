@@ -51,7 +51,7 @@
                 "output": "assets/text-component"
               },
               {
-                "glob": "{index.html,demo.js,preview.png}",
+                "glob": "{index.html,demo.js,preview.png,favicon.ico}",
                 "input": "../../packages/text-component/demo",
                 "output": "assets/text-component"
               },
@@ -69,6 +69,25 @@
             "browser": "src/main.ts"
           },
           "configurations": {
+            "pages": {
+              "outputPath": { "base": "dist/pages", "browser": "mushaf" },
+              "baseHref": "./",
+              "index": { "input": "pages/mushaf.html", "output": "index.html" },
+              "fileReplacements": [
+                { "replace": "src/environments/environment.ts", "with": "src/environments/environment.prod.ts" },
+                { "replace": "src/app/app.routes.ts", "with": "src/app/app.routes.pages.ts" }
+              ],
+              "assets": [
+                "src/favicon.png",
+                "src/assets/digitalkhatt-logo.svg",
+                {
+                  "glob": "{main.js,core/*.js,assets/**/*,LICENSE}",
+                  "input": "../../packages/text-component",
+                  "output": "assets/text-component"
+                }
+              ],
+              "optimization": { "scripts": true, "styles": true, "fonts": false }
+            },
             "production": {
               "budgets": [
                 {

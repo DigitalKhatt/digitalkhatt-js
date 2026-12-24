@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.ico">
 <title>آية الكرسي · سورة البقرة</title>
 <style>
   * { box-sizing: border-box }
@@ -266,7 +267,7 @@
     request = new AbortController();
     const { signal } = request;
     try {
-      const response = await fetch('./tafsir/' + number + '?edition=madina', { signal });
+      const response = await fetch('./tafsir/' + number + '.json', { signal });
       if (!response.ok) throw new Error('HTTP ' + response.status);
       const { text, passages } = await response.json();
       if (signal.aborted) return;

@@ -46,7 +46,7 @@ const server = createServer((req, res) => {
   if (pathname === '/') return res.writeHead(302, { Location: prefix }).end();
   if (pathname === '/favicon.ico') return res.writeHead(204).end();
   if (commentary && pathname.startsWith(prefix + 'tafsir/'))
-    return commentary(pathname.slice((prefix + 'tafsir/').length), res);
+    return commentary(pathname.slice((prefix + 'tafsir/').length).replace(/\.json$/, ''), res);
   const file = files.get(pathname.endsWith('/') ? pathname + 'index.html' : pathname);
   if (!file) return res.writeHead(404).end();
 

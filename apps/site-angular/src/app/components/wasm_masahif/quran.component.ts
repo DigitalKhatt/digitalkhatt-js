@@ -57,6 +57,7 @@ export class WasmMasahifComponent extends BaseMushafViewerComponent<ReaderPage> 
   protected readonly mushafRoutePrefix = 'wasm';
   private readonly destroyRef = inject(DestroyRef);
   private destroyed = false;
+  readonly standaloneReader = this.route.snapshot.data['standaloneReader'] === true;
   readonly textMode = this.route.snapshot.data['textComponent'] === true;
   // Constructing this service eagerly starts the three-font runtime and worker.
   private readonly quranService = this.textMode ? null : inject(WasmMushafService);

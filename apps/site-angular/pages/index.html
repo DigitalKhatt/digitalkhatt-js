@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quran Text Component · DigitalKhatt</title>
+  <meta name="description" content="Try DigitalKhatt’s dynamic Quranic Arabic justification in a sentence, in Ibn Ashour’s commentary, or throughout the Madina Mushaf.">
+  <link rel="icon" href="favicon.ico">
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; background: #f6f5ee; color: #163731; font: 16px/1.55 system-ui, sans-serif }
+    main { max-width: 1000px; margin: auto; padding: 3rem 5vw }
+    header, footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .8rem }
+    header { border-bottom: 1px solid #d1dbd0; padding-bottom: 1.25rem }
+    a { color: #036556; text-underline-offset: .22em }
+    a:focus-visible { outline: 3px solid #c18036; outline-offset: 4px }
+    header b { letter-spacing: .12em; text-transform: uppercase; font-size: .85rem }
+    small { color: #855827; font-weight: 600; letter-spacing: .05em }
+    h1 { font: 400 clamp(2.3rem, 6vw, 4rem)/1.1 Georgia, serif; margin: 2.2rem 0 .7rem }
+    p { margin: 0 0 2rem; color: #4c625d; max-width: 40em }
+    nav { background: #fffef8; border: 1px solid #d1dbd0; border-radius: 1rem; overflow: hidden }
+    nav a { padding: 1.5rem; display: grid; grid-template-columns: auto 1fr auto; gap: .25rem 1rem; align-items: baseline; color: inherit; text-decoration: none }
+    nav a + a { border-top: 1px solid #d1dbd0 }
+    nav a:hover, nav a:focus-visible { background: #e6f0e9; outline-offset: -4px }
+    nav a::after { content: '→'; grid-column: 3; grid-row: 1; font-size: 1.3rem; color: #036556 }
+    strong { font: 400 clamp(1.4rem, 4vw, 1.9rem)/1.25 Georgia, serif }
+    span { grid-column: 2; color: #4c625d }
+    footer { font-size: .9rem; margin-top: 1.6rem }
+    @media (max-width: 500px) {
+      main { padding: 1.5rem 1rem }
+      nav a { padding: 1rem; column-gap: .7rem }
+      span { grid-column: 1 / -1; font-size: .95rem }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header><b>DigitalKhatt</b><small>Beta preview</small></header>
+    <h1>Quran Text Component</h1>
+    <p>Explore how <code>&lt;dk-text&gt;</code> adjusts letterforms and spacing in the New Madina font as the available width changes.</p>
+    <nav aria-label="Live examples">
+      <a href="demo/"><small>01</small><strong>Interactive demo</strong><span>Resize Ayat al-Kursi, switch between inline and block text, and highlight adjusted letters.</span></a>
+      <a href="tafsir/"><small>02</small><strong>Ibn Ashour’s commentary</strong><span>Read Al-Baqarah 2:254–256 with Quranic quotations embedded in justified Arabic prose.</span></a>
+      <a href="mushaf/"><small>03</small><strong>Madina Mushaf</strong><span>Read all 604 pages. Use the Format menu to keep the original line breaks or let the text reflow.</span></a>
+    </nav>
+    <footer><a href="https://github.com/DigitalKhatt/digitalkhatt-js/tree/main/packages/text-component">Component and examples</a><a href="https://github.com/DigitalKhatt/digitalkhatt-js/issues">Report an issue</a></footer>
+  </main>
+</body>
+</html>
