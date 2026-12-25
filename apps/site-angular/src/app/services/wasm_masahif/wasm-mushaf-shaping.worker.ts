@@ -98,13 +98,8 @@ addEventListener('message', async (event: MessageEvent<ShapePageRequest>) => {
       glyphsVec.delete?.();
     }
 
-    // Mirrors the main thread's own clearAlternates() call at the end of
-    // today's printPage(): shapeMushafPage()'s optimizePage() pass populates
-    // this instance's tempGlyphs cache with entries keyed by a different
-    // GlyphParameters.scalex than displayGlyph() ever uses on the main
-    // thread, so they're never reused there -- without this call they'd
-    // leak across every page shaped on this worker.
-    otLayout.clearAlternates();
+    // The worker and the drawing thread each own a separate outline cache.
+    otLayout.trimAlternates();
     page.delete?.();
     result.originalPage?.delete?.();
     result.delete?.();

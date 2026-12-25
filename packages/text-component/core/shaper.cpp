@@ -102,7 +102,7 @@ class Madina final {
       return cache.front().line;
     }
     if (++trials == 128) {
-      layout->clearAlternates();
+      layout->trimAlternates();
       trials = 0;
     }
     if (cache.size() >= 96) cache.pop_back();

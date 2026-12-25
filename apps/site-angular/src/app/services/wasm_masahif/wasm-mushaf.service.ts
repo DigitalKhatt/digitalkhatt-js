@@ -442,7 +442,7 @@ export class WasmMushafService implements OnDestroy {
     }
 
     ctx.restore();
-    otLayout.clearAlternates();
+    otLayout.trimAlternates();
   }
 
   ngOnDestroy(): void {

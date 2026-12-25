@@ -22,7 +22,21 @@ test('dk-text loads Madina and measures text', async t => {
   assert(shaper.advance(text) > 0);
 });
 
-test('the Angular bundle shapes a line with each linked font', async t => {
+function outline(layout, glyph) {
+  const curves = [];
+  layout.displayGlyph(glyph.codepoint, glyph.lefttatweel, glyph.righttatweel, {
+    beginPath() {},
+    moveTo(x, y) { curves.push([x, y]); },
+    bezierCurveTo(...points) { curves.push(points); },
+    closePath() {},
+    fill() {},
+  });
+  assert(curves.some(points => points.length === 6));
+  assert(curves.every(points => points.every(Number.isFinite)));
+  return curves;
+}
+
+test('each Angular font regenerates the same stretched outlines after clearing alternates', async t => {
   const names = ['madina', 'oldmadina', 'indopak'];
   const { module, layouts } = await loadDigitalKhatt('./wasm/assets/', names);
   t.after(() => Object.values(layouts).forEach(layout => layout.delete()));
@@ -44,6 +58,13 @@ test('the Angular bundle shapes a line with each linked font', async t => {
     assert.equal(page.size(), 1, name);
     const glyphs = page.get(0).glyphs;
     t.after(() => glyphs.delete());
-    assert(glyphs.size() > 0, name);
+    const variants = Array.from({ length: glyphs.size() }, (_, i) => glyphs.get(i))
+      .filter(glyph => glyph.lefttatweel || glyph.righttatweel);
+    assert(variants.length > 0, name);
+    const expected = variants.map(glyph => outline(layouts[name], glyph));
+    layouts[name].trimAlternates();
+    assert.deepEqual(variants.map(glyph => outline(layouts[name], glyph)), expected, name);
+    layouts[name].clearAlternates();
+    assert.deepEqual(variants.map(glyph => outline(layouts[name], glyph)), expected, name);
   }
 });

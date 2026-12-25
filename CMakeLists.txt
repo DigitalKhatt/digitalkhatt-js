@@ -38,6 +38,9 @@ find_program(DK_WEB_TERSER terser HINTS "${EMSCRIPTEN_ROOT_PATH}/node_modules/.b
              NO_CMAKE_FIND_ROOT_PATH REQUIRED)
 add_subdirectory("${DIGITALKHATT_ENGINE_SOURCE_DIR}" libdigitalkhatt)
 target_compile_definitions(harfbuzz PUBLIC HB_NO_DRAW HB_NO_COLOR HB_NO_AAT)
+# MPFont always requests double precision. Both web bundles can resolve
+# MPLib's arithmetic calls at link time without changing the native build.
+target_compile_definitions(mplib PRIVATE DIGITALKHATT_MPLIB_DOUBLE_ONLY)
 include("${DIGITALKHATT_ENGINE_SOURCE_DIR}/wasm/BrowserModule.cmake")
 
 get_target_property(resources digitalkhatt::otlayout DIGITALKHATT_RESOURCE_DIR)
