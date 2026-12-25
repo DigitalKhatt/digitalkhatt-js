@@ -1,0 +1,43 @@
+{
+  "version": 5,
+  "configurePresets": [
+    {
+      "name": "emscripten",
+      "displayName": "Angular and dk-text WebAssembly",
+      "generator": "Ninja Multi-Config",
+      "binaryDir": "${sourceDir}/build/emscripten",
+      "toolchainFile": "${sourceDir}/cmake/emscripten.cmake",
+      "cacheVariables": {
+        "CMAKE_POLICY_VERSION_MINIMUM": "3.5",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+        "DKAYAH_STANDALONE": "OFF"
+      }
+    },
+    {
+      "name": "emscripten-ayah",
+      "inherits": "emscripten",
+      "displayName": "Madina dk-text only",
+      "binaryDir": "${sourceDir}/build/emscripten-ayah",
+      "cacheVariables": { "DKAYAH_STANDALONE": "ON" }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "release-web",
+      "configurePreset": "emscripten",
+      "configuration": "Release",
+      "targets": ["digitalkhatt_web_assets", "dkayah_web_assets"]
+    },
+    {
+      "name": "release-emscripten",
+      "inherits": "release-web",
+      "targets": ["digitalkhatt_web_assets"]
+    },
+    {
+      "name": "release-dkayah-npm",
+      "inherits": "release-web",
+      "configurePreset": "emscripten-ayah",
+      "targets": ["dkayah_web_assets"]
+    }
+  ]
+}

@@ -1,46 +1,159 @@
 {
-  "shared": [
-    "mfplain.mp",
-    "mpost.mp",
-    "vmf.mp"
-  ],
+  "shared": [],
   "fonts": {
     "madina": {
       "project": "madina.mp",
-      "module": "libmadina.wasm",
-      "url": "fonts/madina/libmadina.wasm",
-      "files": [
-        "madina.mp",
-        "features.fea",
-        "parameters.json",
-        "font-project.json",
-        "glyphs.mp",
-        "glyphs-general.mp",
-        "glyphs-tracing.mp"
-      ]
+      "fingerprint": "f73044808337aec64a0dd6e5d86e9d3c4a0631856098e309c7815b266075af1d",
+      "files": []
     },
     "oldmadina": {
       "project": "oldmadina.mp",
-      "module": "liboldmadina.wasm",
-      "url": "fonts/oldmadina/liboldmadina.wasm",
-      "files": [
-        "oldmadina.mp",
-        "features.fea",
-        "parameters.json",
-        "glyphs.mp"
-      ]
+      "fingerprint": "2b3cc6d5448902fbd09a93896991f7fc0d6863ab4756fa01fba3880fcedc76f9",
+      "files": []
     },
     "indopak": {
       "project": "indopak.mp",
-      "module": "libindopak.wasm",
-      "url": "fonts/indopak/libindopak.wasm",
-      "files": [
-        "indopak.mp",
-        "features.fea",
-        "parameters.json",
-        "glyphs.mp"
-      ]
+      "fingerprint": "37ceeac18d9b3dc7348915c1b3b77ffa1fc5ba50d3f2bd3f6182704e4bbb94a7",
+      "files": []
     }
   },
-  "version": "c883a47cdac361d3"
+  "loader": "digitalkhattwasm.js",
+  "pack": {
+    "url": "digitalkhattwasm.data",
+    "files": [
+      [
+        "mfplain.mp",
+        19308
+      ],
+      [
+        "mpost.mp",
+        4212
+      ],
+      [
+        "vmf.mp",
+        37946
+      ],
+      [
+        "fonts/madina/madina.mp",
+        4276
+      ],
+      [
+        "fonts/madina/features.fea",
+        4918
+      ],
+      [
+        "fonts/madina/parameters.json",
+        127970
+      ],
+      [
+        "fonts/madina/font-project.json",
+        17622
+      ],
+      [
+        "fonts/madina/joining.fea",
+        5899
+      ],
+      [
+        "fonts/madina/ligatures.fea",
+        6804
+      ],
+      [
+        "fonts/madina/contextual-forms.fea",
+        6901
+      ],
+      [
+        "fonts/madina/tatweel.fea",
+        14402
+      ],
+      [
+        "fonts/madina/basmala.fea",
+        2979
+      ],
+      [
+        "fonts/madina/cursive.fea",
+        9289
+      ],
+      [
+        "fonts/madina/kerning.fea",
+        20170
+      ],
+      [
+        "fonts/madina/marks.fea",
+        18685
+      ],
+      [
+        "fonts/madina/mark-stacking.fea",
+        17967
+      ],
+      [
+        "fonts/madina/waqf.fea",
+        12472
+      ],
+      [
+        "fonts/madina/tajweed.fea",
+        5925
+      ],
+      [
+        "fonts/madina/justification.fea",
+        19656
+      ],
+      [
+        "fonts/madina/kashida.fea",
+        6249
+      ],
+      [
+        "fonts/madina/justification-policy.fea",
+        13743
+      ],
+      [
+        "fonts/madina/glyphs.mp",
+        296761
+      ],
+      [
+        "fonts/madina/glyphs-general.mp",
+        28542
+      ],
+      [
+        "fonts/madina/glyphs-tracing.mp",
+        304
+      ],
+      [
+        "fonts/oldmadina/oldmadina.mp",
+        771
+      ],
+      [
+        "fonts/oldmadina/features.fea",
+        142463
+      ],
+      [
+        "fonts/oldmadina/parameters.json",
+        134277
+      ],
+      [
+        "fonts/oldmadina/glyphs.mp",
+        257632
+      ],
+      [
+        "fonts/indopak/indopak.mp",
+        2461
+      ],
+      [
+        "fonts/indopak/features.fea",
+        84287
+      ],
+      [
+        "fonts/indopak/parameters.json",
+        102944
+      ],
+      [
+        "fonts/indopak/justification-policy.fea",
+        5768
+      ],
+      [
+        "fonts/indopak/glyphs.mp",
+        286810
+      ]
+    ]
+  },
+  "version": "3c3e5ef557c3d829"
 }

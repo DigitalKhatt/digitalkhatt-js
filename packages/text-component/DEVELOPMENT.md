@@ -223,7 +223,7 @@ before updating their references. A failed build leaves the last deployment in p
 
 ### Rebuild the runtime
 
-From the DigitalKhatt workspace with the engine and Madina checkouts run
+Follow the [build prerequisites and checkout instructions](../../README.md#rebuild-the-webassembly-runtimes). From the root of `digitalkhatt-js`, run
 
 ```sh
 cmake --preset emscripten-ayah
@@ -235,11 +235,11 @@ Madina with `-Oz -flto` in a separate build directory. Madina's factory
 is statically linked into `dkayahwasm.wasm`. This build disables HarfBuzz
 outline drawing, embedded color fonts and Apple Advanced Typography.
 The component draws Madina outlines and applies Tajweed colors on canvas.
-The shared Mushaf build retains its own HarfBuzz configuration and plugins.
+The Angular reader uses the same HarfBuzz configuration and links all three fonts.
 
 Release builds with this preset use Terser to minify the JavaScript loader
 before computing the asset version. CMake looks for Terser in Emscripten's
-`node_modules/.bin` and on the host PATH. Set `-DDKAYAH_TERSER=/path/to/terser`
+`node_modules/.bin` and on the host PATH. Set `-DDK_WEB_TERSER=/path/to/terser`
 to select a different installation. The four runtime downloads are the
 manifest, JavaScript loader, WASM module and packed font data.
 

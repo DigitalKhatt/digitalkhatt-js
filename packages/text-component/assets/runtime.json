@@ -3,6 +3,7 @@
   "fonts": {
     "madina": {
       "project": "madina.mp",
+      "fingerprint": "f73044808337aec64a0dd6e5d86e9d3c4a0631856098e309c7815b266075af1d",
       "files": []
     }
   },
@@ -28,15 +29,15 @@
       ],
       [
         "fonts/madina/features.fea",
-        4891
+        4918
       ],
       [
         "fonts/madina/parameters.json",
-        127851
+        127970
       ],
       [
         "fonts/madina/font-project.json",
-        17260
+        17622
       ],
       [
         "fonts/madina/joining.fea",
@@ -68,7 +69,7 @@
       ],
       [
         "fonts/madina/marks.fea",
-        18633
+        18685
       ],
       [
         "fonts/madina/mark-stacking.fea",
@@ -76,7 +77,7 @@
       ],
       [
         "fonts/madina/waqf.fea",
-        12159
+        12472
       ],
       [
         "fonts/madina/tajweed.fea",
@@ -92,15 +93,15 @@
       ],
       [
         "fonts/madina/justification-policy.fea",
-        14953
+        13743
       ],
       [
         "fonts/madina/glyphs.mp",
-        295634
+        296761
       ],
       [
         "fonts/madina/glyphs-general.mp",
-        17816
+        28542
       ],
       [
         "fonts/madina/glyphs-tracing.mp",
@@ -108,5 +109,5 @@
       ]
     ]
   },
-  "version": "57cf052ccf5e0c74"
+  "version": "de30576b869042af"
 }

@@ -5,43 +5,46 @@ export async function loadDigitalKhatt(assetRoot, fontNames, onStatus, { complex
   const base = new URL(assetRoot, globalThis.location.href);
   const response = await fetch(new URL('runtime.json', base), { cache: 'no-cache' });
   if (!response.ok) throw new Error(`Cannot load the DigitalKhatt runtime manifest (HTTP ${response.status})`);
-  const { version, fonts, shared } = await response.json();
+  const { version, fonts, loader, pack } = await response.json();
   const assetUrl = (path) => {
     const url = new URL(path, base);
     url.searchParams.set('v', version);
     return url.href;
   };
-
-  onStatus?.('Fetching/Compiling WebAssembly');
-  const loader = assetUrl('digitalkhattwasm.js');
-  const { default: createModule } = await import(/* @vite-ignore */ /* webpackIgnore: true */ loader);
-  const libraries = new Map(Object.values(fonts).map(font => [font.module, font.url]));
-  const module = await createModule({
-    dynamicLibraries: [...libraries.keys()],
-    locateFile: path => assetUrl(libraries.get(path) ?? path),
-    noInitialRun: true,
-  });
-
-  async function copyFile(path) {
-    const response = await fetch(assetUrl(path));
-    if (!response.ok) throw new Error(`Cannot load ${path} (HTTP ${response.status})`);
-    const directory = path.lastIndexOf('/');
-    if (directory >= 0) module.FS.mkdirTree('/' + path.slice(0, directory));
-    module.FS.writeFile('/' + path, new Uint8Array(await response.arrayBuffer()));
+  const requested = new Set(fontNames);
+  for (const name of requested) {
+    if (!Object.hasOwn(fonts, name)) throw new Error(`Unknown DigitalKhatt font ${name}`);
   }
 
+  onStatus?.('Fetching/Compiling WebAssembly');
+  const [module, bytes] = await Promise.all([
+    import(/* @vite-ignore */ /* webpackIgnore: true */ assetUrl(loader))
+      .then(({ default: create }) => create({ locateFile: assetUrl, noInitialRun: true })),
+    fetch(assetUrl(pack.url)).then(async result => {
+      if (!result.ok) throw new Error(`Cannot load ${pack.url} (HTTP ${result.status})`);
+      return new Uint8Array(await result.arrayBuffer());
+    }),
+  ]);
+
   onStatus?.('Loading DigitalKhatt fonts');
-  await Promise.all(shared.map(copyFile));
+  let offset = 0;
+  for (const [path, length] of pack.files) {
+    const end = offset + length;
+    if (!path.startsWith('fonts/') || requested.has(path.split('/')[1])) {
+      const slash = path.lastIndexOf('/');
+      if (slash >= 0) module.FS.mkdirTree('/' + path.slice(0, slash));
+      module.FS.writeFile('/' + path, bytes.subarray(offset, end));
+    }
+    offset = end;
+  }
+  if (offset !== bytes.length) throw new Error('Incomplete DigitalKhatt font data');
+
   /** @type {Record<string, any>} */
   const layouts = {};
   try {
-    for (const name of fontNames) {
-      const font = fonts[name];
-      if (!font) throw new Error(`Unknown DigitalKhatt font ${name}`);
-      const directory = `fonts/${name}/`;
-      await Promise.all(font.files.map(file => copyFile(directory + file)));
+    for (const name of requested) {
       try {
-        layouts[name] = new module.OtLayoutMushaf(directory + font.project, complexFormat);
+        layouts[name] = new module.OtLayoutMushaf(`fonts/${name}/${fonts[name].project}`, complexFormat);
       } catch (error) {
         const message = typeof error?.excPtr === 'number'
           ? module.getExceptionMessage(error).join(': ') : String(error);

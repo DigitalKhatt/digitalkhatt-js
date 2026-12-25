@@ -43,7 +43,8 @@ To get more help on the Angular CLI use `ng help` or go check out the [Angular C
 
 ## Source font loading
 
-The Angular app uses the `digitalkhattwasm` bundle in `packages/wasm/assets/`. To rebuild it from the sibling engine and font checkouts, run `cmake --preset emscripten` and `cmake --build --preset release-emscripten` in the DigitalKhatt workspace.
+The Angular app uses the `digitalkhattwasm` bundle in `packages/wasm/assets/`. It links New Madina, Old Madina and IndoPak into one module and loads their sources from one data file.
+Follow the [rebuild instructions](../../README.md#rebuild-the-webassembly-runtimes) and use the `release-emscripten` build preset from the root of `digitalkhatt-js` to update just this bundle.
 
 The [New Madina text reader](http://localhost:4200/text/newmadina) uses `<dk-text>` and shares the controls of the [WASM reader](http://localhost:4200/wasm/newmadina). Use **Switch Mushaf** to compare the two on the same page.
 
