@@ -9,7 +9,7 @@ block. Letterforms and word spacing adjust as the available width changes.
 
 - [Interactive demo](https://digitalkhatt.github.io/digitalkhatt-js/demo/) — change the width and font size, then highlight adjusted letters.
 - [Ibn Ashour’s commentary](https://digitalkhatt.github.io/digitalkhatt-js/tafsir/) — see Quranic quotations in justified Arabic prose.
-- [Madina Mushaf](https://digitalkhatt.github.io/digitalkhatt-js/mushaf/) — read all 604 pages with the original line breaks or let the text reflow.
+- [Madina Mushaf](https://digitalkhatt.github.io/digitalkhatt-js/mushaf/) — compare Original V4 and Optimized layouts across 604 pages or let the text reflow.
 
 [![Ayat al-Kursi in the Madina font with Tajweed colors, flowing between two phrases of ordinary Arabic text](https://digitalkhatt.github.io/digitalkhatt-js/demo/preview.png)](https://digitalkhatt.github.io/digitalkhatt-js/demo/)
 

@@ -12,7 +12,8 @@ import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { SidebarContentsService } from '../../services/navigation/sidebarcontents';
 import { AboutComponent } from '../about/about.component';
 import { PageNumberBoxComponent } from '../page-number-box/page-number-box.component';
-import { MushafLayoutType, NewMadinahQuranTextService, OldMadinahQuranTextService, QuranTextIndopak15Service, QuranTextService, mushafTypeToRouteSegment } from '../../services/qurantext.service';
+import { MushafLayoutType, QuranTextService, mushafTypeToRouteSegment } from '../../services/qurantext.service';
+import { readerEdition } from '../../services/reader-editions';
 import { RenderingStates } from './rendering_states';
 
 export const MIN_SCALE = 0.25;
@@ -192,7 +193,17 @@ export abstract class BaseMushafViewerComponent<TView extends MushafPageView> im
 
     this.debug = this.route.snapshot.queryParams.debug !== undefined;
 
-    this.applyMushafLayoutType(mushafLayoutType);
+    const edition: QuranTextService = route.snapshot.data['textLayout'];
+    if (edition) {
+      this.mushafType = edition.mushafType;
+      this.quranTextService = edition;
+      const { pageWidth, pageHeight, leftMargin } = edition.geometry;
+      const unit = BaseMushafViewerComponent.DEFAULT_SCALE;
+      this.pageSize = { width: pageWidth * unit, height: pageHeight * unit, marginWidth: leftMargin * unit };
+      this.defaultFontSize = 1000 * unit;
+    } else {
+      this.applyMushafLayoutType(mushafLayoutType);
+    }
 
     this.router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
       if (event instanceof NavigationEnd) {
@@ -245,23 +256,9 @@ export abstract class BaseMushafViewerComponent<TView extends MushafPageView> im
   // masahif in place (same component instance, no route navigation) -- see
   // WasmMasahifComponent.switchMushaf().
   protected applyMushafLayoutType(mushafLayoutType: MushafLayoutType): void {
-    switch (mushafLayoutType) {
-      case MushafLayoutType.OldMadinah:
-        this.mushafType = MushafLayoutType.OldMadinah;
-        this.quranTextService = OldMadinahQuranTextService;
-        this.defaultFontSize = this.pageSize.width / (16400 / 1000);
-        break;
-      case MushafLayoutType.IndoPak15Lines:
-        this.mushafType = MushafLayoutType.IndoPak15Lines;
-        this.quranTextService = QuranTextIndopak15Service;
-        this.defaultFontSize = this.pageSize.width / (16400 / 1000);
-        break;
-      default:
-        this.mushafType = MushafLayoutType.NewMadinah;
-        this.quranTextService = NewMadinahQuranTextService;
-        this.defaultFontSize = this.pageSize.width / (16200 / 1000);
-        break;
-    }
+    this.quranTextService = readerEdition(mushafLayoutType);
+    this.mushafType = this.quranTextService.mushafType;
+    this.defaultFontSize = this.pageSize.width / (this.quranTextService.textWidth / 1000);
   }
 
   ngOnInit() {

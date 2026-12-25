@@ -34,6 +34,8 @@ export interface AyahLayout {
 
 export default class TextComponent extends HTMLElement {
   readonly layout?: AyahLayout | null;
+  /** First rendered baseline in CSS pixels from the top of the host. */
+  readonly firstBaseline: number;
   /** Extra vertical space in CSS pixels needed to clear the preceding rendered line. */
   extraLeadingAfter(previous: TextComponent): number;
   drawText(): Promise<void>;

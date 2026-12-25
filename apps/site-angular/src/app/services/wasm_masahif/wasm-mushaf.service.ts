@@ -1,9 +1,7 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
-import {
-  MushafLayoutType, NewMadinahQuranTextService,
-  OldMadinahQuranTextService, QuranTextIndopak15Service, QuranTextService
-} from '../../services/qurantext.service';
+import { MushafLayoutType } from '../../services/qurantext.service';
+import { readerEdition } from '../../services/reader-editions';
 import { loadWasmModuleWithAllFonts } from './wasm-mushaf-bootstrap';
 
 // Matches OtLayout::InterLineSpacing (design units) used by the C++ page
@@ -66,11 +64,6 @@ export class WasmMushafService implements OnDestroy {
 
   private module: any;
   private otLayouts: Record<MushafLayoutType, any> = {} as any;
-  private readonly quranTextServices: Record<MushafLayoutType, QuranTextService> = {
-    [MushafLayoutType.NewMadinah]: NewMadinahQuranTextService,
-    [MushafLayoutType.OldMadinah]: OldMadinahQuranTextService,
-    [MushafLayoutType.IndoPak15Lines]: QuranTextIndopak15Service,
-  } as any;
   private readonly statusSubject = new BehaviorSubject({ error: null, message: '' });
   readonly statusObserver = this.statusSubject.asObservable();
   // Decorative sura-name frame, drawn around LineType.Sura lines the same
@@ -343,7 +336,7 @@ export class WasmMushafService implements OnDestroy {
     token: any, tajweedColor: boolean, applyForce: boolean, fontScale: number): Promise<void> {
     if (token.isCancelled()) return;
 
-    const quranTextService = this.quranTextServices[mushafType];
+    const quranTextService = readerEdition(mushafType);
     const pageText = quranTextService.quranText[pageIndex];
     const lineInfos = [];
     const textLines: string[] = [];

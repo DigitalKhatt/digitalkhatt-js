@@ -12,10 +12,8 @@ import { saveAs } from 'file-saver-es';
 import { commonModules } from '../../app.config';
 import { SidebarContentsService } from '../../services/navigation/sidebarcontents';
 import { OPENTYPE_FONT_FAMILIES } from '../../services/opentype-fonts';
-import {
-  MushafLayoutType, NewMadinahQuranTextService, OldMadinahQuranTextService,
-  QuranTextIndopak15Service, mushafTypeFromRouteSegment
-} from '../../services/qurantext.service';
+import { MushafLayoutType, mushafTypeFromRouteSegment } from '../../services/qurantext.service';
+import { readerEdition } from '../../services/reader-editions';
 import { TajweedService } from '../../services/tajweed.service';
 import { BaseMushafViewerComponent, DEFAULT_CACHE_SIZE, PDFPageViewBuffer } from '../mushaf-viewer/base-mushaf-viewer.component';
 import { MushafSelectorComponent } from '../mushaf-viewer/mushaf-selector.component';
@@ -156,9 +154,9 @@ export class OTFMushafComponent extends BaseMushafViewerComponent<PageView> impl
 
   saveTajweed(): void {
     const editions = {
-      NewMadinah: NewMadinahQuranTextService,
-      OldMadinah: OldMadinahQuranTextService,
-      IndoPak15Lines: QuranTextIndopak15Service,
+      NewMadinah: readerEdition(MushafLayoutType.NewMadinah),
+      OldMadinah: readerEdition(MushafLayoutType.OldMadinah),
+      IndoPak15Lines: readerEdition(MushafLayoutType.IndoPak15Lines),
     };
     const quranText = {};
     const tajweedResult = {};

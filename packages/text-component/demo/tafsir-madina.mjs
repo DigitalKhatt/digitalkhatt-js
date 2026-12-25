@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { quranText } from '../../../apps/site-angular/src/app/services/quran_text_madina.ts';
+import corpus from '../../../apps/site-angular/src/app/services/madina/corpus.json' with { type: 'json' };
 
 // One entry per ﴿…﴾ in source order: surah:ayah:first-last (one-based,
 // inclusive). The first quotation on each page is the complete ayah.
@@ -49,36 +49,31 @@ const reviewed = {
 
 const digest = text => createHash('sha256').update(text).digest('hex');
 
-// Follow the printed verse markers across line and page boundaries.
-// Only the basmala of al-Fatiha is numbered. Never normalize the tokens.
-function indexMushaf(pages) {
+// The corpus excludes structural headings and unnumbered basmalas. A word
+// can contain an internal space after ۞, so keep database tokens intact.
+function indexMushaf(tokens) {
   const ayahs = new Map();
-  let surah = 0, ayah = 1, words = [];
-  for (const line of pages.flat()) {
-    if (line.startsWith('سُورَةُ ')) {
-      if (words.length) throw new Error('Unterminated ayah before ' + line);
-      surah++;
-      ayah = 1;
+  let surah = 0, ayah = 0, words = [];
+  for (const word of tokens) {
+    if (!word.startsWith('۝')) {
+      words.push(word);
       continue;
     }
-    if (line === 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ') continue;
-    for (const word of line.split(/ +/)) {
-      if (!word.startsWith('۝')) {
-        words.push(word);
-        continue;
-      }
-      const number = word.slice(1).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
-      if (Number(number) !== ayah || !words.length) throw new Error('Bad verse marker ' + word);
-      ayahs.set(surah + ':' + ayah, { words, marker: word });
-      ayah++;
-      words = [];
+    const number = Number(word.slice(1).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+    if (number === 1) {
+      surah++;
+      ayah = 0;
     }
+    if (number !== ayah + 1 || !words.length) throw new Error('Bad verse marker ' + word);
+    ayah = number;
+    ayahs.set(surah + ':' + ayah, { words, marker: word });
+    words = [];
   }
   if (surah !== 114 || ayahs.size !== 6236 || words.length) throw new Error('Incomplete Madina Mushaf');
   return ayahs;
 }
 
-const mushaf = indexMushaf(quranText);
+const mushaf = indexMushaf(corpus.words);
 
 export function madinaPassages(verse, text) {
   const page = reviewed[verse];

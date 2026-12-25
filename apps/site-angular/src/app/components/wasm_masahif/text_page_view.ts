@@ -1,6 +1,5 @@
 import type TextComponent from '../../../../../../packages/text-component/main';
-import { quranText } from '../../services/quran_text_madina';
-import { LineType, NewMadinahQuranTextService as madina } from '../../services/qurantext.service';
+import { LineType, QuranTextService } from '../../services/qurantext.service';
 import { MushafPageView, PageFormat } from '../mushaf-viewer/base-mushaf-viewer.component';
 import { RenderingStates } from '../mushaf-viewer/rendering_states';
 
@@ -19,15 +18,15 @@ interface TextOptions {
 
 // The source page is always the navigation unit. Only adjacent content lines
 // may reflow together. Keep the original combining characters and CGJs.
-function passages(page: number, originalLines: boolean) {
-  const result: { text: string, type: LineType, line: number, ratio: number }[] = [];
-  quranText[page].forEach((text, line) => {
-    const { lineType: type, lineWidthRatio: ratio } = madina.getLineInfo(page, line);
+function passages(edition: QuranTextService, page: number, originalLines: boolean) {
+  const result: { text: string, type: LineType, line: number, ratio: number, gapBefore: number }[] = [];
+  edition.quranText[page].forEach((text, line) => {
+    const { lineType: type, lineWidthRatio: ratio, gapBefore } = edition.getLineInfo(page, line);
     const last = result[result.length - 1];
-    if (!originalLines && type === LineType.Content && last?.type === type) {
+    if (!originalLines && !gapBefore && type === LineType.Content && last?.type === type) {
       last.text += ' ' + text;
     } else {
-      result.push({ text, type, line, ratio });
+      result.push({ text, type, line, ratio, gapBefore });
     }
   });
   return result;
@@ -40,7 +39,8 @@ export class TextPageView implements MushafPageView {
   private pending?: HTMLElement;
   private height: number;
 
-  constructor(readonly div: HTMLElement, private page: number, private viewport: PageFormat) {
+  constructor(readonly div: HTMLElement, private page: number, private viewport: PageFormat,
+              private edition: QuranTextService) {
     this.id = page + 1;
     this.height = viewport.height;
     this.update(viewport);
@@ -57,6 +57,11 @@ export class TextPageView implements MushafPageView {
       this.current.style.transform = 'scale(' + viewport.width / parseFloat(this.current.style.width) + ')';
     }
     if (!duringZoom) this.markStaleForRerender();
+  }
+
+  setEdition(edition: QuranTextService) {
+    this.edition = edition;
+    this.markStaleForRerender();
   }
 
   markStaleForRerender() {
@@ -88,16 +93,32 @@ export class TextPageView implements MushafPageView {
     sheet.dir = 'rtl';
     sheet.style.visibility = 'hidden';
     sheet.style.width = this.viewport.width + 'px';
-    // Match the WASM reader's 17,000-unit page with two 400-unit margins.
-    sheet.style.fontSize = (this.viewport.width / 17) + 'px';
+    const { pageWidth, leftMargin, rightMargin, topSpace, lineSpacing } = this.edition.geometry;
+    const unit = this.viewport.width / pageWidth;
+    const full = pageWidth - leftMargin - rightMargin;
+    const pitch = lineSpacing * Math.max(1, options.fontScale);
+    // Keep the first baseline inside the page when the user enlarges the font.
+    const baseline = pitch / 2 + 350 * options.fontScale;
+    const top = Math.max(0, topSpace - baseline) * unit;
+    sheet.style.fontSize = (unit * 1000) + 'px';
+    sheet.style.padding = top + 'px ' + rightMargin * unit + 'px 0 ' + leftMargin * unit + 'px';
     sheet.classList.toggle('original-lines', options.originalLines);
-    sheet.style.setProperty('--pitch', Math.max(1, options.fontScale) * 1.8 + 'em');
+    sheet.style.setProperty('--pitch', pitch * unit + 'px');
+    // Signed interval changes were measured for the fixed, 100% proof.
+    // Reflow and other font sizes require independent collision checks.
+    const useProof = options.originalLines && options.fontScale === 1 && this.edition.adaptiveInterline;
     const elements: TextComponent[] = [];
-    for (const { text, type, line, ratio } of passages(this.page, options.originalLines)) {
+    const baselines: number[] = [];
+    let nextBaseline = top + baseline * unit;
+    for (const { text, type, line, ratio, gapBefore } of passages(this.edition, this.page, options.originalLines)) {
       const title = type === LineType.Sura;
       const row = document.createElement(title ? 'h2' : 'div');
       row.dataset.line = String(line);
-      if (this.page < 2 && line === 1) row.style.marginTop = '3em';
+      if (gapBefore) row.style.marginTop = gapBefore * unit + 'px';
+      const delta = useProof ? this.edition.getLineInfo(this.page, line).spacingChange : 0;
+      nextBaseline += (gapBefore + delta) * unit;
+      baselines.push(nextBaseline);
+      nextBaseline += pitch * unit;
       const element = document.createElement('dk-text');
       element.textContent = text;
       // Keep the title inside the decorative frame at the largest scale.
@@ -107,6 +128,8 @@ export class TextPageView implements MushafPageView {
       if (options.originalLines && (type === LineType.Content || ratio < 1)) {
         element.setAttribute('single-line', '');
         element.style.width = (ratio * 100) + '%';
+        // CSS rounds both margins and each percentage width independently.
+        element.style.setProperty('--dk-line-width', String(Math.round(full * ratio / options.fontScale)));
       } else if (type === LineType.Content) {
         element.setAttribute('block', '');
       }
@@ -124,15 +147,21 @@ export class TextPageView implements MushafPageView {
       console.error('Could not render Madina page', this.id, error);
     }
     if (this.pending !== sheet) return;
-    if (options.originalLines) {
-      // Transparent canvas edges may overlap. Spend the page's vertical
-      // padding only where actual ink would touch across two components.
-      const gaps = elements.map((el, i) => i ? el.extraLeadingAfter(elements[i - 1]) : 0);
-      const total = gaps.reduce((sum, gap) => sum + gap, 0);
-      if (total) {
-        sheet.style.paddingBlock = 'max(0px, calc(.15em - ' + total / 2 + 'px))';
+    if (options.originalLines && !sheet.classList.contains('plain-text')) {
+      // Anchor to the sheet so CSS rounding of the pitch cannot accumulate
+      // across rows. Ink padding above tall marks also varies between lines.
+      const origin = sheet.getBoundingClientRect().top;
+      const offsets = elements.map((el, i) => origin + baselines[i] -
+        el.getBoundingClientRect().top - el.firstBaseline);
+      offsets.forEach((offset, i) => {
+        elements[i].parentElement.style.setProperty('--baseline-offset', offset + 'px');
+      });
+      // Never apply a second correction to the native proof.
+      if (!useProof) {
+        const gaps = elements.map((el, i) => i ? el.extraLeadingAfter(elements[i - 1]) : 0);
         gaps.forEach((gap, i) => {
-          if (gap) elements[i].parentElement.style.marginTop = gap + 'px';
+          const row = elements[i].parentElement;
+          if (gap) row.style.marginTop = ((parseFloat(row.style.marginTop) || 0) + gap) + 'px';
         });
       }
     }

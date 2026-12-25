@@ -75,7 +75,8 @@
               "index": { "input": "pages/mushaf.html", "output": "index.html" },
               "fileReplacements": [
                 { "replace": "src/environments/environment.ts", "with": "src/environments/environment.prod.ts" },
-                { "replace": "src/app/app.routes.ts", "with": "src/app/app.routes.pages.ts" }
+                { "replace": "src/app/app.routes.ts", "with": "src/app/app.routes.pages.ts" },
+                { "replace": "src/app/services/reader-editions.ts", "with": "pages/unused-edition.ts" }
               ],
               "assets": [
                 "src/favicon.png",

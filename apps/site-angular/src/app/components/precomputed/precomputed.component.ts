@@ -19,7 +19,8 @@ import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterOutlet } from 
 import { AboutComponent } from '../about/about.component';
 import { RenderingStates } from './rendering_states';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { MushafLayoutType, NewMadinahQuranTextService, OldMadinahQuranTextService, QuranTextIndopak15Service, QuranTextService, MUSHAFLAYOUTTYPE } from '../../services/qurantext.service';
+import { MushafLayoutType, QuranTextService, MUSHAFLAYOUTTYPE } from '../../services/qurantext.service';
+import { readerEdition } from '../../services/reader-editions';
 import { TajweedService } from '../../services/tajweed.service';
 import { saveAs } from 'file-saver-es';
 import { commonModules } from '../../app.config';
@@ -217,23 +218,9 @@ export class PrecomputedComponent implements OnInit, AfterViewInit, OnDestroy {
     this.debug = this.route.snapshot.queryParams.debug !== undefined;
 
 
-    switch (mushafLayoutType) {
-      case MushafLayoutType.OldMadinah:
-        this.mushafType = MushafLayoutType.OldMadinah;
-        this.quranTextService = OldMadinahQuranTextService;
-        this.defaultFontSize = PrecomputedComponent.DEFAULT_PAGE_SIZE.width / (16400  / 1000);
-        break;
-      case MushafLayoutType.IndoPak15Lines:
-        this.mushafType = MushafLayoutType.IndoPak15Lines;
-        this.quranTextService = QuranTextIndopak15Service;
-        this.defaultFontSize = PrecomputedComponent.DEFAULT_PAGE_SIZE.width / (16400 / 1000);
-        break;
-      default:
-        this.mushafType = MushafLayoutType.NewMadinah;
-        this.quranTextService = NewMadinahQuranTextService;
-        this.defaultFontSize = PrecomputedComponent.DEFAULT_PAGE_SIZE.width / (16200 / 1000);
-        break;
-    }
+    this.quranTextService = readerEdition(mushafLayoutType);
+    this.mushafType = this.quranTextService.mushafType;
+    this.defaultFontSize = PrecomputedComponent.DEFAULT_PAGE_SIZE.width / (this.quranTextService.textWidth / 1000);
 
 
     let nbav = window as any;

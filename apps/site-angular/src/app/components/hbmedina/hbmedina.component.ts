@@ -10,7 +10,8 @@ import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { loadAndCacheFont, loadHarfbuzz } from "./harfbuzz"
-import { MushafLayoutType, MUSHAFLAYOUTTYPE, NewMadinahQuranTextService, OldMadinahQuranTextService, QuranTextIndopak15Service, QuranTextService } from '../../services/qurantext.service';
+import { MushafLayoutType, MUSHAFLAYOUTTYPE } from '../../services/qurantext.service';
+import { readerEdition } from '../../services/reader-editions';
 import { TajweedService } from '../../services/tajweed.service';
 import { saveAs } from 'file-saver-es';
 import { commonModules } from '../../app.config';
@@ -161,22 +162,7 @@ export class HBMedinaComponent extends BaseMushafViewerComponent<PageView> imple
 
   getTajweedData(mushafTypeName: string) {
 
-    let textService: QuranTextService;
-
-    const mushafType = MushafLayoutType[mushafTypeName];
-
-    switch (mushafType) {
-      case MushafLayoutType.OldMadinah:
-        textService = OldMadinahQuranTextService;
-        break;
-      case MushafLayoutType.IndoPak15Lines:
-        textService = QuranTextIndopak15Service;
-        break;
-      default:
-        textService = NewMadinahQuranTextService;
-        break;
-    }
-
+    const textService = readerEdition(MushafLayoutType[mushafTypeName]);
     const quranText = textService.quranText;
 
     const tajweedResult = new Map();

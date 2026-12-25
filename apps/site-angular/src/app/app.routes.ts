@@ -1,3 +1,4 @@
+import { resolveMadinaLayout } from './services/mushaf-layout';
 import { Routes } from '@angular/router';
 import { HBMedinaComponent } from './components/hbmedina/hbmedina.component';
 import { AboutComponent } from './components/about/about.component';
@@ -78,6 +79,8 @@ export const routes: Routes = [
   {
     path: 'text/newmadina',
     component: WasmMasahifComponent,
+    runGuardsAndResolvers: 'paramsOrQueryParamsChange',
+    resolve: { textLayout: resolveMadinaLayout },
     data: { textComponent: true },
   },
   {

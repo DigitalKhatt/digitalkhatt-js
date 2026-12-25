@@ -31,6 +31,14 @@
           <span matSuffix style="padding-right:5px;">/ {{totalPages}}</span>
         </mat-form-field>
       </div>
+      @if (textMode) {
+        <div class="layout-choice" role="group" aria-label="Page layout">
+          <button type="button" [attr.aria-pressed]="layoutName === 'v4'"
+                  (click)="selectLayout('v4')">Original V4</button>
+          <button type="button" [attr.aria-pressed]="layoutName === 'optimized'"
+                  (click)="selectLayout('optimized')">Optimized</button>
+        </div>
+      }
       <form [formGroup]="form" style="color:black;display: flex;flex-direction: row;align-items: center;">
         <button class="small-icon-button" mat-mini-fab (click)="zoomOut()" style="margin-right: 8px">
           <mat-icon>remove</mat-icon>
@@ -70,7 +78,7 @@
           @if (textMode) {
             <div mat-menu-item>
               <mat-icon>format_align_justify</mat-icon>
-              <mat-slide-toggle [formControl]="originalLinesCtrl">Keep original lines</mat-slide-toggle>
+              <mat-slide-toggle [formControl]="originalLinesCtrl">Use fixed line breaks</mat-slide-toggle>
             </div>
             <div mat-menu-item>
               <mat-icon>highlight</mat-icon>

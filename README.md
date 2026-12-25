@@ -10,7 +10,7 @@ Try the [live previews on GitHub Pages](https://digitalkhatt.github.io/digitalkh
 
 - [Interactive demo](https://digitalkhatt.github.io/digitalkhatt-js/demo/) — adjust the width, font size and justification.
 - [Ibn Ashour’s commentary](https://digitalkhatt.github.io/digitalkhatt-js/tafsir/) — read Al-Baqarah 2:254–256 with inline Quranic quotations.
-- [Madina Mushaf](https://digitalkhatt.github.io/digitalkhatt-js/mushaf/) — keep the original line breaks or reflow each page.
+- [Madina Mushaf](https://digitalkhatt.github.io/digitalkhatt-js/mushaf/) — compare Original V4 and Optimized line breaks or reflow each page.
 
 See the [package README](packages/text-component/README.md) for installation and examples,
 or [run the demos locally](packages/text-component/DEVELOPMENT.md#run-the-demos-locally).

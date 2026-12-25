@@ -1,9 +1,4 @@
-import { Injectable, InjectionToken } from '@angular/core';
-
-import { quranText as quranTextOldMadinah } from './quran_text_old_madinah'
-import { quranText as quranTextIndopak15 } from './quran_text_indopak_15'
-import { quranText as quranTextNewMadinah } from './quran_text_madina'
-
+import { InjectionToken } from '@angular/core';
 
 export enum LineType {
   Content = 0,
@@ -47,257 +42,109 @@ export function mushafTypeFromRouteSegment(segment: string | null): MushafLayout
   }
 }
 
-@Injectable({
-  providedIn: 'root',
-})
+export interface PageGeometry {
+  paperWidthMM?: number;
+  pageWidth: number;
+  pageHeight: number;
+  leftMargin: number;
+  rightMargin: number;
+  topSpace: number;
+  lineSpacing: number;
+}
+
+// One-based inclusive word ranges or structural references. Only exceptional
+// lines need a target width or extra space. The last field is a signed adjustment to the preceding interval (FU).
+type Row = [number | 'surah_name' | 'basmallah', number, number?, number?, number?];
+interface Layout {
+  structureFingerprint: string;
+  corpus: string;
+  geometry: PageGeometry;
+  interline?: { enabled: boolean };
+  pages: (string | number)[][][];
+}
+
+interface Corpus {
+  structureFingerprint: string;
+  id: string;
+  words: string[];
+  titles: string[];
+  basmalas: string[];
+}
+
+interface LineInfo {
+  lineType: LineType;
+  lineWidthRatio: number;
+  gapBefore: number;
+  spacingChange: number;
+  sajda?: { startWordIndex: number; endWordIndex: number; text: string };
+}
+
 export class QuranTextService {
+  readonly geometry: PageGeometry;
+  readonly textWidth: number;
+  readonly adaptiveInterline: boolean;
+  readonly quranText: string[][];
+  readonly outline: { name: string; pageIndex: number; lineIndex: number }[] = [];
+  readonly sajdas: { pageIndex: number; lineIndex: number; startWordIndex: number; endWordIndex: number }[] = [];
+  private readonly quranInfo: LineInfo[][] = [];
 
-  private quranInfo: any[];
-  private _outline: any[] = [];
-  private _quranText: string[][];
-  private _sajsdas: any[] = [];
-
-  private oldMadinaLineWidths = new Map([
-    [600 * 15 + 9, 0.84],
-    [602 * 15 + 5, 0.61],
-    [602 * 15 + 15, 0.59],
-    [603 * 15 + 10, 0.68],
-    [604 * 15 + 4, 0.836],
-    [604 * 15 + 9, 0.836],
-    [604 * 15 + 14, 0.717],
-    [604 * 15 + 15, 0.54],
-  ]);
-
-  private newMadinaLineWidths = new Map([
-    [255 * 15 + 2, 0.74],
-    [528 * 15 + 9, 0.6],
-    [534 * 15 + 6, 0.7],
-    [545 * 15 + 6, 0.75],
-    [586 * 15 + 1, 0.81],
-    [593 * 15 + 2, 0.81],
-    [594 * 15 + 5, 0.63],
-    [600 * 15 + 10, 0.75],
-    [602 * 15 + 5, 0.63],
-    [602 * 15 + 11, 0.9],
-    [602 * 15 + 15, 0.53],
-    [603 * 15 + 10, 0.66],
-    [603 * 15 + 15, 0.60],
-    [604 * 15 + 4, 0.55],
-    [604 * 15 + 9, 0.55],
-    [604 * 15 + 14, 0.675],
-    [604 * 15 + 15, 0.5],
-  ]);
-
-  private indoPak15LineWidths = new Map([
-    [255 * 15 + 4, 0.9],
-    [312 * 15 + 4, 0.6],
-    [331 * 15 + 12, 0.7],
-    [349 * 15 + 15, 0.9],
-    [396 * 15 + 8, 0.7],
-    [417 * 15 + 15, 0.8],
-    [440 * 15 + 7, 0.5],
-    [452 * 15 + 11, 0.8],
-    [495 * 15 + 11, 0.8],
-    [498 * 15 + 7, 0.7],
-    [510 * 15 + 15, 0.6],
-    [523 * 15 + 8, 0.8],
-    [528 * 15 + 11, 0.7],
-    [531 * 15 + 7, 0.7],
-    [548 * 15 + 15, 0.5],
-    [554 * 15 + 9, 0.7],
-    [569 * 15 + 10, 0.8],
-    [573 * 15 + 12, 0.3],
-    [576 * 15 + 2, 0.5],
-    [577 * 15 + 15, 0.5],
-    [580 * 15 + 5, 0.7],
-    [581 * 15 + 15, 0.5],
-    [584 * 15 + 2, 0.3],
-    [590 * 15 + 10, 0.8],
-    [591 * 15 + 11, 0.5],
-    [592 * 15 + 8, 0.7],
-    [594 * 15 + 2, 0.8],
-    [595 * 15 + 3, 0.6],
-    [596 * 15 + 4, 0.7],
-    [596 * 15 + 15, 0.6],
-    [598 * 15 + 9, 0.8],
-    [599 * 15 + 15, 0.5],
-    [602 * 15 + 2, 0.5],
-    [602 * 15 + 15, 0.5],
-    [605 * 15 + 10, 0.5],
-    [606 * 15 + 2, 0.5],
-    [606 * 15 + 9, 0.8],
-    [606 * 15 + 15, 0.7],
-    [609 * 15 + 11, 0.7],
-    [609 * 15 + 15, 0.7],
-    [610 * 15 + 5, 0.5],
-    [610 * 15 + 10, 0.7],
-  ]);
-
-  adjustText(text) {
-    let newText = text.replaceAll("\u0627\u0653", "\u0627\u034F\u0653");
-    newText = newText.replaceAll("\u0627\u0654", "\u0627\u034F\u0654\u034F");
-    newText = newText.replaceAll("\u0648\u0654", "\u0648\u034F\u0654\u034F");
-    newText = newText.replaceAll("\u064A\u0654", "\u064A\u034F\u0654\u034F");
-    return newText;
-  }
-
-  constructor(qt: string[][], public mushafType: MushafLayoutType) {
-
-    //const t0 = performance.now()
-    // Correct hamza reordering otherwise the feature applied to the base is also applied to the fatha    
-    let qurantext = qt.map(page => page.map(line => this.adjustText(line)));
-
-    this._quranText = qurantext;
-
-    const start = performance.now();
-
-    const suraWord = "سُورَةُ";
-    const bism = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ";
-
-    const surabismpattern = "^(?<sura>"
-      + suraWord + " .*)|(?<bism>"
-      + bism
-      + "|" + "بِّسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ"
-      + "|" + "بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ ۝" // indopak
-      + ")$";
-
-    let sajdapatterns = "(وَٱسْجُدْ) وَٱقْتَرِب|(خَرُّوا۟ سُجَّدࣰا)|(وَلِلَّهِ يَسْجُدُ)|(يَسْجُدُونَ)۩|(فَٱسْجُدُوا۟ لِلَّهِ)|(وَٱسْجُدُوا۟ لِلَّهِ)|(أَلَّا يَسْجُدُوا۟ لِلَّهِ)|(وَخَرَّ رَاكِعࣰا)|(يَسْجُدُ لَهُ)|(يَخِرُّونَ لِلْأَذْقَانِ سُجَّدࣰا)|(ٱسْجُدُوا۟) لِلرَّحْمَٰنِ|ٱرْكَعُوا۟ (وَٱسْجُدُوا۟)"; // sajdapatterns.replace("\u0657", "\u08F0").replace("\u065E", "\u08F1").replace("\u0656", "\u08F2");
-    sajdapatterns = this.adjustText(sajdapatterns);
-
-    const sajdaRegExpr = new RegExp(sajdapatterns, "du")
-
-
-    const regexpr = new RegExp(surabismpattern, "u")
-
-
-    const madinaLineWidths = mushafType == MushafLayoutType.OldMadinah ? this.oldMadinaLineWidths
-      : mushafType == MushafLayoutType.NewMadinah ? this.newMadinaLineWidths
-        : this.indoPak15LineWidths;
-
-    if (mushafType === MushafLayoutType.OldMadinah) {
-      const ratio = 0.9;
-      for (let pageIndex = 0; pageIndex < 2; pageIndex++) {
-        const pageNumber = pageIndex + 1
-        madinaLineWidths.set(pageNumber * 15 + 2, ratio * (pageIndex === 0 ? 0.5 : 0.43))
-        madinaLineWidths.set(pageNumber * 15 + 3, ratio * 0.7)
-        madinaLineWidths.set(pageNumber * 15 + 4, ratio * 0.9)
-        madinaLineWidths.set(pageNumber * 15 + 5, ratio)
-        madinaLineWidths.set(pageNumber * 15 + 6, ratio * 0.9)
-        madinaLineWidths.set(pageNumber * 15 + 7, ratio * 0.7)
-        madinaLineWidths.set(pageNumber * 15 + 8, ratio * 0.4)
-      }
-    } else if (mushafType == MushafLayoutType.NewMadinah) {      
-      for (let pageIndex = 0; pageIndex < 2; pageIndex++) {
-        const ratio = pageIndex === 0 ? 0.95 : 0.95;
-        const pageNumber = pageIndex + 1
-        madinaLineWidths.set(pageNumber * 15 + 2, ratio * (pageIndex === 0 ? 0.5 : 0.45))
-        madinaLineWidths.set(pageNumber * 15 + 3, ratio * 0.7)
-        madinaLineWidths.set(pageNumber * 15 + 4, ratio * 0.9)
-        madinaLineWidths.set(pageNumber * 15 + 5, ratio)
-        madinaLineWidths.set(pageNumber * 15 + 6, ratio * 0.9)
-        madinaLineWidths.set(pageNumber * 15 + 7, ratio * 0.7)
-        madinaLineWidths.set(pageNumber * 15 + 8, ratio * 0.4)
-      }
-    } else {
-      const ratio = 0.7;
-      for (let pageIndex = 0; pageIndex < 2; pageIndex++) {
-        const pageNumber = pageIndex + 1
-        madinaLineWidths.set(pageNumber * 15 + 2, ratio * 0.8)
-        madinaLineWidths.set(pageNumber * 15 + 3, ratio)
-        madinaLineWidths.set(pageNumber * 15 + 4, ratio)
-        madinaLineWidths.set(pageNumber * 15 + 5, ratio)
-        madinaLineWidths.set(pageNumber * 15 + 6, ratio)
-        madinaLineWidths.set(pageNumber * 15 + 7, ratio)
-        madinaLineWidths.set(pageNumber * 15 + 8, ratio)
-      }
+  constructor(readonly mushafType: MushafLayoutType, corpus: Corpus, layout: Layout) {
+    if (layout.corpus !== corpus.id || layout.structureFingerprint !== corpus.structureFingerprint) {
+      throw new Error('Mismatched Mushaf layout and text');
     }
+    this.geometry = layout.geometry;
+    this.adaptiveInterline = layout.interline?.enabled ?? false;
+    const { pageWidth, leftMargin, rightMargin } = this.geometry;
+    this.textWidth = pageWidth - leftMargin - rightMargin;
 
+    const sajdapatterns = "(وَٱسْجُدْ) وَٱقْتَرِب|(خَرُّوا۟ سُجَّدࣰا)|(وَلِلَّهِ يَسْجُدُ)|(يَسْجُدُونَ)۩|(فَٱسْجُدُوا۟ لِلَّهِ)|(وَٱسْجُدُوا۟ لِلَّهِ)|(ا͏ٔ͏َلَّا يَسْجُدُوا۟ لِلَّهِ)|(وَخَرَّ رَاكِعࣰا)|(يَسْجُدُ لَهُ)|(يَخِرُّونَ لِلْا͏ٔ͏َذْقَانِ سُجَّدࣰا)|(ٱسْجُدُوا۟) لِلرَّحْمَٰنِ|ٱرْكَعُوا۟ (وَٱسْجُدُوا۟)";
+    const sajdaRegExpr = new RegExp(sajdapatterns, 'du');
 
-    this.quranInfo = [];
-    for (let pageIndex = 0; pageIndex < this._quranText.length; pageIndex++) {
-      const pageInfo = []
-      this.quranInfo.push(pageInfo)
-      const page = this._quranText[pageIndex];
-      for (let lineIndex = 0; lineIndex < page.length; lineIndex++) {
-        const line = page[lineIndex];
-        const lineInfo: any = {}
-        pageInfo.push(lineInfo)
-        lineInfo.lineWidthRatio = madinaLineWidths.get((pageIndex + 1) * 15 + lineIndex + 1) || 1
-        lineInfo.lineType = LineType.Content;
-        const match = line.match(regexpr)
-        if (match?.groups.sura) {
-          lineInfo.lineType = LineType.Sura
-          this._outline.push({
-            name: match?.groups.sura,
-            pageIndex: pageIndex,
-            lineIndex: lineIndex
-          })
-
-        } else if (match?.groups.bism) {
-          lineInfo.lineType = LineType.Basmala
+    this.quranText = layout.pages.map((page, pageIndex) => {
+      const pageInfo: LineInfo[] = [];
+      this.quranInfo.push(pageInfo);
+      return page.map((row, lineIndex) => {
+        if (row.length < 2 || row.length > 5 || !row.slice(1).every(Number.isInteger) ||
+            !(Number.isInteger(row[0]) || row[0] === 'surah_name' || row[0] === 'basmallah')) {
+          throw new Error('Invalid Mushaf layout row');
+        }
+        const [start, end, width, gapBefore = 0, spacingChange = 0] = row as Row;
+        // Native export already applied the font's text transformations.
+        const line = typeof start === 'number'
+          ? corpus.words.slice(start - 1, end).join(' ')
+          : (start === 'surah_name' ? corpus.titles : corpus.basmalas)[end - 1];
+        const lineInfo: LineInfo = {
+          lineWidthRatio: width ? width / this.textWidth : 1,
+          lineType: start === 'surah_name' ? LineType.Sura :
+            start === 'basmallah' ? LineType.Basmala : LineType.Content,
+          gapBefore, spacingChange,
+        };
+        pageInfo.push(lineInfo);
+        if (lineInfo.lineType === LineType.Sura) {
+          this.outline.push({ name: line, pageIndex, lineIndex });
         }
 
-        const sajdaMatch = line.match(sajdaRegExpr)
-        if (sajdaMatch) {
-          for (let i = 1; i < sajdaMatch.length; i++) {
-            if (sajdaMatch[i]) {
-              var pos = (sajdaMatch as any).indices[i]
-              let startWordIndex = null;
-              let endWordIndex = null;
-              let currentWordIndex = 0;
-              for (let charIndex = 0; charIndex < line.length; charIndex++) {
-                const char = line.charAt(charIndex);
-
-                const isSpace = char === " "
-
-                if (startWordIndex == null && charIndex >= pos[0]) {
-                  startWordIndex = currentWordIndex;
-                }
-
-                if (charIndex >= pos[1]) {
-                  endWordIndex = currentWordIndex;
-                  break;
-                }
-
-                if (isSpace) {
-                  currentWordIndex++;
-                }
-
-              }              
-              lineInfo.sajda = { startWordIndex, endWordIndex,text : sajdaMatch[i]}
-              this._sajsdas.push({ pageIndex, lineIndex, startWordIndex, endWordIndex/*, words: sajdaMatch[i]*/ })
-            }
-          }
+        const match = line.match(sajdaRegExpr);
+        if (match) {
+          // The renderers index space-delimited words in the displayed line.
+          // A database token may itself contain a space, e.g. after ۞.
+          const group = match.findIndex((text, i) => i > 0 && !!text);
+          const [start, end] = match.indices[group];
+          const startWordIndex = line.slice(0, start).split(' ').length - 1;
+          const endWordIndex = line.slice(0, end).split(' ').length - 1;
+          lineInfo.sajda = { startWordIndex, endWordIndex, text: match[group] };
+          this.sajdas.push({ pageIndex, lineIndex, startWordIndex, endWordIndex });
         }
-      }
-    }
-
-    //console.info(`sajdasMatched=${this._sajsdas.length}`);
-    //console.log(`QuranTextService constructor=${performance.now() - start}`)
-
+        return line;
+      });
+    });
   }
 
-  getLineInfo(pageIndex, lineIndex): any {
-    return this.quranInfo[pageIndex][lineIndex]
-  }
-
-  get outline(): any[] {
-    return this._outline;
+  getLineInfo(pageIndex: number, lineIndex: number): LineInfo {
+    return this.quranInfo[pageIndex][lineIndex];
   }
 
   get nbPages(): number {
-    return this._quranText.length
-  }
-
-  get sajdas(): any[] {
-    return this._sajsdas
-  }
-  get quranText(): string[][] {
-    return this._quranText
+    return this.quranText.length;
   }
 }
-
-export const OldMadinahQuranTextService = new QuranTextService(quranTextOldMadinah, MushafLayoutType.OldMadinah);
-export const NewMadinahQuranTextService = new QuranTextService(quranTextNewMadinah, MushafLayoutType.NewMadinah);
-export const QuranTextIndopak15Service = new QuranTextService(quranTextIndopak15, MushafLayoutType.IndoPak15Lines);
-

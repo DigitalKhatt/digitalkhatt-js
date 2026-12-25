@@ -19,7 +19,8 @@ import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router
 import { AboutComponent } from '../about/about.component';
 import { RenderingStates } from './rendering_states';
 import { TajweedService } from '../../services/tajweed.service';
-import { OldMadinahQuranTextService, QuranTextService } from '../../services/qurantext.service';
+import { QuranTextService, MushafLayoutType } from '../../services/qurantext.service';
+import { readerEdition } from '../../services/reader-editions';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { commonModules } from '../../app.config';
 
@@ -184,7 +185,7 @@ export class OldMedinaComponent implements OnInit, AfterViewInit, OnDestroy {
     private _snackBar: MatSnackBar
   ) {
 
-    this.quranTextService = OldMadinahQuranTextService
+    this.quranTextService = readerEdition(MushafLayoutType.OldMadinah)
 
     var UA = navigator.userAgent;
 

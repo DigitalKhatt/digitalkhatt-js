@@ -148,29 +148,26 @@ html[dir='rtl'] #viewerContainer {
   left: 0;
   transform-origin: top left;
   box-sizing: border-box;
-  padding: 0 .4em .2em;
   text-align: center;
   line-height: 0;
   color: black;
 
   > div, > h2 {
-    min-height: 1.8em;
+    min-height: var(--pitch);
     align-content: center;
   }
 
   // A separately drawn line has a transparent margin for marks. Let that
   // margin overlap the next row instead of adding it to the page height.
   &.original-lines:not(.plain-text) {
-    padding-block: .15em;
-
     > div, > h2 {
       height: var(--pitch);
     }
 
-    > div:first-child { align-content: start; }
-    // The last canvas may exceed one row. Anchor its lower edge to the
-    // page and allow its transparent top to overlap the preceding row.
-    > div:last-child { align-content: unsafe end; }
+    dk-text {
+      position: relative;
+      top: var(--baseline-offset, 0);
+    }
   }
 
   > h2 {
@@ -234,6 +231,29 @@ html[dir='rtl'] #viewerContainer {
 
 .mat-toolbar .mat-mdc-input-element {
   color: black !important;
+}
+
+.layout-choice {
+  display: inline-flex;
+  flex-shrink: 0;
+  margin-right: 12px;
+  padding: 3px;
+  border-radius: 20px;
+  background: rgba(0, 0, 0, .08);
+
+  button {
+    cursor: pointer;
+    border: 0;
+    border-radius: 17px;
+    background: transparent;
+    padding: 0 12px;
+    font: 500 13px/32px Roboto, sans-serif;
+    color: #333;
+  }
+
+  button:hover { background: rgba(255, 255, 255, .6); }
+  button[aria-pressed="true"] { background: #165b61; color: white; }
+  button:focus-visible { outline: 2px solid #111; outline-offset: 1px; }
 }
 
 .leftnav {

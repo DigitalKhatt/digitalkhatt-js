@@ -100,7 +100,7 @@ function displayLine(line, index, { dpr, pad, boxWidth, size }, planned) {
     // Keep a 2D context so separateInk can read the overlapping strips.
     if (canvas.width && canvas.height) canvas.getContext('2d').drawImage(line.canvas, 0, 0);
   }
-  inkPadding.set(canvas, { top: line.clearTop, bottom: line.clearBottom });
+  inkPadding.set(canvas, { top: line.clearTop, bottom: line.clearBottom, baseline });
   sizeLine(canvas, cssWidth, planned, size, boxWidth);
   // Let the transparent extensions share space between baselines. Keep
   // the outer edges inside the paragraph, clear of surrounding prose.
@@ -270,6 +270,15 @@ class TextComponent extends HTMLElement {
     try {
       const dimensions = measure(this.#output, container, inline, size);
       if (!(dimensions.lineWidth > 0)) return;
+      // A fixed edition may know the exact target before CSS subpixel rounding.
+      // Never let a stale hint override an actual resize.
+      if (singleLine) {
+        const target = Number(style.getPropertyValue('--dk-line-width'));
+        if (Number.isSafeInteger(target) && target > 0 &&
+            Math.abs(target * size / unitsPerEm - dimensions.boxWidth) < 0.1) {
+          dimensions.lineWidth = dimensions.firstWidth = target;
+        }
+      }
       // A direct draw can measure the new width before ResizeObserver
       // delivers it. Avoid invalidating the same in-flight layout again.
       this.#observedWidth = dimensions.boxWidth;
@@ -278,6 +287,12 @@ class TextComponent extends HTMLElement {
     } finally {
       this.#source.className = previous;
     }
+  }
+
+  get firstBaseline() {
+    const canvas = this.#output.querySelector('canvas');
+    return canvas ? canvas.getBoundingClientRect().top - this.getBoundingClientRect().top +
+      inkPadding.get(canvas).baseline : 0;
   }
 
   extraLeadingAfter(previous) {

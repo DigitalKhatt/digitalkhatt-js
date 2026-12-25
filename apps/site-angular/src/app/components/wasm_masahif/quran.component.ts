@@ -13,6 +13,7 @@ import { ActivatedRoute, Router, RouterLink, RouterOutlet } from '@angular/route
 import { ScrollDispatcher } from '@angular/cdk/scrolling';
 import { commonModules } from '../../app.config';
 import { MushafLayoutType, mushafTypeFromRouteSegment } from '../../services/qurantext.service';
+import { MadinaLayout, selectedLayout } from '../../services/mushaf-layout';
 import { MushafSidebarComponent } from '../mushaf-sidebar/mushaf-sidebar.component';
 import { PageNumberBoxComponent } from '../page-number-box/page-number-box.component';
 import { BaseMushafViewerComponent, PDFPageViewBuffer, DEFAULT_CACHE_SIZE } from '../mushaf-viewer/base-mushaf-viewer.component';
@@ -61,6 +62,7 @@ export class WasmMasahifComponent extends BaseMushafViewerComponent<ReaderPage> 
   readonly textMode = this.route.snapshot.data['textComponent'] === true;
   // Constructing this service eagerly starts the three-font runtime and worker.
   private readonly quranService = this.textMode ? null : inject(WasmMushafService);
+  layoutName = selectedLayout(this.route.snapshot);
   readonly originalLinesCtrl = new UntypedFormControl(this.route.snapshot.queryParams.lines !== 'reflow');
   readonly highlightCtrl = new UntypedFormControl(false);
   private pendingHeading?: { outline: OutlineTarget, scrollTop: number };
@@ -178,6 +180,24 @@ export class WasmMasahifComponent extends BaseMushafViewerComponent<ReaderPage> 
   override ngOnInit(): void {
     super.ngOnInit();
 
+    if (this.textMode) {
+      this.route.data.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(({ textLayout }) => {
+        this.layoutName = selectedLayout(this.route.snapshot);
+        if (this.quranTextService === textLayout) return;
+        this.quranTextService = textLayout;
+        this.outline = textLayout.outline;
+        this.pendingHeading = undefined;
+        // Both layouts use the same page geometry. Keep the current scroll
+        // position and the previous canvases until their replacements render.
+        this.ngZone.runOutsideAngular(() => {
+          for (const view of this.views) {
+            if (view instanceof TextPageView) view.setEdition(textLayout);
+          }
+          if (this.loaded) this.update();
+        });
+      });
+    }
+
     // paramMap replays the current segment immediately on subscribe, which
     // switchMushaf()'s own newType===this.mushafType guard already no-ops
     // against -- the constructor above applied that same initial value, and
@@ -248,7 +268,7 @@ export class WasmMasahifComponent extends BaseMushafViewerComponent<ReaderPage> 
   }
 
   protected createPageView(pageElement: HTMLElement, index: number): ReaderPage {
-    if (this.textMode) return new TextPageView(pageElement, index, this.viewport);
+    if (this.textMode) return new TextPageView(pageElement, index, this.viewport, this.quranTextService);
     return new PageView(pageElement, index, this.quranService, this.mushafType, this.viewport);
   }
 
@@ -266,6 +286,17 @@ export class WasmMasahifComponent extends BaseMushafViewerComponent<ReaderPage> 
       else high = mid;
     }
     return low;
+  }
+
+  selectLayout(layout: MadinaLayout): void {
+    if (layout === this.layoutName) return;
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { layout, page: this.currentPageNumber, surah: null,
+        lines: this.originalLinesCtrl.value ? null : 'reflow' },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
   }
 
   switchRenderer(): void {
@@ -447,7 +478,9 @@ export class WasmMasahifComponent extends BaseMushafViewerComponent<ReaderPage> 
     if (this.textMode) {
       const page = this.views[outline.pageIndex] as TextPageView;
       const heading = page?.div.querySelector<HTMLElement>('h2[data-line="' + outline.lineIndex + '"]');
-      return heading ? Math.max(0, heading.offsetTop - 4) : INTERLINE_PT * outline.lineIndex * this.scale;
+      const { pageWidth, topSpace, lineSpacing } = this.quranTextService.geometry;
+      return heading ? Math.max(0, heading.offsetTop - 4) :
+        (topSpace + lineSpacing * (outline.lineIndex - 1)) * this.viewport.width / pageWidth;
     }
     return 14 + INTERLINE_PT * outline.lineIndex * this.scale;
   }
